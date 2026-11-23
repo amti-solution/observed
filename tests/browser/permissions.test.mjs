@@ -43,6 +43,20 @@ test('shared data sources remain usable while resource permissions protect API, 
     const privateDashboard = await api(admin, 'dashboards', 'POST', { ...dashboard, name: 'Private bridge ' + randomUUID(), folder: 'Private bridge', panels: [{ ...panel, id: randomUUID(), dataSourceId: secondSource.id, query: secondQuery }] })
     const rule = await api(admin, 'alert-rules', 'POST', { name: 'Allowed tilt ' + randomUUID(), dataSourceId: source.id, query, range: '1h', field: '_value', interval: 60, enabled: true, telegramDestinationIds: [], threshold: 0.5, operator: 'gt', reducer: 'last' })
     const privateRule = await api(admin, 'alert-rules', 'POST', { ...rule, name: 'Private tilt ' + randomUUID(), dataSourceId: secondSource.id, query: secondQuery })
+    const checkOverview = async (context, counts, canCreate) => {
+      const overview = await context.newPage()
+      await overview.goto(baseUrl)
+      const summary = overview.getByRole('region', { name: 'Monitoring summary' })
+      await summary.waitFor()
+      for (const [label, count] of Object.entries(counts)) {
+        const heading = summary.getByText(label, { exact: true })
+        if (count === null) assert.equal(await heading.count(), 0, label)
+        else await heading.locator('xpath=../..').getByText(String(count), { exact: true }).waitFor()
+      }
+      assert.equal(await overview.getByRole('button', { name: 'Quick access', exact: true }).count(), canCreate ? 1 : 0)
+      await overview.close()
+    }
+    await checkOverview(admin, { 'Dashboards': 2, 'Active rules': 2, 'Telegram destinations': 0, 'Data sources': 2 }, true)
     const createUser = role => api(admin, 'users', 'POST', { name: role + ' engineer ' + randomUUID(), email: randomUUID() + '@example.test', password: 'permission-test-password', role, enabled: true })
     const viewerUser = await createUser('viewer'), editorUser = await createUser('editor')
     const viewer = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -68,6 +82,7 @@ test('shared data sources remain usable while resource permissions protect API, 
     await login(viewer, viewerUser)
     assert.deepEqual((await api(viewer, 'dashboards')).map(item => item.id), [dashboard.id])
     assert.deepEqual((await api(viewer, 'alert-rules')).map(item => item.id), [rule.id])
+    await checkOverview(viewer, { 'Dashboards': 1, 'Active rules': 1, 'Telegram destinations': 0, 'Data sources': null }, false)
     assert.ok((await api(viewer, 'data-sources')).some(item => item.id === secondSource.id))
     assert.deepEqual((await api(viewer, 'dashboard-folders')).map(item => item.name), ['Allowed bridge'])
     for (const [path, method, body] of [
@@ -116,8 +131,18 @@ test('shared data sources remain usable while resource permissions protect API, 
     // A new Editor can create immediately without seeing any existing resources.
     await login(editor, editorUser)
     assert.deepEqual(await api(editor, 'dashboards'), [])
+    await checkOverview(editor, { 'Dashboards': 0, 'Active rules': 0, 'Telegram destinations': 0, 'Data sources': null }, true)
     const creatorPage = await editor.newPage()
-    await creatorPage.goto(baseUrl + '/dashboards/new')
+    await creatorPage.goto(baseUrl)
+    await creatorPage.getByRole('button', { name: 'Quick access', exact: true }).click()
+    await creatorPage.getByRole('menuitem', { name: 'New alert rule', exact: true }).click()
+    const newAlert = creatorPage.getByRole('dialog', { name: 'New alert rule', exact: true })
+    await newAlert.waitFor()
+    await newAlert.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await creatorPage.goto(baseUrl)
+    await creatorPage.getByRole('button', { name: 'Quick access', exact: true }).click()
+    await creatorPage.getByRole('menuitem', { name: 'New dashboard', exact: true }).click()
+    await creatorPage.waitForURL(url => url.pathname === '/dashboards/new')
     await creatorPage.getByRole('button', { name: 'Save dashboard', exact: true }).click()
     await creatorPage.waitForURL(url => /^\/dashboards\/[a-f0-9-]+$/.test(url.pathname))
     await creatorPage.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
