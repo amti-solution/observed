@@ -7,10 +7,10 @@ const accessCookie = 'observe_access'
 export const refreshCookie = 'observe_refresh'
 export const oauthCookie = 'observe_oauth'
 export function oauthCallbackUrl(event: H3Event, provider: AuthProvider) {
-  return getRequestURL(event).origin + `/api/observe/auth/oauth/${provider}/callback`
+  return getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin + `/api/observe/auth/oauth/${provider}/callback`
 }
 export function cookieOptions(event: H3Event) {
-  return { httpOnly: true, secure: getRequestURL(event).protocol === 'https:', sameSite: 'lax' as const }
+  return { httpOnly: true, secure: getRequestURL(event, { xForwardedProto: true }).protocol === 'https:', sameSite: 'lax' as const }
 }
 export function clearSessionCookies(event: H3Event) {
   deleteCookie(event, oauthCookie, { ...cookieOptions(event), path: '/api/observe/auth/oauth' })
@@ -31,5 +31,5 @@ export function requirePrincipal(event: H3Event): { user: AuthUser, sessionId: s
   return event.context.principal
 }
 export function clientIp(event: H3Event) {
-  return getRequestIP(event) || 'unknown'
+  return getRequestIP(event, { xForwardedFor: true }) || 'unknown'
 }
