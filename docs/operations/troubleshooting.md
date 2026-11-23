@@ -5,7 +5,7 @@
 | `Set a 32-byte base64 OBSERVE_SECRET_KEY` | Use `openssl rand -base64 32`, not an ordinary 32-character string. Confirm the runtime loads its environment. Preserve the existing key when credentials already exist. |
 | Health 503 / database operation failed | Check database URL, network, role/password, schema privileges, connection capacity, and PostgreSQL logs. Health triggers readiness/migrations. |
 | Unexpected setup screen/state | Confirm the intended database is configured. Setup completion is durable; restart/logout is not a reset. |
-| HTTP 403 from a script | Cookie mutations need a matching Origin or same-origin signal; non-browser clients may use Bearer. Resource permissions still apply. |
+| HTTP 403 from a script | Check the account role and dashboard/alert permissions. Origins are unrestricted; a proxy origin mismatch no longer produces an application 403. |
 | Sign-in required after access changes | Permission/password/role changes may revoke sessions intentionally. |
 | Missing Google/Microsoft button | The enabled flag must be exactly `true`; restart and verify provider credentials/callbacks. |
 | OAuth rejected despite matching email | No automatic email linking exists. Connect the provider from Profile while locally signed in. Check tenant and email claims. |

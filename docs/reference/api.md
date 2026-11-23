@@ -2,17 +2,16 @@
 
 The application API base path is `/api/observe`. Requests use JSON and UUID identifiers. There is no generated OpenAPI/Swagger specification; the catalog below maps every current handler. `:id` and `:provider` are path parameters, not literal URL segments.
 
-## Authentication and request origin
+## Authentication and cross-origin requests
 
 Browsers use HttpOnly cookies. Scripts may send `Authorization: Bearer <accessToken>` obtained from sign-in/setup. Sign-in/refresh returns `{user, accessToken, expiresIn: 600}`; refresh tokens are sent only through cookies, not response JSON.
 
-Mutations without Bearer need an Origin matching the request URL or a supported same-origin signal. Bearer does not bypass mismatched Origin/cross-site rejection. Public authentication mutations still use request-origin protection.
+Requests are accepted from any origin, with or without Origin/Sec-Fetch-Site headers. API CORS responses reflect the requesting origin and allow credentials. OPTIONS preflights with Origin and Access-Control-Request-Method return 204 without authentication. Actual requests still require the documented authentication and permissions. Browser cookie delivery follows the existing SameSite Lax policy; cross-site clients can use an access Bearer token.
 
 Example sign-in with a test account and a private, uncommitted payload file:
 
 ```sh
 curl --request POST http://localhost:3000/api/observe/auth/sign-in \
-  --header 'Origin: http://localhost:3000' \
   --header 'Content-Type: application/json' \
   --data-binary @/absolute/private/sign-in.json
 ```
@@ -40,7 +39,7 @@ Collections generally return arrays; get/create/update returns the record define
 | --- | --- |
 | 400 | Invalid JSON body |
 | 401 | Invalid or expired session/token |
-| 403 | Role, permission, or request origin denied |
+| 403 | Role or resource permission denied |
 | 404 | Resource or provider unavailable |
 | 409 | Revision conflict, occupied lock, duplicate name, or referenced resource |
 | 413 | Body exceeds 2 MiB |
@@ -78,7 +77,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `GET /api/observe/auth/sessions` | Signed-in | Own active sessions | [handler](../../server/api/observe/auth/sessions.get.ts) |
 | `POST /api/observe/auth/setup` | Public, before setup completion only | setupSchema: name/email/password; create the first Admin | [handler](../../server/api/observe/auth/setup.post.ts) |
 | `POST /api/observe/auth/sign-in` | Public | signInSchema: email/password; issue session and cookies | [handler](../../server/api/observe/auth/sign-in.post.ts) |
-| `POST /api/observe/auth/sign-out` | Public; mutation origin checked | Revoke the available session and clear cookies | [handler](../../server/api/observe/auth/sign-out.post.ts) |
+| `POST /api/observe/auth/sign-out` | Public | Revoke the available session and clear cookies | [handler](../../server/api/observe/auth/sign-out.post.ts) |
 | `DELETE /api/observe/dashboard-folders/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/dashboard-folders/[id].delete.ts) |
 | `GET /api/observe/dashboard-folders` | Signed-in, filtered list | Folders relevant to visible resources | [handler](../../server/api/observe/dashboard-folders/index.get.ts) |
 | `POST /api/observe/dashboard-folders` | Admin | {name}; create a folder | [handler](../../server/api/observe/dashboard-folders/index.post.ts) |

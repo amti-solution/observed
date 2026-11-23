@@ -14,7 +14,7 @@ For a managed host process, use [PM2](../installation/pm2.md) with the root `eco
 6. Keep the process alive continuously; the alert scheduler is always active.
 7. Monitor the database, volume, backups, and host access.
 
-Domains and TLS belong to infrastructure outside the application. OAuth callbacks and Secure cookie attributes follow the runtime request URL. Host/scheme must match the browser address; no domain or network-trust environment settings are provided. Authentication throttling uses the client address supplied by the runtime.
+Domains and TLS belong to infrastructure outside the application. OAuth callbacks use X-Forwarded-Host when present, falling back to Host; Secure cookie attributes honor X-Forwarded-Proto. Authentication throttling trusts X-Forwarded-For. All origins and forwarded headers are trusted without a domain or proxy allowlist and without environment switches. Configure infrastructure to supply the public host, scheme, and client address.
 
 ## Health and diagnostics
 

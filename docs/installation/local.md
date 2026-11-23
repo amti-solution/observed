@@ -48,7 +48,7 @@ bun run build
 bun --env-file=.env .output/server/index.mjs
 ```
 
-Build output is written to `.output`. `bun run start` runs that output, but the calling process must load the production environment; do not assume Nuxt reads `.env` when running the built server. Set `HOST`/`PORT` or `NITRO_HOST`/`NITRO_PORT` for the listener. Authentication callbacks follow the incoming request URL without an origin environment setting.
+Build output is written to `.output`. `bun run start` runs that output, but the calling process must load the production environment; do not assume Nuxt reads `.env` when running the built server. Set `HOST`/`PORT` or `NITRO_HOST`/`NITRO_PORT` for the listener. Authentication callbacks trust the forwarded public host and protocol, falling back to the incoming request URL, without an origin environment setting.
 
 For automatic process restarts, logs, and boot persistence, use the included [PM2 configuration](pm2.md).
 

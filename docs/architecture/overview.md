@@ -50,7 +50,7 @@ Application services use constructor-injected ports from [ports.ts](../../server
 
 1. A panel composable builds QueryRequest from source, variables, and time state.
 2. The shared API client handles sessions/refresh; QueryRunner cancels superseded requests.
-3. Middleware checks the session, role, route/resource permission, and mutation origin.
+3. Middleware permits every request origin, handles CORS preflights, and checks the session, role, and route/resource permission for actual API requests.
 4. The controller validates the body with Zod and delegates to DataSourceService.
 5. The service loads configuration, decrypts credentials through the vault, and calls InfluxClient.
 6. The client interpolates values, applies time macros, requests the upstream API, parses CSV/JSON, and limits results.

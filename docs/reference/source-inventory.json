@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 236,
+  "runtimeModules": 235,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -1043,11 +1043,6 @@
       "reachable": true
     },
     {
-      "path": "server/http/request-security.ts",
-      "lines": 15,
-      "reachable": true
-    },
-    {
       "path": "server/http/request-validation.ts",
       "lines": 45,
       "reachable": true
@@ -1059,7 +1054,7 @@
     },
     {
       "path": "server/middleware/authorization.ts",
-      "lines": 21,
+      "lines": 27,
       "reachable": true
     },
     {

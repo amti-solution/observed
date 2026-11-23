@@ -54,4 +54,4 @@ For example, set `PORT=4000` in `.env`, then restart the direct Bun process or r
 
 ## Requests and alert evaluation
 
-Domains/TLS are handled outside the application. OAuth callbacks and cookies follow the incoming request URL; no origin or network-trust environment configuration is provided. The alert scheduler always runs while the server is alive. Enable/pause is configured per rule in Alerts.
+Domains/TLS are handled outside the application. Every request origin is accepted. Forwarded host, protocol, and client-address headers are trusted for OAuth callbacks, cookie attributes, and authentication throttling; no origin or proxy allowlist or environment configuration is provided. The alert scheduler always runs while the server is alive. Enable/pause is configured per rule in Alerts.

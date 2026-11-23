@@ -20,12 +20,12 @@ The per-user alert pop-up preference changes client presentation only. It does n
 
 InfluxDB credentials and Telegram tokens use AES-256-GCM. APIs never return saved plaintext. Secure database backups and preserve the corresponding key separately. Automatic encryption-key rotation with re-encryption is not implemented.
 
-Mutation requests validate Origin/Sec-Fetch-Site; Bearer requests are still rejected when supplying a mismatched Origin. JSON body limit is 2 MiB, remote response limit is 8 MiB, remote timeout is 12 seconds, and query result limit is 5,000 rows. Remote redirects are rejected.
+All request origins are accepted, including missing or `null` Origin and cross-site requests. API CORS responses allow the requesting origin and credentials; preflights do not require a session. Authentication and resource permissions still apply to actual requests. Forwarded host, protocol, and client-address headers are trusted without an allowlist or environment switch. JSON body limit is 2 MiB, remote response limit is 8 MiB, remote timeout is 12 seconds, and query result limit is 5,000 rows. Remote redirects are rejected.
 
 Parameterized SQL and Zod validation constrain inputs. InfluxQL has an additional read-only check, but read-only InfluxDB tokens remain the actual privilege boundary. Do not assume the application filter covers every Flux capability.
 
 ## Operations
 
-Preserve the correct request host/scheme, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/bot credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries. A non-root/read-only Docker runtime does not replace resource authorization or host security.
+Supply the public host/scheme in forwarded headers, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/bot credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries. A non-root/read-only Docker runtime does not replace resource authorization or host security.
 
 Security changes need direct-request tests for roles, revoked grants, expired sessions, and stream reconnects. See the [access matrix](guides/users-and-permissions.md) and [testing guide](development/testing.md).
