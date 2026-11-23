@@ -2,6 +2,8 @@
 
 Use [Docker](../installation/docker.md) for the application/PostgreSQL stack or a [local build](../installation/local.md) for a Bun runtime with an external database.
 
+For a managed host process, use [PM2](../installation/pm2.md) with the root `ecosystem.config.cjs`. It runs one Bun process with automatic crash restarts and timestamped logs.
+
 ## Configuration checklist
 
 1. Use an application database role separate from the PostgreSQL administrator.

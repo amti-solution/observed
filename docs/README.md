@@ -16,6 +16,7 @@ Observed is a custom dashboard application for structural health monitoring of b
 - [Purpose, capabilities, and limitations](introduction.md)
 - [Local installation and production builds](installation/local.md)
 - [Docker: application and PostgreSQL](installation/docker.md)
+- [PM2: managed Bun process](installation/pm2.md)
 - [Environment reference](configuration/environment.md)
 - [Configuration: InfluxDB](configuration/data-sources.md)
 - [Configuration: Telegram](configuration/telegram.md)

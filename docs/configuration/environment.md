@@ -16,7 +16,8 @@ Server environment is read by [configuration.ts](../../server/bootstrap/configur
 | `OBSERVE_MICROSOFT_CLIENT_SECRET` | Empty | Microsoft client secret |
 | `OBSERVE_MICROSOFT_TENANT_ID` | Empty | Specific tenant UUID, not `common` or `organizations` |
 | `OBSERVE_OAUTH_ALLOW_SIGNUP` | Only `true` enables it | Allow new OAuth identities to create Viewer accounts after administrator setup |
-| `HOST`, `PORT` | Runtime settings | Built server listener binding |
+| `PORT` | `3000` | HTTP listening port for local development and the built server; set in `.env` for direct Bun or PM2 runs |
+| `HOST` | Runtime setting | Server listener binding address |
 | `NITRO_HOST`, `NITRO_PORT` | Runtime settings | Nitro listener; the container uses port 3000 |
 | `NODE_ENV` | Runtime/build setting | Node-compatible runtime mode |
 
@@ -48,6 +49,8 @@ The image entrypoint supports `DATABASE_URL_FILE`, `POSTGRES_PASSWORD_FILE`, `OB
 Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `PERMISSION_TEST_DATABASE_URL`, and `DOCKER_TEST_*`) are documented in [testing](../development/testing.md). They are not production application settings.
 
 Restart/recreate the application process after changing environment values. Editing an environment password does not automatically change an initialized PostgreSQL role's password.
+
+For example, set `PORT=4000` in `.env`, then restart the direct Bun process or run `pm2 restart observed --update-env`. The application listens on `http://localhost:4000`. An inherited `NITRO_PORT` overrides `PORT` in the built server. Docker's published port uses `OBSERVE_HTTP_PORT` instead.
 
 ## Requests and alert evaluation
 

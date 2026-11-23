@@ -37,6 +37,8 @@ bun run dev
 
 Open `http://localhost:3000/sign-in` and enter the first administrator's name, email, and password (12–128 characters). Setup completion is persisted and does not reopen after a restart. There is no setup token or default account.
 
+Set `PORT` in `.env` to choose a different HTTP port, for example `PORT=4000`, and restart the application. Use the same port in your browser and health-check URL.
+
 Migrations run automatically when the database is first used, including through the health check. The application role must be able to create and maintain the `observe` schema. After signing in, continue with [Configuration](../configuration/data-sources.md).
 
 ## Production build without Docker
@@ -47,6 +49,8 @@ bun --env-file=.env .output/server/index.mjs
 ```
 
 Build output is written to `.output`. `bun run start` runs that output, but the calling process must load the production environment; do not assume Nuxt reads `.env` when running the built server. Set `HOST`/`PORT` or `NITRO_HOST`/`NITRO_PORT` for the listener. Authentication callbacks follow the incoming request URL without an origin environment setting.
+
+For automatic process restarts, logs, and boot persistence, use the included [PM2 configuration](pm2.md).
 
 ## Verify readiness
 
