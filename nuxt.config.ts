@@ -56,5 +56,10 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+  icon: {
+    provider: 'server',
+    serverBundle: { collections: ['lucide'] },
+    fallbackToApi: false
   }
 })
