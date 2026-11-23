@@ -1,7 +1,7 @@
 import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
 import { getWorkspace } from '~~/server/bootstrap/workspace'
 import { accessToken } from '~~/server/http/authentication'
-import { assertMutationRequest } from '~~/server/http/request-security'
+import { handleCors } from 'h3'
 import { isAllowed, isPublicAuthRoute } from '~~/server/features/auth/domain/access-policy'
 
 export default defineWorkspaceHandler(async (event) => {
@@ -9,7 +9,13 @@ export default defineWorkspaceHandler(async (event) => {
   if (!pathname.startsWith('/api/observe/')) return
   setResponseHeader(event, 'Cache-Control', 'no-store')
   const method = getMethod(event)
-  assertMutationRequest(event)
+  if (handleCors(event, {
+    origin: () => true,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: '*',
+    exposeHeaders: []
+  })) return
   const path = pathname.slice('/api/observe/'.length).replace(/\/$/, '')
   if (isPublicAuthRoute(path, method)) return
   const token = accessToken(event)
