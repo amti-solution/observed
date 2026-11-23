@@ -4,10 +4,10 @@ import type { Dashboard } from '#shared/domain/dashboard'
 
 const { canCreateDashboard: canWrite } = useAccessPermissions()
 const { isAdmin } = useAuthentication()
-const { dashboards, loadError, status, busy, error, importer, filter, folder, view, sort, tag, folderOpen, folderName, removeOpen, selected, folderNames, allTags, filtered, startImport, rowMenu, createFolder, remove } = provideDashboardLibrary()
+const { dashboards, loadError, sourcesError, hasDataSources, status, busy, error, importer, filter, folder, view, sort, tag, folderOpen, folderName, removeOpen, selected, folderNames, allTags, filtered, startImport, rowMenu, createFolder, remove } = provideDashboardLibrary()
 const { open } = importer
 const columns: TableColumn<Dashboard>[] = [{ accessorKey: 'name', header: 'Name' }, { accessorKey: 'folder', header: 'Folder' }, { accessorKey: 'tags', header: 'Tags' }, { accessorKey: 'updatedAt', header: 'Updated' }, { id: 'actions', header: 'Actions', meta: { class: { th: 'w-control-md text-right', td: 'w-control-md text-right' } } }]
-useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error.value : ''))
+useErrorToast(() => loadError.value || sourcesError.value || (!open.value && !removeOpen.value ? error.value : ''))
 </script>
 
 <template>
@@ -27,7 +27,10 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         variant="outline"
         @click="folderOpen = true"
       />
-      <NewDashboardMenu :import-action="startImport" />
+      <NewDashboardMenu
+        :import-action="startImport"
+        :disabled="!hasDataSources"
+      />
     </template>
     <div class="toolbar justify-between">
       <div class="toolbar flex-fill">
@@ -77,7 +80,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
       class="surface py-space-lg"
       :title="dashboards.length ? 'No matching dashboards' : 'Create your first dashboard'"
       :description="dashboards.length ? 'Try a different search or filter.' : 'Visualize your sensor data or import dashboard JSON.'"
-      :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
+      :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
     />
     <ContentPanel v-else-if="view === 'list'">
       <UTable

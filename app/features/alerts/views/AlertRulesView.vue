@@ -2,9 +2,8 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
-const { isAdmin } = useAuthentication()
 const { canCreateAlert: canWrite, canEditAlert } = useAccessPermissions()
-const { alerts, loadError, status, sources, sourcesStatus, sourcesError, destinationsStatus, destinationsError, busy, error, search, stateFilter, open, removeOpen, editing, evaluating, destinationName, filtered, edit, indicator, evaluate, remove, menu } = provideAlertRules()
+const { alerts, loadError, status, sources, sourcesError, destinationsError, busy, error, search, stateFilter, open, removeOpen, editing, evaluating, destinationName, filtered, edit, indicator, evaluate, remove, menu } = provideAlertRules()
 const columns: TableColumn<AlertRule>[] = [
   { id: 'state', header: 'State', meta: { class: { th: 'w-compact', td: 'whitespace-nowrap' } } },
   { accessorKey: 'name', header: 'Alert rule', meta: { class: { th: 'w-full', td: 'min-w-field' } } },
@@ -25,14 +24,7 @@ function destinationLabels(rule: AlertRule) {
 }
 useErrorToast(() => loadError.value || sourcesError.value || destinationsError.value || (!open.value && !removeOpen.value ? error.value : ''))
 
-useNotice(() => canWrite.value && !sources.value.length && sourcesStatus.value === 'success' && destinationsStatus.value === 'success'
-  ? {
-      title: 'Connect your alert sources',
-      description: 'Connect InfluxDB to create sensor alerts.',
-      color: 'warning',
-      actions: isAdmin.value ? [{ label: 'Open Configuration', to: '/configuration' }] : undefined
-    }
-  : undefined)
+useDataSourceRequirement(canWrite)
 </script>
 
 <template>

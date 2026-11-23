@@ -1,9 +1,9 @@
 <script setup lang="ts">
 const canWrite = useDashboardWriteAccess()
 const { kiosk, enterKiosk, exitKiosk } = useDashboardKiosk()
-const { draft, editing, dirty, busy, refreshKey, range, from, to, refreshOptions, editPanel, editSection, compactLayout, openSettings, save, discard, healthOpen, exportDashboard } = useDashboardEditor()
+const { draft, isNew, hasDataSources, editing, dirty, busy, refreshKey, range, from, to, refreshOptions, editPanel, editSection, compactLayout, openSettings, save, discard, healthOpen, exportDashboard } = useDashboardEditor()
 const addItems = computed(() => [
-  { label: 'Add panel', icon: 'i-lucide-panel-top', disabled: draft.value.panels.length >= 100, onSelect: () => editPanel() },
+  { label: 'Add panel', icon: 'i-lucide-panel-top', disabled: !hasDataSources.value || draft.value.panels.length >= 100, onSelect: () => editPanel() },
   { label: 'Add row', icon: 'i-lucide-rows-3', disabled: (draft.value.sections?.length ?? 0) >= 100, onSelect: () => editSection() }
 ])
 const editItems = [
@@ -73,6 +73,7 @@ const editItems = [
         size="sm"
         label="Save"
         aria-label="Save dashboard"
+        :disabled="isNew && !hasDataSources"
         icon="i-lucide-save"
         :loading="busy"
         @click="save"

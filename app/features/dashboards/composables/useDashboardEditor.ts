@@ -12,7 +12,7 @@ function createDashboardEditor() {
   const { kiosk } = useDashboardKiosk()
   const id = String(route.params.id)
   const isNew = id === 'new'
-  const { data: sources, error: sourcesError } = useDataSources()
+  const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(computed(() => canWrite.value && !kiosk.value))
   const { data: folders } = useDashboardFolders()
   const { refresh: refreshList } = useDashboards()
   const { busy, error, perform } = useAsyncAction()
@@ -51,6 +51,7 @@ function createDashboardEditor() {
     }
   })
   async function save() {
+    if (isNew && !hasDataSources.value) return
     await perform(async () => {
       const parsed = dashboardSchema.safeParse(draft.value)
       if (!parsed.success) throw new Error(parsed.error.issues.map(issue => `${issue.path.join('.')} · ${issue.message}`).join('\n'))
@@ -94,7 +95,7 @@ function createDashboardEditor() {
     window.addEventListener('beforeunload', unload)
     onScopeDispose(() => window.removeEventListener('beforeunload', unload))
   })
-  return { ...sections, route, id, isNew, sources, sourcesError, folders, refreshList, busy, error, perform, toast, draft, original, ready, editing, range, from, to, variables, variablesLoading, variableErrors, resolvedVariables, refreshVariables, healthOpen, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, dirty, refreshOptions, variableValues, variableTypes, persistedDashboard, selectVariable, setDashboard, newPanel, editPanel, applyPanel, duplicate, updateLayout, save, discard, openSettings, addVariable, updateVariable, exportDashboard, loadVersions, applyJson, remove, cloneValue, allVariableValue }
+  return { ...sections, route, id, isNew, sources, sourcesError, hasDataSources, folders, refreshList, busy, error, perform, toast, draft, original, ready, editing, range, from, to, variables, variablesLoading, variableErrors, resolvedVariables, refreshVariables, healthOpen, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, dirty, refreshOptions, variableValues, variableTypes, persistedDashboard, selectVariable, setDashboard, newPanel, editPanel, applyPanel, duplicate, updateLayout, save, discard, openSettings, addVariable, updateVariable, exportDashboard, loadVersions, applyJson, remove, cloneValue, allVariableValue }
 }
 
 const context = createFeatureContext(createDashboardEditor, 'DashboardEditor')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { greeting, canViewDashboards, canViewAlerts, canCreateDashboard, canCreateAlert, sources, dashboardsStatus, dashboardsError, refreshDashboards, alertsStatus, alertsError, refreshAlerts, recent, active, attention, activity, activityLoading, sourceNames, alertState, summaries } = useOverview()
 const quickAccessItems = computed(() => [
-  ...(canCreateDashboard.value ? [{ label: 'New dashboard', icon: 'i-lucide-panels-top-left', to: '/dashboards/new' }] : []),
+  ...(canCreateDashboard.value ? [{ label: 'New dashboard', disabled: !sources.value.length, icon: 'i-lucide-panels-top-left', to: '/dashboards/new' }] : []),
   ...(canCreateAlert.value ? [{ label: 'New alert rule', icon: 'i-lucide-bell-plus', to: '/alerts?new=1', disabled: !sources.value.length }] : [])
 ])
 usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditions, and recent monitoring activity.')

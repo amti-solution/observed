@@ -15,6 +15,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
   const preview = ref<{ dashboard: DashboardDefinition, warnings: string[] }>()
   const sourceOptions = computed(() => [{ label: 'Map data sources later', value: '@none' }, ...sources.value.map(item => ({ label: item.name, value: item.id }))])
   function startImport() {
+    if (!sources.value.length) return
     preview.value = undefined
     diagnostics.value = undefined
     if (sources.value.length === 1) dataSourceId.value = sources.value[0]!.id
@@ -61,7 +62,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
   }
   async function importDashboard() {
     const dashboard = preview.value?.dashboard
-    if (!dashboard) return
+    if (!dashboard || !sources.value.length) return
     await perform(async () => {
       const missing = dashboard.panels.filter(panel => panel.type !== 'text' && (!panel.dataSourceId || !panel.query.trim()))
       if (missing.length) throw new Error(`Configure a data source and query for ${missing.length} panel(s) before importing.`)

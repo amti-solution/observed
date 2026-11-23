@@ -11,7 +11,7 @@ function handleEscape(event: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', handleEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
-const { draft, ready, isNew, sourcesError, error, removeOpen, settings, variableErrors, variablesLoading, refreshVariables, resolvedVariables, editing, range, from, to, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, collapsedRows, editSection, removeSection, moveSection, collapseSection, movePanel, healthOpen, busy, editPanel, updateLayout, duplicate, remove, applyPanel, setDashboard, refreshList } = provideDashboardEditor()
+const { draft, ready, isNew, hasDataSources, sourcesError, error, removeOpen, settings, variableErrors, variablesLoading, refreshVariables, resolvedVariables, editing, range, from, to, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, collapsedRows, editSection, removeSection, moveSection, collapseSection, movePanel, healthOpen, busy, editPanel, updateLayout, duplicate, remove, applyPanel, setDashboard, refreshList } = provideDashboardEditor()
 useErrorToast(() => sourcesError.value || (!removeOpen.value && !settings.value ? error.value : ''))
 
 useNotice(() => Object.keys(variableErrors.value).length
@@ -68,7 +68,7 @@ useNotice(() => Object.keys(variableErrors.value).length
         icon="i-lucide-panels-top-left"
         :title="kiosk ? 'No panels' : 'Add your first panel'"
         description="Choose a sensor data source, build a query, and select a visualization."
-        :actions="kiosk || !canWrite ? [] : [{ label: 'Add panel', icon: 'i-lucide-plus', onClick: () => editPanel() }]"
+        :actions="kiosk || !canWrite ? [] : [{ label: 'Add panel', disabled: !hasDataSources, icon: 'i-lucide-plus', onClick: () => editPanel() }]"
       />
       <UEmpty
         v-else

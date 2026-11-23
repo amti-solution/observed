@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { data: sources } = useDataSources()
 const { canDeleteDashboard } = useAccessPermissions()
-const { isNew, folders, busy, error, toast, draft, original, editing, range, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, variableTypes, save, addVariable, updateVariable, exportDashboard, applyJson, cloneValue } = useDashboardEditor()
+const { isNew, hasDataSources, folders, busy, error, toast, draft, original, editing, range, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, variableTypes, save, addVariable, updateVariable, exportDashboard, applyJson, cloneValue } = useDashboardEditor()
 useErrorToast(() => settings.value ? error.value || settingsError.value : '')
 </script>
 
@@ -248,6 +248,7 @@ useErrorToast(() => settings.value ? error.value || settingsError.value : '')
       <UButton
         size="sm"
         label="Save dashboard"
+        :disabled="isNew && !hasDataSources"
         icon="i-lucide-save"
         :loading="busy"
         @click="save"

@@ -37,7 +37,7 @@ export function useDashboardPanelEditing(draft: Ref<DashboardDefinition>, source
     return { id: createUuid(), title: 'New panel', type: 'line', span: (draft.value.columns ?? 12) / 2, dataSourceId: sources.value[0]?.id ?? null, query: '', additionalQueries: [], options: defaultPanelOptions(), x: 0, y, height: 5, sectionId }
   }
   function editPanel(item?: Panel, sectionId: string | null = null) {
-    if (!item && !hasCapacity()) return
+    if (!item && (!sources.value.length || !hasCapacity())) return
     panelSession.value++
     panel.value = cloneValue(item ?? newPanel(sectionId))
     editing.value = true

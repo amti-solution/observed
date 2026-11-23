@@ -7,7 +7,7 @@ function createDashboardLibrary() {
   const { canCreateDashboard: canWrite, canEditDashboard, canDeleteDashboard } = useAccessPermissions()
   usePageSeo('Dashboards', 'Build and organize custom sensor dashboards for buildings, bridges, and other structures.')
   const { data: dashboards, error: loadError, status, refresh } = useDashboards()
-  const { data: sources, error: sourcesError } = useDataSources()
+  const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(canWrite)
   const { busy, perform, error } = useAsyncAction()
   const importer = useDashboardImport(sources, refresh)
   const filter = ref('')
@@ -23,8 +23,16 @@ function createDashboardLibrary() {
   const allTags = computed(() => [...new Set(dashboards.value.flatMap(item => item.tags ?? []))].sort())
   const folderNames = computed(() => [...new Set([...folders.value.map(item => item.name), ...dashboards.value.flatMap(item => item.folder ? [item.folder] : [])])].sort())
   const route = useRoute()
-  onMounted(() => {
-    if (route.query.import && canWrite.value) importer.startImport()
+  let openedFromRoute = false
+  watch(() => [route.query.import, canWrite.value, hasDataSources.value], () => {
+    if (!route.query.import) openedFromRoute = false
+    if (route.query.import && canWrite.value && hasDataSources.value && !openedFromRoute) {
+      openedFromRoute = true
+      importer.startImport()
+    }
+  }, { immediate: true })
+  watch(importer.open, (open) => {
+    if (!open && route.query.import) void router.replace({ path: route.path, query: { ...route.query, import: undefined } })
   })
   const filtered = computed(() => {
     const list = dashboards.value.filter(item =>
@@ -43,6 +51,7 @@ function createDashboardLibrary() {
     })
   }
   async function duplicate(item: Dashboard) {
+    if (!hasDataSources.value) return
     await perform(async () => {
       const saved = await apiRequest<Dashboard>('dashboards', { method: 'POST', body: { ...item, name: (item.name + ' copy').slice(0, 120) } })
       await refreshAccess()
@@ -65,7 +74,7 @@ function createDashboardLibrary() {
     ]
     return [
       { label: 'Open dashboard', icon: 'i-lucide-layout-dashboard', to: '/dashboards/' + item.id },
-      ...(canWrite.value ? [{ label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => duplicate(item) }] : []),
+      ...(canWrite.value ? [{ label: 'Duplicate', icon: 'i-lucide-copy', disabled: !hasDataSources.value, onSelect: () => duplicate(item) }] : []),
       { label: 'Export JSON', icon: 'i-lucide-download', onSelect: () => downloadFile(item.name + '.json', JSON.stringify(item, null, 2)) },
       ...(canDeleteDashboard(item)
         ? [{ label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => {
@@ -76,7 +85,7 @@ function createDashboardLibrary() {
         : [])
     ]
   }
-  return { dashboards, loadError, status, refresh, sources, sourcesError, busy, perform, error, importer, filter, folder, view, sort, tag, folderOpen, folderName, removeOpen, selected, folders, refreshFolders, allTags, folderNames, route, filtered, createFolder, duplicate, remove, rowMenu, startImport: importer.startImport }
+  return { dashboards, loadError, status, refresh, sources, sourcesError, hasDataSources, busy, perform, error, importer, filter, folder, view, sort, tag, folderOpen, folderName, removeOpen, selected, folders, refreshFolders, allTags, folderNames, route, filtered, createFolder, duplicate, remove, rowMenu, startImport: importer.startImport }
 }
 
 const context = createFeatureContext(createDashboardLibrary, 'DashboardLibrary')
