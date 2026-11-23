@@ -215,7 +215,10 @@ test('shared data sources remain usable while resource permissions protect API, 
     await permissionDialog.getByText('Notifications follow alert access.', { exact: true }).waitFor()
     for (const width of [1440, 390]) {
       await adminPage.setViewportSize({ width, height: 1000 })
-      await adminPage.waitForTimeout(150)
+      await permissionDialog.evaluate(async (element) => {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => undefined)))
+      })
       const bounds = await permissionDialog.boundingBox()
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1, JSON.stringify(bounds))
       assert.ok(await permissionDialog.evaluate(element => element.scrollWidth <= element.clientWidth + 1))
