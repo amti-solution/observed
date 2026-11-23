@@ -11,7 +11,7 @@ function handleEscape(event: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', handleEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
-const { draft, ready, isNew, sourcesError, error, removeOpen, settings, variableErrors, variablesLoading, refreshVariables, resolvedVariables, editing, range, from, to, refreshKey, panel, panelOpen, panelSession, finishPanelClose, collapsedRows, editSection, removeSection, moveSection, collapseSection, movePanel, healthOpen, busy, editPanel, updateLayout, duplicate, remove, applyPanel, setDashboard, refreshList } = provideDashboardEditor()
+const { draft, ready, isNew, sourcesError, error, removeOpen, settings, variableErrors, variablesLoading, refreshVariables, resolvedVariables, editing, range, from, to, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, collapsedRows, editSection, removeSection, moveSection, collapseSection, movePanel, healthOpen, busy, editPanel, updateLayout, duplicate, remove, applyPanel, setDashboard, refreshList } = provideDashboardEditor()
 useErrorToast(() => sourcesError.value || (!removeOpen.value && !settings.value ? error.value : ''))
 
 useNotice(() => Object.keys(variableErrors.value).length
@@ -54,7 +54,7 @@ useNotice(() => Object.keys(variableErrors.value).length
         :refresh="refreshKey"
         @layout="updateLayout"
         @edit="editPanel"
-        @remove="item => draft.panels = draft.panels.filter(panel => panel.id !== item.id)"
+        @remove="requestRemovePanel"
         @duplicate="duplicate"
         @edit-section="editSection"
         @remove-section="removeSection"
@@ -88,6 +88,12 @@ useNotice(() => Object.keys(variableErrors.value).length
       :variables="resolvedVariables"
       @apply="applyPanel"
       @closed="finishPanelClose"
+    />
+    <ConfirmDeleteDialog
+      v-model:open="removePanelOpen"
+      resource="panel"
+      :label="panelToRemove?.title || 'Panel'"
+      @confirm="confirmRemovePanel"
     />
     <DashboardDiagnostics
       v-if="!isNew && ready"

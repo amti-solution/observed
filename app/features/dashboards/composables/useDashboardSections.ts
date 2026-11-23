@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { DashboardDefinition, DashboardSection } from '#shared/domain/dashboard'
 import type { Panel } from '#shared/domain/panel'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
+import { createUuid } from '~/core/utils/create-uuid'
 
 export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: Ref<boolean>) {
   const sectionOpen = ref(false)
@@ -29,7 +30,7 @@ export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: R
     else {
       const y = Math.max(0, ...draft.value.panels.map(panel => (panel.y ?? 0) + (panel.height ?? 5)), ...draft.value.sections?.map(section => section.y + 1) ?? [])
       draft.value.sections ??= []
-      draft.value.sections.push({ id: crypto.randomUUID(), title: sectionForm.title.trim(), y, collapsed: false })
+      draft.value.sections.push({ id: createUuid(), title: sectionForm.title.trim(), y, collapsed: false })
     }
     sectionOpen.value = false
   }

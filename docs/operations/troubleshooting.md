@@ -6,6 +6,7 @@
 | Health 503 / database operation failed | Check database URL, network, role/password, schema privileges, connection capacity, and PostgreSQL logs. Health triggers readiness/migrations. |
 | Unexpected setup screen/state | Confirm the intended database is configured. Setup completion is durable; restart/logout is not a reset. |
 | HTTP 403 from a script | Check the account role and dashboard/alert permissions. Origins are unrestricted; a proxy origin mismatch no longer produces an application 403. |
+| Add panel, Duplicate, or Add row fails on an HTTP domain | Update to the build using the shared UUID generator. Older builds called `crypto.randomUUID`, which is unavailable on non-localhost HTTP origins. Rebuild/restart the deployed version and reload the browser. Use `bun run test:production` to exercise this scenario. |
 | Sign-in required after access changes | Permission/password/role changes may revoke sessions intentionally. |
 | Missing Google/Microsoft button | The enabled flag must be exactly `true`; restart and verify provider credentials/callbacks. |
 | OAuth rejected despite matching email | No automatic email linking exists. Connect the provider from Profile while locally signed in. Check tenant and email claims. |

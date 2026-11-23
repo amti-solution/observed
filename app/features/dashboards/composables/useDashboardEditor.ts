@@ -17,18 +17,19 @@ function createDashboardEditor() {
   const { refresh: refreshList } = useDashboards()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
-  const draft = ref<DashboardDefinition>({ name: 'New dashboard', description: '', range: '1h', refresh: 0, panels: [], tags: [], variables: [], folder: '' })
+  const emptyDraft: DashboardDefinition = { name: 'New dashboard', description: '', range: '1h', refresh: 0, panels: [], sections: [], tags: [], variables: [], folder: '' }
+  const draft = ref<DashboardDefinition>(cloneValue(emptyDraft))
   const original = shallowRef<Dashboard>()
   const ready = ref(isNew)
   const editing = ref(canWrite.value && !kiosk.value && (isNew || route.query.edit === '1'))
-  const { panel, panelOpen, panelSession, newPanel, editPanel, finishPanelClose, applyPanel, duplicate, updateLayout } = useDashboardPanelEditing(draft, sources, editing)
+  const { panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, newPanel, editPanel, finishPanelClose, applyPanel, duplicate, updateLayout } = useDashboardPanelEditing(draft, sources, editing)
   const sections = useDashboardSections(draft, editing)
   const { settings, settingsTab, tagText, jsonDocument, versionLoading, versions, settingsError, variableValues, variableTypes, openSettings, addVariable, updateVariable, exportDashboard, loadVersions, applyJson } = useDashboardSettings(draft, editing, id, isNew)
   const { range, from, to, variables, variablesLoading, variableErrors, resolvedVariables, refreshVariables, refreshKey, refreshOptions, selectVariable, hydrateTime } = useDashboardTimeState(draft, ready, editing, isNew)
   const healthOpen = ref(false)
   const removeOpen = ref(false)
   useBreadcrumbTitle(computed(() => ready.value ? draft.value.name : error.value ? 'Unavailable dashboard' : undefined))
-  const dirty = computed(() => ready.value && (isNew ? draft.value.panels.length > 0 || draft.value.name !== 'New dashboard' : JSON.stringify(persistedDashboard(draft.value)) !== JSON.stringify(persistedDashboard(original.value!))))
+  const dirty = computed(() => ready.value && JSON.stringify(persistedDashboard(draft.value)) !== JSON.stringify(persistedDashboard(original.value ?? emptyDraft)))
   usePageSeo(() => draft.value.name, () => draft.value.description || 'Explore sensor measurements and structural trends in a custom Observed dashboard.')
   function persistedDashboard(value: DashboardDefinition) {
     return { ...value, variables: value.variables?.map(variable => ({
@@ -66,8 +67,7 @@ function createDashboardEditor() {
   function discard() {
     if (dirty.value && !window.confirm('Discard unsaved dashboard changes?')) return
     if (isNew) {
-      draft.value.panels = []
-      draft.value.name = 'New dashboard'
+      draft.value = cloneValue(emptyDraft)
       void router.push('/dashboards')
     } else if (original.value) setDashboard(original.value)
     editing.value = false
@@ -94,7 +94,7 @@ function createDashboardEditor() {
     window.addEventListener('beforeunload', unload)
     onScopeDispose(() => window.removeEventListener('beforeunload', unload))
   })
-  return { ...sections, route, id, isNew, sources, sourcesError, folders, refreshList, busy, error, perform, toast, draft, original, ready, editing, range, from, to, variables, variablesLoading, variableErrors, resolvedVariables, refreshVariables, healthOpen, refreshKey, panel, panelOpen, panelSession, finishPanelClose, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, dirty, refreshOptions, variableValues, variableTypes, persistedDashboard, selectVariable, setDashboard, newPanel, editPanel, applyPanel, duplicate, updateLayout, save, discard, openSettings, addVariable, updateVariable, exportDashboard, loadVersions, applyJson, remove, cloneValue, allVariableValue }
+  return { ...sections, route, id, isNew, sources, sourcesError, folders, refreshList, busy, error, perform, toast, draft, original, ready, editing, range, from, to, variables, variablesLoading, variableErrors, resolvedVariables, refreshVariables, healthOpen, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, dirty, refreshOptions, variableValues, variableTypes, persistedDashboard, selectVariable, setDashboard, newPanel, editPanel, applyPanel, duplicate, updateLayout, save, discard, openSettings, addVariable, updateVariable, exportDashboard, loadVersions, applyJson, remove, cloneValue, allVariableValue }
 }
 
 const context = createFeatureContext(createDashboardEditor, 'DashboardEditor')
