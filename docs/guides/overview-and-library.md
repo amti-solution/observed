@@ -2,7 +2,7 @@
 
 ## Overview
 
-Overview is the application home. A personal greeting leads to four separate monitoring-summary cards (as permitted by the account), and up to four recently updated dashboards in a full-width list. Alert attention and recent activity appear below the dashboard list in two columns on desktop and one on mobile, with compact empty states. The header Quick access menu offers New dashboard and New alert rule to users who can create them. Alert creation is disabled until a source is available. There is no separate quick-actions section in the page content. Administrators without a source see a prompt to connect InfluxDB.
+Overview is the application home. A personal greeting leads to four separate monitoring-summary cards (as permitted by the account), and up to four recently updated dashboards in a full-width list. Alert attention and recent activity appear below the dashboard list in two columns on desktop and one on mobile, with compact empty states. The header Quick access menu offers New dashboard and New alert rule to users who can create them. Alert creation is disabled until a source is available. There is no separate quick-actions section in the page content. Empty dashboard and alert sections show compact text without create buttons. No missing-data-source prompt appears; creation remains available through the header Quick access menu.
 
 The layout stays fluid on desktop and mobile. Long account names are limited to two lines so the Quick access button remains visible; dashboard and alert names are truncated within their rows.
 

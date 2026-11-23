@@ -55,11 +55,19 @@ test('home prioritizes actual alert conditions and displays permitted dashboards
   } finally { await browser.close() }
 })
 
-test('home distinguishes onboarding and restricted accounts without advertising administrator actions', { timeout: 90000 }, async () => {
+test('empty home stays quiet and restricted accounts do not advertise administrator actions', { timeout: 90000 }, async () => {
   const browser = await chromium.launch(launchOptions)
   try {
     const admin = await home(browser, { sources: [] })
-    await admin.page.getByRole('link', { name: 'Add data source', exact: true }).waitFor()
+    await admin.page.getByText('No dashboards yet', { exact: true }).waitFor()
+    assert.equal(await admin.page.getByRole('link', { name: 'Add data source', exact: true }).count(), 0)
+    assert.equal(await admin.page.getByText('Connect your first sensor source', { exact: true }).count(), 0)
+    assert.equal(await admin.page.getByRole('link', { name: /^Create (dashboard|alert)$/ }).count(), 0)
+    for (const width of [1440, 390]) {
+      await admin.page.setViewportSize({ width, height: 1000 })
+      assert.equal(await admin.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await admin.page.screenshot({ path: `/tmp/observed-empty-home-${width}.png`, fullPage: true })
+    }
     assert.deepEqual(admin.errors, [])
     await admin.context.close()
     const viewer = await home(browser, { role: 'viewer' })
@@ -93,7 +101,7 @@ test('home failures do not report an empty or normal monitoring state and can be
     assert.equal(await page.getByText('No alerts need attention', { exact: true }).count(), 0)
     configuration.failed = false
     await dashboards.getByRole('button', { name: 'Try again', exact: true }).click()
-    await dashboards.getByText('Build your first sensor dashboard', { exact: true }).waitFor()
+    await dashboards.getByText('No dashboards yet', { exact: true }).waitFor()
     await alerts.getByRole('button', { name: 'Try again', exact: true }).click()
     await alerts.getByText('No active alert rules', { exact: true }).waitFor()
     assert.deepEqual(errors, [])
@@ -181,11 +189,13 @@ test('Quick access opens dashboard and alert editors on desktop and mobile', { t
       await alert.waitFor()
       await alert.getByRole('button', { name: 'Cancel', exact: true }).click()
       await alert.waitFor({ state: 'hidden' })
+      await page.waitForURL(url => url.pathname === '/alerts' && !url.searchParams.has('new'))
       assert.deepEqual(errors, [])
       await context.close()
     }
     const empty = await home(browser, { sources: [] })
-    await empty.page.getByRole('link', { name: 'Add data source', exact: true }).waitFor()
+    await empty.page.getByText('No dashboards yet', { exact: true }).waitFor()
+    assert.equal(await empty.page.getByRole('link', { name: 'Add data source', exact: true }).count(), 0)
     await empty.page.getByRole('button', { name: 'Quick access', exact: true }).click()
     assert.equal(await empty.page.getByRole('menuitem', { name: 'New alert rule', exact: true }).getAttribute('aria-disabled'), 'true')
     await empty.page.getByRole('menuitem', { name: 'New dashboard', exact: true }).click()

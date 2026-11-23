@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { isAdmin, greeting, canViewDashboards, canViewAlerts, canCreateDashboard, canCreateAlert, sources, sourcesStatus, sourcesError, dashboardsStatus, dashboardsError, refreshDashboards, alertsStatus, alertsError, refreshAlerts, recent, active, attention, activity, activityLoading, sourceNames, alertState, summaries } = useOverview()
+const { greeting, canViewDashboards, canViewAlerts, canCreateDashboard, canCreateAlert, sources, dashboardsStatus, dashboardsError, refreshDashboards, alertsStatus, alertsError, refreshAlerts, recent, active, attention, activity, activityLoading, sourceNames, alertState, summaries } = useOverview()
 const quickAccessItems = computed(() => [
   ...(canCreateDashboard.value ? [{ label: 'New dashboard', icon: 'i-lucide-panels-top-left', to: '/dashboards/new' }] : []),
   ...(canCreateAlert.value ? [{ label: 'New alert rule', icon: 'i-lucide-bell-plus', to: '/alerts?new=1', disabled: !sources.value.length }] : [])
@@ -37,25 +37,6 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
       </UPageHeader>
     </template>
     <div class="space-y-space-lg">
-      <div
-        v-if="isAdmin && sourcesStatus === 'success' && !sources.length && !sourcesError"
-        class="flex flex-wrap items-center justify-between gap-space-md rounded-md bg-muted p-space-lg"
-      >
-        <div class="min-w-none">
-          <p class="text-sm font-semibold text-highlighted">
-            Connect your first sensor source
-          </p>
-          <p class="mt-space-xs text-xs text-muted">
-            Add InfluxDB to start monitoring your sensor data.
-          </p>
-        </div>
-        <UButton
-          label="Add data source"
-          to="/configuration"
-          icon="i-lucide-plus"
-          size="sm"
-        />
-      </div>
       <section
         v-if="summaries.length"
         aria-label="Monitoring summary"
@@ -138,15 +119,8 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
           class="flex flex-wrap items-center justify-between gap-space-md p-space-lg"
         >
           <p class="text-sm text-muted">
-            {{ canCreateDashboard ? 'Build your first sensor dashboard' : 'No dashboards assigned yet' }}
+            {{ canCreateDashboard ? 'No dashboards yet' : 'No dashboards assigned yet' }}
           </p>
-          <UButton
-            v-if="canCreateDashboard"
-            label="Create dashboard"
-            to="/dashboards/new"
-            icon="i-lucide-plus"
-            size="sm"
-          />
         </div>
         <ul
           v-else
@@ -235,13 +209,6 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
             <p class="text-sm text-muted">
               {{ active.length ? 'No alerts need attention' : 'No active alert rules' }}
             </p>
-            <UButton
-              v-if="!active.length && canCreateAlert && sources.length"
-              label="Create alert"
-              to="/alerts?new=1"
-              icon="i-lucide-plus"
-              size="sm"
-            />
           </div>
         </ContentPanel>
         <ContentPanel
