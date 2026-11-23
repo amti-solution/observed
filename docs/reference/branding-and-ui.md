@@ -24,3 +24,13 @@ Typography uses Inter for body/forms, Manrope for headings/metrics, and JetBrain
 ## UI verification
 
 Check desktop/mobile, long titles, many series, wide tables, empty states, restricted roles, keyboard focus, dialog closing, and kiosk. Make shared style changes in tokens/component configuration instead of per-view overrides. Semantic UI lint rules live in [semantic-ui.mjs](../../tooling/eslint/semantic-ui.mjs).
+
+## Delete confirmations
+
+Delete confirmations share one compact, centered layout with a small red trash icon, a short resource-specific heading such as “Remove dashboard?” above the resource name, and equally sized Cancel/Remove buttons. Long names wrap to at most two lines and remain available in the title and accessible dialog name. The resource name uses muted text, and explanatory sections are omitted. They are visually distinct from form dialogs. Panel removal uses the same component and Remove action; removal is persisted when the dashboard is saved. Loading locks dismissal; request failures appear through the existing toast system.
+
+Lucide icons are served by the bundled application icon endpoint, including dynamic icons. Rendering does not depend on the public Iconify service.
+
+Dashboard panel action menus use the same vertical ellipsis button anchored to the top-right corner, with space reserved so titles cannot overlap the controls.
+
+In view mode the panel menu is revealed on card hover, keyboard focus, or while its dropdown is open. Edit mode keeps the menu visible. Touch devices without hover keep an accessible visible trigger. Kiosk hides panel menus.

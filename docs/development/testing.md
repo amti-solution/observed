@@ -17,6 +17,18 @@ Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript c
 
 `docs:check` validates local Markdown links, schema examples, environment templates, and endpoint coverage. Regenerate the inventory when runtime source changes. Historical test counts are not permanent requirements.
 
+## Production build audit
+
+```sh
+bun run test:production
+```
+
+Requires Docker, Bun, Node.js, and Chrome as described below. The runner builds the application and starts the built Bun server, rather than a Nuxt development server. It creates a dedicated PostgreSQL container with random credentials and separate databases ending in `_test` for fixtures, permissions/forms, and notifications. Server processes run in a temporary directory with generated configuration. The runner removes its own processes, container, and temporary files afterward; it does not connect to the configured application database.
+
+The suite exercises desktop/mobile layouts and editor flows through HTTP and HTTPS browser origins, including HTTP domains where `crypto.randomUUID` is unavailable. Panel creation, query preview, duplication, row creation, dashboard save/reload, reopening the editor, and canceling/confirming persistent panel removal must work without runtime errors or false unsaved-change prompts. Empty Overview content is checked without create buttons or missing-source notices. Resource delete confirmations are checked at desktop/mobile widths, and bundled notification icons must render without external icon requests.
+
+Live checks use real authentication, permissions, database persistence, and a local simulated InfluxDB server. They cover source and Telegram destination forms, JSON import, paused alert preview/save, session revocation, and firing/recovery inbox events. Telegram credentials are synthetic and no Telegram send endpoint is invoked. Google/Microsoft provider callbacks and operating-system PM2 startup are not validated by this runner.
+
 ## PostgreSQL integration
 
 Create an isolated database whose name ends in `_test` and point `TEST_DATABASE_URL` at it. Integration files DROP/recreate the `observe` schema. The suffix is a guard, not a substitute for selecting the correct database.
@@ -50,14 +62,15 @@ Most browser tests mock APIs and check auth layout, identity, sidebar activation
 
 ## Live browser tests: permissions and inbox
 
-Two opt-in tests use `PERMISSION_TEST_DATABASE_URL` and `NOTIFICATION_TEST_DATABASE_URL`. Their database must end in `_test` and match the application's DATABASE_URL at BROWSER_BASE_URL. Use a valid test key and simulated sources. Scheduling is also active in tests; keep rules paused outside controlled evaluation steps, or use a long interval after the initial manual evaluation.
+Opt-in permission/form and notification tests use `PERMISSION_TEST_DATABASE_URL` and `NOTIFICATION_TEST_DATABASE_URL`. Their database must end in `_test` and match the application's DATABASE_URL at BROWSER_BASE_URL. Use a valid test key and simulated sources. Scheduling is also active in tests; keep rules paused outside controlled evaluation steps, or use a long interval after the initial manual evaluation.
 
 ```sh
 BROWSER_BASE_URL=http://127.0.0.1:3001 \
 PERMISSION_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/observed_browser_test' \
 NOTIFICATION_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5432/observed_browser_test' \
 node --test --test-concurrency=1 \
-  tests/browser/permissions.test.mjs tests/browser/alert-notifications.test.mjs
+  tests/browser/permissions.test.mjs tests/browser/production-forms.test.mjs \
+  tests/browser/alert-notifications.test.mjs
 ```
 
 The permissions test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.

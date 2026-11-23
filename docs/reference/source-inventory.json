@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 235,
+  "runtimeModules": 236,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -44,12 +44,12 @@
     },
     {
       "path": "app/assets/styles/tokens.css",
-      "lines": 139,
+      "lines": 140,
       "reachable": null
     },
     {
       "path": "app/assets/styles/visualizations.css",
-      "lines": 18,
+      "lines": 25,
       "reachable": null
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "path": "app/components/ui/ConfirmDeleteDialog.vue",
-      "lines": 32,
+      "lines": 64,
       "reachable": true
     },
     {
@@ -173,6 +173,11 @@
       "reachable": true
     },
     {
+      "path": "app/core/utils/create-uuid.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
       "path": "app/core/utils/downloads.ts",
       "lines": 20,
       "reachable": true
@@ -204,12 +209,12 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 151,
+      "lines": 154,
       "reachable": true
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 209,
+      "lines": 210,
       "reachable": true
     },
     {
@@ -279,7 +284,7 @@
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 169,
+      "lines": 180,
       "reachable": true
     },
     {
@@ -294,7 +299,7 @@
     },
     {
       "path": "app/features/configuration/components/TelegramDestinations.vue",
-      "lines": 119,
+      "lines": 121,
       "reachable": true
     },
     {
@@ -314,7 +319,7 @@
     },
     {
       "path": "app/features/configuration/views/ConfigurationView.vue",
-      "lines": 171,
+      "lines": 172,
       "reachable": true
     },
     {
@@ -339,7 +344,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 139,
+      "lines": 141,
       "reachable": true
     },
     {
@@ -389,7 +394,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardPanelEditing.ts",
-      "lines": 55,
+      "lines": 69,
       "reachable": true
     },
     {
@@ -399,7 +404,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSections.ts",
-      "lines": 60,
+      "lines": 61,
       "reachable": true
     },
     {
@@ -419,12 +424,12 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 108,
+      "lines": 115,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 216,
+      "lines": 217,
       "reachable": true
     },
     {
@@ -454,7 +459,7 @@
     },
     {
       "path": "app/features/overview/views/OverviewView.vue",
-      "lines": 295,
+      "lines": 262,
       "reachable": true
     },
     {
