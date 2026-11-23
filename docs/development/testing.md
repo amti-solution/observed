@@ -44,7 +44,7 @@ BROWSER_BASE_URL=http://localhost:3000 \
   node --test --test-concurrency=1 tests/browser/*.test.mjs
 ```
 
-Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Temporary screenshots go to `/tmp`, not committed artifacts.
+Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes permission-filtered counts, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Temporary screenshots go to `/tmp`, not committed artifacts.
 
 ## Live browser tests: permissions and inbox
 
@@ -57,6 +57,8 @@ NOTIFICATION_TEST_DATABASE_URL='postgresql://TEST_USER:TEST_PASSWORD@127.0.0.1:5
 node --test --test-concurrency=1 \
   tests/browser/permissions.test.mjs tests/browser/alert-notifications.test.mjs
 ```
+
+The permissions test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.
 
 These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Sensor data comes from a simulated server, not production InfluxDB/Telegram. Never target an active deployment merely to obtain a screenshot.
 
