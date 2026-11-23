@@ -8,6 +8,8 @@ Use panel menu → **Inspect data** to examine query results. **Check panel data
 
 ## Editing
 
+Creating/importing dashboards and adding new panels requires a configured InfluxDB source. If none is configured, the source-dependent controls are disabled and a **Connect InfluxDB** toast explains the next step. This checks configuration availability, not upstream connection health. Existing dashboards can still be read and edited, including settings, rows, and panel removal. Loading or failed source requests do not trigger the empty-source notice.
+
 1. Choose **Edit dashboard** with Edit access.
 2. Use **Add → Add panel** for a visualization or **Add → Add row** for a panel group.
 3. On desktop, drag a panel by its header and resize it using the grid handle. The grid stores position, width, and height, preserving 12- or 24-column layouts.

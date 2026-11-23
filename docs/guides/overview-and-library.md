@@ -2,7 +2,7 @@
 
 ## Overview
 
-Overview is the application home. A personal greeting leads to four separate monitoring-summary cards (as permitted by the account), and up to four recently updated dashboards in a full-width list. Alert attention and recent activity appear below the dashboard list in two columns on desktop and one on mobile, with compact empty states. The header Quick access menu offers New dashboard and New alert rule to users who can create them. Alert creation is disabled until a source is available. There is no separate quick-actions section in the page content. Empty dashboard and alert sections show compact text without create buttons. No missing-data-source prompt appears; creation remains available through the header Quick access menu.
+Overview is the application home. A personal greeting leads to four separate monitoring-summary cards (as permitted by the account), and up to four recently updated dashboards in a full-width list. Alert attention and recent activity appear below the dashboard list in two columns on desktop and one on mobile, with compact empty states. The header Quick access menu offers New dashboard and New alert rule to users who can create them. Both creation options are disabled until an InfluxDB source is configured. There is no separate quick-actions section in the page content. Empty dashboard and alert sections show compact text without create buttons. No missing-data-source prompt appears; creation is offered through the header Quick access menu once a source is configured.
 
 The layout stays fluid on desktop and mobile. Long account names are limited to two lines so the Quick access button remains visible; dashboard and alert names are truncated within their rows.
 
@@ -14,7 +14,7 @@ Recent activity uses the existing permission-filtered notification stream, inclu
 
 Open **Dashboards** to search by text, filter by folder/tag, change sorting, and choose list or grid view. Sorting includes recently updated and name. Tags can identify structures, locations, or sensor groups.
 
-**New dashboard** offers **Create new** and **Import JSON**. Creation is available to Admins/Editors. Administrators can also manage folders. Folders organize resources but do not provide inherited permissions.
+**New dashboard** offers **Create new** and **Import JSON**. Creation is available to Admins/Editors once an InfluxDB source is configured. Without a configured source, creation/import and duplication are disabled; a toast directs Administrators to Configuration or asks Editors to contact an Administrator. Folder management and existing dashboard actions remain available. Administrators can also manage folders. Folders organize resources but do not provide inherited permissions.
 
 The right-aligned vertical menu offers actions according to access, including open, duplicate, export JSON, and delete. The library shows Duplicate when the user can edit the original dashboard and create dashboards; the copy has its own ID. Delete is limited to an Administrator or the creator who still has Edit access.
 

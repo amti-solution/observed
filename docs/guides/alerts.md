@@ -2,7 +2,7 @@
 
 ## Create a rule
 
-Admins and Editors can create rules. Existing rules require Edit access for changes or manual evaluation.
+Admins and Editors can create rules once an InfluxDB source is configured. Without one, creation is disabled and the same **Connect InfluxDB** toast used by dashboards explains the next step. Administrators can open Configuration; Editors are asked to contact an Administrator. A failed source request shows its error rather than an empty-source notice. Existing rules require Edit access for changes or manual evaluation.
 
 1. Open **Alerts → New alert rule**.
 2. Enter a short name, optional summary, severity, source, query, and time range.

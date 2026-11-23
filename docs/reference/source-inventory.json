@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 236,
+  "runtimeModules": 237,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -214,7 +214,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 210,
+      "lines": 202,
       "reachable": true
     },
     {
@@ -313,6 +313,11 @@
       "reachable": true
     },
     {
+      "path": "app/features/configuration/composables/useDataSourceRequirement.ts",
+      "lines": 17,
+      "reachable": true
+    },
+    {
       "path": "app/features/configuration/composables/useTelegramDestinationsController.ts",
       "lines": 70,
       "reachable": true
@@ -329,7 +334,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
-      "lines": 146,
+      "lines": 147,
       "reachable": true
     },
     {
@@ -359,7 +364,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 263,
+      "lines": 264,
       "reachable": true
     },
     {
@@ -369,17 +374,17 @@
     },
     {
       "path": "app/features/dashboards/components/NewDashboardMenu.vue",
-      "lines": 25,
+      "lines": 26,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 102,
+      "lines": 103,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardImport.ts",
-      "lines": 88,
+      "lines": 89,
       "reachable": true
     },
     {
@@ -389,7 +394,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 84,
+      "lines": 93,
       "reachable": true
     },
     {
@@ -429,7 +434,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 217,
+      "lines": 220,
       "reachable": true
     },
     {

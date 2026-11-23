@@ -58,7 +58,7 @@ BROWSER_BASE_URL=http://localhost:3000 \
 
 The request-policy test makes direct HTTP calls with foreign, null, and missing origins, checks CORS preflights, and confirms protected endpoints still require authentication. It uses invalid sign-in payloads and does not create accounts or send notifications.
 
-Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes permission-filtered counts, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Temporary screenshots go to `/tmp`, not committed artifacts.
+Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes permission-filtered counts, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
 
 ## Live browser tests: permissions and inbox
 
