@@ -44,3 +44,5 @@ Changing query, source, range, field, reducer, operator, threshold, or pending p
 The scheduler checks due rules every 10 seconds and evaluates batches of up to four concurrently. PostgreSQL locks prevent simultaneous evaluation of one rule by multiple instances. Scheduling always runs while the application server is alive; no browser dashboard needs to be open. Enable/pause applies per rule, not through a global environment switch.
 
 To verify delivery, use a test source: preview normal values, change a controlled sample past the threshold, wait through pending, check firing in the inbox/Telegram, restore the sample, and check recovery. Do not alter production sensor measurements just to simulate an alert.
+
+Creation links such as `/alerts?new=1` open the editor once. Saving or canceling clears the creation parameter so a subsequent reload stays on the alert list.

@@ -14,6 +14,7 @@ function createAlertRules() {
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const route = useRoute()
+  const router = useRouter()
   const search = ref('')
   const stateFilter = ref('all')
   const open = ref(false)
@@ -125,13 +126,15 @@ function createAlertRules() {
     previewLoading.value = false
     preview.value = undefined
   })
-  watch(open, () => {
+  watch(open, (value) => {
     previewRequest++
     previewLoading.value = false
     preview.value = undefined
+    if (!value && route.query.new) void router.replace({ path: route.path, query: { ...route.query, new: undefined } })
   })
   let openedFromRoute = false
   watch(() => [route.query.new, sources.value.length, destinations.value.length], () => {
+    if (!route.query.new) openedFromRoute = false
     if (canWrite.value && !openedFromRoute && route.query.new && sources.value.length) {
       openedFromRoute = true
       edit()
