@@ -99,6 +99,7 @@ useNotice(() => Object.keys(variableErrors.value).length
     <DashboardSectionEditor />
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
+      resource="dashboard"
       :label="draft.name"
       :loading="busy"
       :error="error"

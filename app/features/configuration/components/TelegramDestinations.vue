@@ -110,6 +110,7 @@ useErrorToast(() => loadError.value || (!open.value && !disconnect.value ? error
     />
     <ConfirmDeleteDialog
       v-model:open="disconnect"
+      resource="Telegram destination"
       :label="editing?.name ?? 'Telegram destination'"
       :loading="busy"
       :error="error"

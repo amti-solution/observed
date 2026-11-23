@@ -207,6 +207,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
     <DashboardImportDialog />
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
+      resource="dashboard"
       :label="selected?.name ?? 'dashboard'"
       :loading="busy"
       :error="error"

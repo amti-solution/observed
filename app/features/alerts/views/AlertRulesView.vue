@@ -200,6 +200,7 @@ useNotice(() => canWrite.value && !sources.value.length && sourcesStatus.value =
     <AlertHistoryDrawer />
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
+      resource="alert rule"
       :label="editing?.name ?? 'alert rule'"
       :loading="busy"
       :error="error"

@@ -160,6 +160,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
     />
     <ConfirmDeleteDialog
       v-model:open="deleting"
+      resource="user"
       :label="selected?.name || 'user'"
       :loading="busy"
       :error="error"

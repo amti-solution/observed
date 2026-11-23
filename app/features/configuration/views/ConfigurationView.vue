@@ -162,6 +162,7 @@ useErrorToast(loadError, 'Could not load configuration')
     <DataSourceEditor />
     <ConfirmDeleteDialog
       v-model:open="removeOpen"
+      resource="data source"
       :label="editing?.name ?? 'data source'"
       :loading="busy"
       :error="error"
