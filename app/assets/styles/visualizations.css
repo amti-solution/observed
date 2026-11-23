@@ -16,3 +16,10 @@
 .grid-stack[data-editing="true"] .panel-drag-handle { cursor: grab; }
 .grid-stack[data-editing="true"] .panel-drag-handle:active { cursor: grabbing; }
 .grid-stack[data-editing="true"] .ui-resizable-se { cursor: se-resize; }
+
+.panel-menu { opacity: 0; }
+.panel-surface:hover .panel-menu,
+.panel-surface:focus-within .panel-menu,
+.panel-menu[data-editing="true"],
+.panel-menu[data-state="open"] { opacity: 1; }
+@media (hover: none) { .panel-menu { opacity: 1; } }

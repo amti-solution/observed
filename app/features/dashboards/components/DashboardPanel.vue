@@ -22,7 +22,7 @@ const menu = computed(() => [
   [...(canWrite.value ? [{ label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') }] : []), { label: 'Inspect data', icon: 'i-lucide-scan-search', onSelect: () => {
     inspector.value = true
   } }],
-  ...(props.editing ? [[...(props.sections?.length ? [{ label: 'Move to row', icon: 'i-lucide-rows-3', children: [{ label: 'No row', disabled: !props.sectionId, onSelect: () => emit('move', null) }, ...props.sections.map(section => ({ label: section.title, disabled: section.id === props.sectionId, onSelect: () => emit('move', section.id) }))] }] : []), { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => emit('duplicate') }, { label: 'Remove', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('remove') }]] : [])
+  ...(props.editing && canWrite.value ? [[...(props.sections?.length ? [{ label: 'Move to row', icon: 'i-lucide-rows-3', children: [{ label: 'No row', disabled: !props.sectionId, onSelect: () => emit('move', null) }, ...props.sections.map(section => ({ label: section.title, disabled: section.id === props.sectionId, onSelect: () => emit('move', section.id) }))] }] : []), { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => emit('duplicate') }, { label: 'Remove', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('remove') }]] : [])
 ])
 
 function load() {
@@ -41,7 +41,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
 <template>
   <UCard
     :as="'section'"
-    :ui="{ root: 'panel-surface', header: 'panel-heading panel-drag-handle', body: 'panel-body' }"
+    :ui="{ root: 'panel-surface relative', header: 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg', body: 'panel-body px-space-md pt-space-xs pb-space-md sm:px-space-md sm:pt-space-xs sm:pb-space-md' }"
   >
     <template #header>
       <div class="flex min-w-none items-center gap-space-sm">
@@ -51,7 +51,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
           class="size-icon-xs shrink-none text-dimmed"
         />
         <h2
-          class="truncate text-sm font-semibold text-highlighted"
+          class="min-w-none truncate text-sm font-semibold text-highlighted"
           :title="panel.title"
         >
           {{ panel.title }}
@@ -66,7 +66,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
           />
         </UTooltip>
       </div>
-      <div class="ml-auto flex shrink-none items-center">
+      <div class="absolute top-space-xs right-space-xs flex shrink-none items-center">
         <UIcon
           v-if="loading"
           name="i-lucide-loader-circle"
@@ -80,6 +80,8 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
           <UButton
             icon="i-lucide-ellipsis-vertical"
             aria-label="Panel actions"
+            class="panel-menu"
+            :data-editing="editing"
             color="neutral"
             variant="ghost"
             size="xs"
