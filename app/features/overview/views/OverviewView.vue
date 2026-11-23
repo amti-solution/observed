@@ -16,7 +16,7 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
       <UPageHeader
         :title="greeting"
         description="Open your dashboards and catch up on sensor monitoring."
-        :ui="{ root: 'content-toolbar', container: 'w-full', wrapper: 'gap-space-lg', title: 'break-words' }"
+        :ui="{ root: 'content-toolbar', container: 'w-full', wrapper: 'min-w-none gap-space-lg', title: 'line-clamp-summary min-w-none break-words', links: 'shrink-none' }"
       >
         <template
           v-if="quickAccessItems.length"
