@@ -198,9 +198,8 @@ test('Quick access opens dashboard and alert editors on desktop and mobile', { t
     assert.equal(await empty.page.getByRole('link', { name: 'Add data source', exact: true }).count(), 0)
     await empty.page.getByRole('button', { name: 'Quick access', exact: true }).click()
     assert.equal(await empty.page.getByRole('menuitem', { name: 'New alert rule', exact: true }).getAttribute('aria-disabled'), 'true')
-    await empty.page.getByRole('menuitem', { name: 'New dashboard', exact: true }).click()
-    await empty.page.waitForURL('**/dashboards/new')
-    await empty.page.getByRole('heading', { name: 'New dashboard', exact: true }).waitFor()
+    assert.equal(await empty.page.getByRole('menuitem', { name: 'New dashboard', exact: true }).getAttribute('aria-disabled'), 'true')
+    assert.equal(await empty.page.getByText('Connect InfluxDB', { exact: true }).count(), 0)
     assert.deepEqual(empty.errors, [])
   } finally { await browser.close() }
 })
