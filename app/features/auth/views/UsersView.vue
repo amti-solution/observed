@@ -44,6 +44,16 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       v-if="status === 'pending' && !users.length"
       class="h-compact"
     />
+    <UEmpty
+      v-else-if="!users.length && !loadError"
+      variant="naked"
+      icon="i-lucide-users"
+      title="No users"
+      description="Add users to manage access to your monitoring data."
+      class="surface py-space-lg"
+      size="sm"
+      :actions="[{ label: 'Add user', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
+    />
     <ContentPanel v-else>
       <UTable
         :data="filtered"

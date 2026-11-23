@@ -25,6 +25,8 @@ Open **Users → Add user** and provide name, email, role, enabled state, and a 
 
 New non-Admin accounts have no access to existing dashboards/alerts until assigned; they can still query all sources. New OAuth identities start as Viewers when provider signup is enabled.
 
+If the user list is empty, its **Add user** button opens the same creation form as the page action.
+
 ## Assign permissions
 
 Open a user menu → **Permissions** and configure Dashboards and Alerts separately:

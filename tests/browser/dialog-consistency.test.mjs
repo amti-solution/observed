@@ -112,3 +112,35 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
     assert.deepEqual(errors, [])
   } finally { await browser.close() }
 })
+
+test('empty Telegram and user lists open their creation forms on desktop and mobile', async () => {
+  const browser = await chromium.launch(launchOptions)
+  try {
+    const context = await browser.newContext()
+    await context.route('**/api/observe/**', (route) => {
+      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      const notifications = { items: [], events: [], unread: 0, cursor: '0' }
+      if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(notifications) + '\n\n' })
+      const records = { 'auth/session': { user: { id: crypto.randomUUID(), name: 'Administrator', email: 'admin@example.test', role: 'admin', enabled: true }, canRefresh: false }, 'notifications': notifications }
+      return route.fulfill({ json: records[path] ?? [] })
+    })
+    const page = await context.newPage(), errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 })
+      for (const [path, title, action, dialogTitle] of [
+        ['/configuration?section=telegram-destinations', 'No Telegram destinations', 'Add Telegram destination', 'Add Telegram destination'],
+        ['/users', 'No users', 'Add user', 'Add user']
+      ]) {
+        await page.goto(baseUrl + path)
+        const empty = page.locator('.surface').filter({ has: page.getByText(title, { exact: true }) })
+        await empty.getByRole('button', { name: action, exact: true }).click()
+        const dialog = page.getByRole('dialog', { name: dialogTitle, exact: true })
+        await dialog.waitFor()
+        await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await dialog.waitFor({ state: 'hidden' })
+      }
+    }
+    assert.deepEqual(errors, [])
+  } finally { await browser.close() }
+})

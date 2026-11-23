@@ -24,3 +24,5 @@ Telegram failures appear as evaluation delivery errors. Later evaluations retry 
 ## Missing messages
 
 Check the token, chat ID, whether the bot has been started, group/channel membership and send permissions, outbound server connectivity, rule enabled state, pending period, mute, and query results. Preview checks the condition without sending notifications. See the [alert lifecycle](../guides/alerts.md).
+
+When no destinations are configured, the empty state includes **Add Telegram destination**, which opens the same form as the page action.

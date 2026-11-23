@@ -31,6 +31,7 @@ useErrorToast(() => loadError.value || (!open.value && !disconnect.value ? error
       description="Add a bot token and chat ID to send sensor alerts to your team."
       class="surface py-space-lg"
       size="sm"
+      :actions="[{ label: 'Add Telegram destination', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
     <ContentPanel
       v-else
