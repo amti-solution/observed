@@ -2,7 +2,7 @@
 
 ## Identity
 
-The product name is **Observed**. Use structural sensor monitoring language: sensor dashboards, structural trends, threshold alerts, sources, structures, buildings, and bridges. The main users are civil engineers, contractors, and structure owners. Keep the AMTI logo; copy changes do not replace it.
+The product name is **Observed**. Describe it in documentation as a dashboard and monitoring application for InfluxDB metrics, visualizations, threshold alerts, and notifications. Keep user guides focused on everyday tasks in plain language. Put technology names, protocols, storage details, and implementation behavior in developer or administrator references when needed for setup or troubleshooting. Avoid limiting the documentation to a specific industry, profession, or type of asset. Domain-specific examples may illustrate a feature without defining the whole product. Keep the AMTI logo; documentation changes do not alter the application UI or metadata.
 
 Identity is centralized in [product.ts](../../shared/config/product.ts). Global metadata lives in [nuxt.config.ts](../../nuxt.config.ts); pages use the SEO helper. Observed is a private console with `noindex, nofollow`, not a public landing page.
 

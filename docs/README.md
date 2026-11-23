@@ -1,6 +1,6 @@
 # Observed documentation
 
-Observed is a custom dashboard application for structural health monitoring of buildings, bridges, and other structures. This documentation describes the implementation in this repository, rather than a list of planned features. Documentation and application-owned text use English.
+Observed is a dashboard and monitoring application for visualizing metrics, configuring alerts, and receiving notifications from your connected data sources. This documentation describes the implementation in this repository, rather than a list of planned features. Documentation and application-owned text use English.
 
 ## Reading paths
 
@@ -29,7 +29,7 @@ Observed is a custom dashboard application for structural health monitoring of b
 4. [Panels, queries, visualizations, and inspector](guides/panels-and-queries.md)
 5. [Dashboard variables](guides/variables.md)
 6. [JSON import and export](guides/json-import.md)
-7. [Sensor alerts](guides/alerts.md)
+7. [Alerts](guides/alerts.md)
 8. [In-app notifications](guides/notifications.md)
 9. [Users, roles, and permissions](guides/users-and-permissions.md)
 10. [Sign-in, profile, sessions, Google, and Microsoft](guides/authentication.md)
@@ -39,6 +39,7 @@ Observed is a custom dashboard application for structural health monitoring of b
 - [Architecture and request flow](architecture/overview.md)
 - [Database and migrations](architecture/database.md)
 - [HTTP API and complete endpoint catalog](reference/api.md)
+- [Query languages and variable behavior](reference/query-behavior.md)
 - [Data contracts, input limits, and examples](reference/data-contracts.md)
 - [Branding and UI system](reference/branding-and-ui.md)
 - [Generated source inventory](reference/source-inventory.json)

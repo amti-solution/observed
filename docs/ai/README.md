@@ -30,7 +30,7 @@ This is repository context, not an instruction to implement every idea mentioned
 
 ## Invariants
 
-- Preserve Observed structural sensor identity and the AMTI logo. Do not alter sidebar/header/palette without clear scope.
+- Preserve Observed branding and the AMTI logo. Keep documentation general: dashboards, metrics, alerts, and notifications, without restricting it to a specific industry or audience. User guides should explain tasks in plain language; keep implementation details in technical references. Do not alter application copy, metadata, sidebar/header/palette without clear scope.
 - Admin has full access. Editor can create, edits existing resources by grant, and deletes own resources with Edit access. Viewer reads assigned resources. All users can query every source.
 - Notifications follow alert access; the bell is available without alert grants. There are no separate source/notification ACLs.
 - Administrator setup is atomic and one-time. Session revocation, refresh rotation/replay protection, and explicit OAuth linking remain enforced.

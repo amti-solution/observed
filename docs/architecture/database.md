@@ -31,7 +31,7 @@ DDL sources: [resource schema](../../server/platform/database/workspace-schema.t
 
 ## Relationships and deletion
 
-Dashboards/alerts have nullable creator references. Deleting a user sets creator references to null rather than deleting structural monitoring configuration. Referenced sources/destinations cannot be deleted. Grants and dashboard versions cascade with their resources according to foreign keys.
+Dashboards/alerts have nullable creator references. Deleting a user sets creator references to null rather than deleting monitoring configuration. Referenced sources/destinations cannot be deleted. Grants and dashboard versions cascade with their resources according to foreign keys.
 
 `alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Read access remains permission-filtered. Read receipts reference users and events with cascading deletion.
 

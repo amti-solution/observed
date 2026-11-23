@@ -1,10 +1,8 @@
 # Observed
 
-Observed provides custom dashboards for **structural health monitoring**. It helps civil engineers, contractors, and building or bridge owners monitor IoT sensor metrics from multiple InfluxDB sources in one application.
+Observed is a dashboard and monitoring application for exploring metrics, building custom visualizations, and staying informed through alerts.
 
-Build dashboards with visualization panels, sensor filters, collapsible rows, drag-and-resize layouts, and kiosk mode. Alert rules monitor sensor thresholds and deliver realtime in-app notifications and messages to multiple Telegram destinations. Admin, Editor, and Viewer roles work with access permissions for individual dashboards and alerts.
-
-Observed uses Nuxt, Nuxt UI, Bun, and PostgreSQL for application configuration. Sensor measurements remain in InfluxDB.
+Build dashboards with visualization panels, variables and filters, collapsible rows, drag-and-resize layouts, and kiosk mode. Alert rules monitor metric thresholds and deliver realtime in-app notifications and messages to multiple Telegram destinations
 
 ## Run with Docker
 
@@ -15,7 +13,7 @@ sh docker/setup.sh
 sh docker/compose.sh up -d --build --wait
 ```
 
-Open **http://localhost:3000/sign-in** and create the first administrator. The stack runs Observed and PostgreSQL. Connect your existing InfluxDB sources after signing in.
+Open **http://localhost:3000/sign-in** and create the first administrator. Connect a data source after signing in.
 
 ## Documentation
 
