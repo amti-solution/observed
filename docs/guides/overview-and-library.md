@@ -1,23 +1,23 @@
 # Overview and dashboard library
 
-## Overview
+## Your home page
 
-Overview is the application home. A personal greeting leads to four separate monitoring-summary cards (as permitted by the account), and up to four recently updated dashboards in a full-width list. Alert attention and recent activity appear below the dashboard list in two columns on desktop and one on mobile, with compact empty states. The header Quick access menu offers New dashboard and New alert rule to users who can create them. Both creation options are disabled until an InfluxDB source is configured. There is no separate quick-actions section in the page content. Empty dashboard and alert sections show compact text without create buttons. No missing-data-source prompt appears; creation is offered through the header Quick access menu once a source is configured.
+Overview gives you a summary of your dashboards, alerts, and recent activity. What you see depends on your account permissions.
 
-The layout stays fluid on desktop and mobile. Long account names are limited to two lines so the Quick access button remains visible; dashboard and alert names are truncated within their rows.
+Use **Quick access** to create a dashboard or alert rule when your role allows it. A data source must be configured first. Recently updated dashboards help you return to your work, while alert activity highlights changes to review.
 
-Counts and lists follow resource permissions. The count cards show available dashboards, enabled alert rules, Telegram destinations, and configured InfluxDB sources as permitted. Admins and Editors see all Telegram destination metadata; Viewers see only destinations linked to their assigned alerts. The source count is Administrator-only. Saved tokens are never exposed. Editors without existing resource grants see zero dashboards and active rules, but can still create both through Quick access. The Needs attention list includes firing, query errors, no data, pending conditions, and rules awaiting their first evaluation. Paused rules are excluded. The page does not infer structural safety or source connection health from configuration counts.
+Counts summarize available resources; they do not confirm that data is current or that a connection is working. If a section cannot load, use its retry action.
 
-Recent activity uses the existing permission-filtered notification stream, including firing and recovery snapshots. It continues updating when alert pop-ups are disabled. Alert definitions refresh periodically while the page is visible. Dashboard and alert load failures show retry actions rather than claiming that no data or no alerts exist. Viewers without assignments see an access prompt and can use the account menu for their profile.
+## Find a dashboard
 
-## Dashboard library
+Open **Dashboards** to browse available dashboards. Search by name, filter by folder or tag, sort the list, or switch between list and grid views.
 
-Open **Dashboards** to search by text, filter by folder/tag, change sorting, and choose list or grid view. Sorting includes recently updated and name. Tags can identify structures, locations, or sensor groups.
+Folders and tags help organize dashboards by project, location, device group, or another useful category. If a dashboard is missing, clear your filters and ask an administrator to check your access.
 
-**New dashboard** offers **Create new** and **Import JSON**. Creation is available to Admins/Editors once an InfluxDB source is configured. Without a configured source, creation/import and duplication are disabled; a toast directs Administrators to Configuration or asks Editors to contact an Administrator. Folder management and existing dashboard actions remain available. Administrators can also manage folders. Folders organize resources but do not provide inherited permissions.
+## Create or reuse a dashboard
 
-The right-aligned vertical menu offers actions according to access, including open, duplicate, export JSON, and delete. The library shows Duplicate when the user can edit the original dashboard and create dashboards; the copy has its own ID. Delete is limited to an Administrator or the creator who still has Edit access.
+**New dashboard** offers **Create new** and **Import JSON**. Admins and Editors can create dashboards once a data source is configured. If none is available, Administrators can add one in Configuration; Editors should contact an Administrator.
 
-Searching or filtering does not delete data. If a dashboard is missing, clear filters and ask an Administrator to check permissions. Do not recreate a dashboard merely because access has not been assigned.
+The action menu offers options such as open, duplicate, export, and remove, depending on your access. Administrators can also manage folders. Organizing a dashboard into a folder does not change who can access it.
 
-Continue with [dashboard editing](dashboards.md).
+Continue with [dashboard editing](dashboards.md) or [import and export](json-import.md).

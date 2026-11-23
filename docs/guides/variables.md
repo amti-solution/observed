@@ -1,38 +1,23 @@
 # Dashboard variables
 
-Variables let one dashboard serve multiple sensors, locations, buckets, or sources. Add them in **Dashboard settings → Variables**, then Save. Names must start with a letter, contain only letters/digits/underscores, be no longer than 60 characters, and avoid reserved JavaScript object names. Names must be unique within a dashboard.
+Variables are reusable dashboard filters. They let you switch between devices, locations, metrics, or data sources without creating a separate dashboard for each choice.
 
-| Type | Values |
-| --- | --- |
-| `custom` | Static choices |
-| `constant` | A fixed interpolation value |
-| `query` | Choices loaded from a source query |
-| `datasource` | One selected InfluxDB source ID |
-| `textbox` | User-entered text |
-| `interval` | Durations such as `10s` and `1m` |
+## Add a variable
 
-Set a short label, type, values/query, default, and Multi-value or Include All when appropriate. Source variables are single-select. The JSON contract supports `hidden`; not every contract property has a dedicated UI control.
+1. Open **Dashboard settings → Variables**.
+2. Choose a short, unique name and a clear label.
+3. Select how its choices are supplied: a fixed list, a query, typed text, a time interval, or a data source.
+4. Set a default choice. Allow multiple selections or an All option when appropriate.
+5. Use the variable in the relevant panel queries and save the dashboard.
 
-## Examples
+For example, a Device variable could offer Device A, Device B, and Device C. Selecting another device updates panels that use that variable.
 
-Create `sensor` with values `P1`, `P2`, and `P3`. Use it in Flux:
+## Use dashboard filters
 
-```flux
-|> filter(fn: (r) => r.sensor == "$sensor")
-```
+Variable controls appear below the dashboard toolbar. Choose a value, then review the panels with the selected time range. Not every variable allows multiple selections.
 
-Supported Flux equality selectors become `contains` membership expressions for multiple values. For regex selection:
+If a list is empty, check the source and any other filters it depends on. If a panel does not change, check that its query uses the variable.
 
-```flux
-|> filter(fn: (r) => r.sensor =~ /^${sensor:regex}$/)
-```
+Dashboard variables do not automatically apply to alert rules. Configure an alert's data selection separately.
 
-String/regex interpolation escapes values for their context. `${name:json}` produces JSON; `${name:pipe}` joins values with `|`; `${name:raw}` removes quoting only for one validated numeric/duration/boolean value. Do not use raw interpolation to inject arbitrary query fragments.
-
-## Resolution
-
-Query variables may depend on other variables. The resolver handles dependencies first and reports cycles or unresolved values. Query results become unique string choices, up to 500 values; common columns such as `_value`, `value`, `name`, and `host` are preferred over time columns. Inspect resolver output when choices are unexpected.
-
-Include All expands actual choices rather than inserting a raw SQL wildcard. Selections use `var-<name>` URL parameters alongside time state. Panels using a source variable store its name in `dataSourceVariable`; the selected value must be a valid source ID.
-
-Supported time macros include `$__interval`, `$__interval_ms`, `$__from`, `$__to`, `$__range`, `$__range_s`, `$__range_ms`, `${__from:date:iso}`, and `${__to:date:iso}`. Unknown macros do not imply full Grafana support. Alert rules do not automatically resolve dashboard variables; use self-contained alert queries or explicit values through the query contract.
+For query syntax and supported formats, see the [query reference](../reference/query-behavior.md).

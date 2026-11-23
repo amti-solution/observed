@@ -1,0 +1,52 @@
+# Query language and variable behavior
+
+This reference describes implementation details for developers and advanced query authors. For everyday use, start with [panels](../guides/panels-and-queries.md) and [variables](../guides/variables.md).
+
+## Flux example
+
+```flux
+from(bucket: v.defaultBucket)
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "structure_sensors")
+  |> filter(fn: (r) => r._field == "tilt" and r.sensor == "P2")
+  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
+```
+
+The server provides `v.defaultBucket`, `v.timeRangeStart`, `v.timeRangeStop`, and `v.windowPeriod`. The aggregation window is derived from the requested range for approximately 300 intervals, with a one-second minimum. Flux imports must precede option declarations; the client inserts its prelude after imports.
+
+## InfluxQL example
+
+```sql
+SELECT mean("tilt") AS "tilt"
+FROM "structure_sensors"
+WHERE $timeFilter AND "sensor" = 'P2'
+GROUP BY time($__interval), "sensor" fill(null)
+```
+
+The server substitutes `$timeFilter` and `$__interval`. Metadata queries such as `SHOW MEASUREMENTS LIMIT 100` help with discovery. InfluxQL is checked for read-only operations; use read-only upstream credentials as well.
+
+## Variable syntax and resolution
+
+## Examples
+
+Create `sensor` with values `P1`, `P2`, and `P3`. Use it in Flux:
+
+```flux
+|> filter(fn: (r) => r.sensor == "$sensor")
+```
+
+Supported Flux equality selectors become `contains` membership expressions for multiple values. For regex selection:
+
+```flux
+|> filter(fn: (r) => r.sensor =~ /^${sensor:regex}$/)
+```
+
+String/regex interpolation escapes values for their context. `${name:json}` produces JSON; `${name:pipe}` joins values with `|`; `${name:raw}` removes quoting only for one validated numeric/duration/boolean value. Do not use raw interpolation to inject arbitrary query fragments.
+
+## Resolution
+
+Query variables may depend on other variables. The resolver handles dependencies first and reports cycles or unresolved values. Query results become unique string choices, up to 500 values; common columns such as `_value`, `value`, `name`, and `host` are preferred over time columns. Inspect resolver output when choices are unexpected.
+
+Include All expands actual choices rather than inserting a raw SQL wildcard. Selections use `var-<name>` URL parameters alongside time state. Panels using a source variable store its name in `dataSourceVariable`; the selected value must be a valid source ID.
+
+Supported time macros include `$__interval`, `$__interval_ms`, `$__from`, `$__to`, `$__range`, `$__range_s`, `$__range_ms`, `${__from:date:iso}`, and `${__to:date:iso}`. Unknown macros do not imply full Grafana support. Alert rules do not automatically resolve dashboard variables; use self-contained alert queries or explicit values through the query contract.

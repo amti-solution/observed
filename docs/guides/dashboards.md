@@ -8,16 +8,16 @@ Use panel menu → **Inspect data** to examine query results. **Check panel data
 
 ## Editing
 
-Creating/importing dashboards and adding new panels requires a configured InfluxDB source. If none is configured, the source-dependent controls are disabled and a **Connect InfluxDB** toast explains the next step. This checks configuration availability, not upstream connection health. Existing dashboards can still be read and edited, including settings, rows, and panel removal. Loading or failed source requests do not trigger the empty-source notice.
+Creating/importing dashboards and adding new panels requires a configured data source. If none is configured, the source-dependent controls are disabled and a message explains the next step. A configured source still needs a working connection. Existing dashboards can still be read and edited, including settings, rows, and panel removal.
 
 1. Choose **Edit dashboard** with Edit access.
 2. Use **Add → Add panel** for a visualization or **Add → Add row** for a panel group.
-3. On desktop, drag a panel by its header and resize it using the grid handle. The grid stores position, width, and height, preserving 12- or 24-column layouts.
+3. On desktop, drag a panel by its header and resize it using the grid handle. Your layout is saved with the dashboard.
 4. Use the panel menu to edit, duplicate, remove, or **Move to row**. In view mode the panel menu provides **Edit** to users with Edit access and **Inspect data** to all permitted readers. **Move to row** (when rows exist), **Duplicate**, and **Remove** appear only while editing the dashboard. Confirm **Remove** to update the draft, then **Save** the dashboard to persist removal. Cancel leaves the panel unchanged. Removing a panel does not delete the dashboard.
 5. Use **Compact layout** in the edit menu to reduce layout gaps.
 6. Choose **Save** to persist changes or **Discard** to abandon the draft.
 
-Panel, duplicate-panel, and row identifiers use cryptographic random bytes and work on HTTP domains as well as HTTPS. Localhost-only browser APIs are not required. Unsaved-change detection includes row-only drafts, variables, time settings, and appearance; a successful save establishes the new baseline before navigation.
+Changes to panels, rows, filters, time settings, and appearance remain in the draft until you save.
 
 On mobile, panels are presented in one column for readability. This presentation must not replace desktop coordinates. Use desktop for precise drag/resize, then verify charts with many series and wide tables on both viewport sizes.
 
@@ -31,7 +31,7 @@ Collapsing a row in view mode is temporary. Saving row configuration in edit mod
 
 **Dashboard settings** contains **General**, **Variables**, **Versions**, and **JSON** tabs. General controls the name, short description, folder, and tags. [Variables](variables.md) are covered separately.
 
-Dashboard updates use revisions to detect concurrent edits. On a 409 save conflict, preserve a separate draft if needed, reload the latest version, and reapply the intended changes instead of overwriting another user's work.
+If another user saves changes while you are editing, review the latest version before saving again. Keep a copy of your changes so you can reapply them.
 
 Versions contains previous snapshots, up to 100. Restoring a snapshot loads it into the draft; review and Save it. New dashboards have no previous snapshot until an update occurs. JSON changes are also applied to the draft before saving.
 
@@ -39,7 +39,7 @@ Versions contains previous snapshots, up to 100. Restoring a snapshot loads it i
 
 Options are **Off**, **Auto**, **5s**, **10s**, **30s**, **1m**, **5m**, **15m**, **30m**, **1h**, **2h**, and **1d**. Valid saved custom values such as 15 seconds may also appear for existing dashboards.
 
-Auto calculates `ceil(time-range duration in seconds / 300)`, clamped to 5 seconds–1 day. A one-hour range produces 12 seconds. The panel timer pauses while the browser tab is hidden or the dashboard is being edited. Server alert evaluation is independent of dashboard refresh.
+Auto chooses a refresh interval based on the selected time range. The panel timer pauses while the browser tab is hidden or the dashboard is being edited. Server alert evaluation is independent of dashboard refresh.
 
 ## Kiosk
 

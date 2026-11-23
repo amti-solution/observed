@@ -1,34 +1,27 @@
-# Sign-in, profile, and identity providers
+# Sign-in and profile
 
-## Passwords and setup
+## Sign in
 
-Administrator setup is available once before the database is initialized. There is no public local registration, default account, or email forgot-password flow. Administrators manage accounts and reset passwords through Users. Signing out does not reopen setup.
+Use your email and password, or an enabled Google or Microsoft sign-in option. If you do not have access, ask an administrator to create an account or assign permissions.
 
-Sign in with email/password. Browser credentials use HttpOnly cookies rather than localStorage. Access JWTs last 10 minutes; opaque refresh tokens rotate within an absolute 30-day session. Reusing a consumed refresh token revokes its session. Sign out revokes the current session and clears cookies.
+The first administrator is created during initial setup. Signing out does not reopen setup. For a forgotten local password, contact an administrator.
 
-## Profile
+## Manage your profile
 
-Account menu → **Profile** provides name changes, local password changes using the current password, linked sign-in methods, and browser sessions. Email is read-only in the personal profile. Changing a password revokes sessions and requires sign-in again.
+Open the account menu and choose **Profile** to update your name, change your password, manage linked sign-in methods, and review active sessions. Your email cannot be changed from this page.
 
-Account fields use two columns on wider screens and one on mobile. Active sessions occupies a separate full-width section, places the current session first, and shows 10 sessions per page. Revoke works for other sessions or the current one; revoking the current session signs out immediately.
+Changing your password requires you to sign in again. Under **Active sessions**, remove a session you no longer use. Removing the current session signs you out immediately.
 
-## Notification preference
+## Alert pop-ups
 
-**Profile → Notifications → Alert pop-ups** is enabled by default for new and existing accounts. Changes save immediately per account without Save changes. Disabling it suppresses only firing/recovery pop-ups; the inbox, unread count, alert refresh, ordinary action toasts, and Telegram delivery continue. The preference survives sign-in. Other browsers/sessions read the saved preference when account data refreshes or the page reloads.
+**Profile → Notifications → Alert pop-ups** controls pop-up messages for new firing and recovery alerts. It is enabled by default and saves automatically.
+
+Turning it off keeps notifications in your inbox. It does not stop alerts, unread counts, other confirmation messages, or Telegram delivery. Turning it back on shows future alert pop-ups without replaying older events.
 
 ## Google and Microsoft
 
-Administrators create confidential web OAuth applications with each provider, configure the environment, and restart Observed. Register callbacks matching the browser's application URL. Callbacks follow incoming requests without a domain environment setting:
+These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**. A matching email address alone does not link accounts automatically.
 
-```text
-<APPLICATION_URL>/api/observe/auth/oauth/google/callback
-<APPLICATION_URL>/api/observe/auth/oauth/microsoft/callback
-```
+New accounts created through an enabled provider still need dashboard and alert permissions. Contact an administrator if sign-in succeeds but the expected resources are missing.
 
-Google requires a client ID/secret and a verified email claim. Microsoft requires a client ID/secret, a specific tenant UUID, and a valid `email` claim; other tenants are rejected. `common` and `organizations` are not supported tenant values. Buttons appear only when `OBSERVE_<PROVIDER>_ENABLED=true`; enabling an incompletely configured provider causes a configuration error.
-
-By default, new identities cannot create accounts automatically. Existing users sign in locally, open **Profile → Sign-in methods**, and connect the provider. Identities bind by provider and subject, never silently by matching email. An email conflict requires explicit linking.
-
-`OBSERVE_OAUTH_ALLOW_SIGNUP=true` lets new identities create Viewer accounts after administrator setup. Administrators still assign resource access. Disabling a provider prevents its use for sign-in; keep another administrator sign-in method available before disabling it. The current UI does not provide provider unlinking.
-
-OIDC uses authorization code, PKCE S256, state, nonce, and ID-token verification. Provider tokens are not sensor credentials and are not stored as Observed refresh sessions. OAuth configuration does not replace first-administrator setup.
+Administrators can find provider setup details in the [environment reference](../configuration/environment.md).

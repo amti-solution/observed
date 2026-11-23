@@ -1,25 +1,27 @@
-# JSON import and export
+# Import and export dashboards
 
-## Import
+Use JSON files to reuse or move dashboard configurations.
+
+## Import a dashboard
 
 1. Open **Dashboards → New dashboard → Import JSON**.
-2. Upload or paste dashboard JSON. Observed accepts native definitions and recognized parts of classic Grafana dashboard JSON.
-3. Choose the destination source. Review panel source mapping, query language, bucket/server/sensor variables, and converter warnings.
-4. Run the data checks available in the dialog. Correct source/query/variable errors before saving.
-5. Create the dashboard and inspect its values, units, legends, tables, and panel layout.
+2. Upload a file or paste its contents.
+3. Choose the data source and review any warnings.
+4. Run the available data checks and fix reported issues.
+5. Create the dashboard and review its values, units, legends, tables, and layout.
 
-Importing by Grafana ID or catalog URL is not available. Dashboard JSON does not include source credentials. A source with the same name in another installation may have a different ID.
+Observed accepts its own dashboard files and supported parts of classic Grafana dashboard files. Some features may need manual adjustment. Importing by a catalog ID or URL is not supported.
 
-## What to verify
+You need a configured data source before importing. A dashboard file does not include connection credentials, and connections may need to be reassigned when moving between installations.
 
-The converter attempts to preserve panel position/size, rows, queries, variables, colors, units, legends, thresholds, and table options supported by the Observed schema. It does not guarantee an exact match for every Grafana dashboard. Visualization plugins, complex transformations, expressions, non-InfluxDB sources, and other schemas may need manual reconstruction. Read warnings instead of judging only the visual preview.
+## Check the result
 
-`No data` commonly means a mismatched time range, bucket, measurement, field/tag, variable, or query language. Do not insert fictional sensor data to hide an empty result. Use **Check panel data** and the inspector to identify the cause.
+Review the imported dashboard before relying on it. A successful import does not guarantee that every panel matches the original or returns data.
 
-## Export and JSON editing
+For empty panels, check the source, time range, filters, and queries. Use **Check panel data** or **Inspect data** to investigate. Unsupported visualizations or query features may need to be rebuilt.
 
-Dashboard menu → **Export JSON** downloads the configuration. **Dashboard settings → JSON** edits and validates the draft before Save. See [dashboard.json](../examples/dashboard.json) for a minimal native example. Replace example source IDs before use.
+## Export or edit a configuration
 
-Import stores the original document in `importMetadata` so source/appearance repairs can reference it. Import repair requires Edit access and updates the saved dashboard/version; inspect the result afterward.
+Choose **Export JSON** from the dashboard menu to download its configuration. **Dashboard settings → JSON** lets you edit the draft directly; save the dashboard after applying your changes.
 
-API bodies are limited to 2 MiB. `sourceDocument` is limited to 1,500,000 characters and each query to 25,000. Never put tokens or secrets in dashboard queries/JSON: exports and users with View access can read them.
+Keep passwords and connection secrets out of queries and exported files. People who can view a dashboard may be able to read its queries.

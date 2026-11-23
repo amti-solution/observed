@@ -1,44 +1,37 @@
-# Users, roles, and permissions
+# Users and access
 
-Roles limit action types. Permissions determine which dashboards and alerts can be accessed. Both are enforced on the server; hiding UI buttons is not authorization.
+Your role determines what you can do. Permissions determine which dashboards and alerts you can use.
 
-## Access matrix
+## Roles
 
-| Action | Admin | Editor | Viewer |
-| --- | --- | --- | --- |
-| Create dashboards/alerts | Yes | Yes, even without existing resource grants | No |
-| Read existing resources | All | Assigned View/Edit grants | Assigned View grants |
-| Edit/evaluate existing alerts | All | Edit grant required | No |
-| Delete dashboards/alerts | All | Own resources only, with current Edit access | No |
-| Read sources and run queries | Yes | Yes, all sources | Yes, all sources |
-| Configure/test sources and Telegram | Yes | No | No |
-| Manage users/permissions | Yes | No | No |
-| Directly manage folders | Yes | No | No |
-| Read notifications | All alerts | Follows alert access | Follows alert access |
-| Manage own profile/sessions | Yes | Yes | Yes |
+| Role | Access |
+| --- | --- |
+| Admin | Manages all resources, connections, users, and permissions |
+| Editor | Creates dashboards and alerts; edits assigned resources with Edit access |
+| Viewer | Reads assigned dashboards and alerts |
 
-Editors receive revocable Edit grants when they create resources. Resource creation and the creator grant are saved in the same transaction. Creators have no permanent bypass after grant revocation. Only Admins can delete older resources without `createdBy`.
+Editors receive Edit access to resources they create. An Administrator can change that access later. Editors can remove their own resources while they retain Edit access.
+
+Every signed-in user can use available data sources and run queries. Only Administrators manage connection settings. Notifications follow alert access automatically.
 
 ## Add a user
 
-Open **Users → Add user** and provide name, email, role, enabled state, and a password for a new local account. Passwords require 12–128 characters. Omitting a password during edit preserves it; creating a local user through Users still requires one.
+Open **Users → Add user**, enter the account details, choose a role, and set a password. When editing an account, leave the password blank to keep the existing password.
 
-New non-Admin accounts have no access to existing dashboards/alerts until assigned; they can still query all sources. New OAuth identities start as Viewers when provider signup is enabled.
-
-If the user list is empty, its **Add user** button opens the same creation form as the page action.
+New non-Admin accounts need permissions to see existing dashboards and alerts. Editors can create new resources even before existing resources are assigned.
 
 ## Assign permissions
 
-Open a user menu → **Permissions** and configure Dashboards and Alerts separately:
+Open a user's action menu and choose **Permissions**. Set dashboard and alert access separately:
 
-- **No access**: no existing resources are available.
-- **Selected resources**: choose resource IDs and View/Edit levels individually.
-- **All resources**: a base level for every resource, including future resources; per-resource grants can override that level.
+- **No access** hides existing resources.
+- **Selected resources** assigns access to specific resources.
+- **All resources** applies to current and future resources.
 
-Viewer remains capped at View even if a payload requests Edit. Admin always has full access. There is no source permission, notification ACL, folder inheritance, team, or multi-organization model.
+Choose View or Edit where available. Viewers remain read-only, and Administrators always have full access. Folders do not assign access automatically.
 
-Saving permissions revokes the target user's sessions so access is updated on the next sign-in. Password changes, certain role/email changes, or disabling a user also revoke sessions according to authentication policy. Users cannot disable/delete/demote themselves through administration. The last active Admin is protected.
+Saving permissions signs the user out so the new access takes effect at their next sign-in. Disabling an account also ends its sessions. The application prevents you from removing your own administrative access or leaving the installation without an active Administrator.
 
-## Data isolation boundary
+## What permissions cover
 
-Restricting a dashboard does not hide raw InfluxDB data from signed-in users, because all sources are intentionally queryable by every account. Do not use this model for tenants requiring sensor-data isolation. Separate deployments/databases/sources or design dedicated data authorization when that requirement arises.
+Dashboard and alert permissions do not restrict access to the underlying data sources. All signed-in users can query those sources. If separate groups must not access the same data, discuss the deployment requirements with your administrator.

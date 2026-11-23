@@ -1,52 +1,38 @@
-# Panels, queries, and visualizations
+# Panels and visualizations
 
-## Panel editor
+Panels display the information within a dashboard. Each panel has its own data selection and appearance settings.
 
-The add/edit panel editor combines queries, preview, and appearance settings. Choose an InfluxDB source, use the builder to discover measurements/fields/tags, or write a query directly. Run it with the action button or `Ctrl+Enter`/`Cmd+Enter`. The query language must match the source; changing a language label does not translate server syntax.
+## Add or edit a panel
 
-Panels support one primary query and up to nine additional queries. Superseded previews are canceled so stale results do not overwrite newer selections. Apply the panel to the draft, then Save the dashboard to persist it.
+1. Open a dashboard and choose **Edit dashboard**.
+2. Add a panel, or choose **Edit** from an existing panel's menu.
+3. Select a data source and choose the measurements you want to display. Use the query builder where available, or enter a query.
+4. Preview the result and check the selected time range.
+5. Choose a visualization, title, units, and other display settings.
+6. Apply the panel, then **Save** the dashboard.
 
-## Flux example
-
-```flux
-from(bucket: v.defaultBucket)
-  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
-  |> filter(fn: (r) => r._measurement == "structure_sensors")
-  |> filter(fn: (r) => r._field == "tilt" and r.sensor == "P2")
-  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
-```
-
-The server provides `v.defaultBucket`, `v.timeRangeStart`, `v.timeRangeStop`, and `v.windowPeriod`. The aggregation window is derived from the requested range for approximately 300 intervals, with a one-second minimum. Flux imports must precede option declarations; the client inserts its prelude after imports.
-
-## InfluxQL example
-
-```sql
-SELECT mean("tilt") AS "tilt"
-FROM "structure_sensors"
-WHERE $timeFilter AND "sensor" = 'P2'
-GROUP BY time($__interval), "sensor" fill(null)
-```
-
-The server substitutes `$timeFilter` and `$__interval`. Metadata queries such as `SHOW MEASUREMENTS LIMIT 100` help with discovery. InfluxQL is checked for read-only operations; use read-only upstream credentials as well.
+You can combine multiple queries in a panel when you need to compare related metrics. Applying a panel updates the draft; saving the dashboard makes the change permanent.
 
 ## Choose a visualization
 
 | Visualization | Typical use |
 | --- | --- |
-| Time series / Area | Sensor measurements over time |
-| Bar chart | Comparing values or series |
-| Metric | A reduced value, such as the latest reading |
-| Gauge / Bar gauge | Values within a configured min/max range |
-| Pie chart | Relevant proportions of positive values |
-| Table | Inspecting returned rows and fields |
-| Text | Dashboard notes; not arbitrary HTML |
+| Time series / Area | Changes over time |
+| Bar chart | Comparing values |
+| Metric | A single summary value |
+| Gauge / Bar gauge | A value within a chosen range |
+| Pie chart | Proportions |
+| Table | Detailed results |
+| Text | Notes and context |
 
-Configure the title, note, unit, decimals, min/max, reducer, legend, colors, thresholds, and field appearance as appropriate. Some advanced options are available through JSON rather than dedicated editor controls. See the [data contracts](../reference/data-contracts.md).
+Use clear titles and units that match the data. Adjust colors, legends, decimals, and thresholds to make values easier to read. Display thresholds affect panel appearance; create an alert rule separately if you also want notifications.
 
-Units are not inferred from titles. A percentage ratio of 0–1 differs from a percentage value of 0–100; select the format matching the data. Panel color thresholds do not create alert rules automatically. For many series, consider a right-side or table legend and sufficient panel height. Tables can scroll within their panels to keep columns readable.
+Give charts enough space for labels and legends. Wide tables scroll within their panels. For a large number of series, filter the data or increase the panel size.
 
-## Query inspector
+## Inspect results
 
-Panel menu → **Inspect data** opens **Query inspector** with underlined **Stats**, **Query**, **JSON**, and **Data** tabs. Stats shows duration, row/query counts, and truncation. Data provides a table and **Download CSV**. The Query tab shows statements submitted by the panel; it is not a full trace of every server interpolation step.
+Open the panel menu and choose **Inspect data** to review the query, results, and summary information. Use **Download CSV** when you need a copy of the displayed results.
 
-Each query returns at most 5,000 rows. If `truncated=true`, narrow the range or aggregate/filter in InfluxDB. Check timestamps, numeric fields, series labels, and null values before trying to fix incorrect data through appearance changes.
+If a panel is empty, check its time range, filters, source, and data selection. If the results are incomplete, use a shorter time range or summarize the data. Ask an administrator to check the connection if queries continue to fail.
+
+Advanced query authors can use the [query reference](../reference/query-behavior.md).
