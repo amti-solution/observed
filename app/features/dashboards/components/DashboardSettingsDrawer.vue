@@ -1,7 +1,22 @@
 <script setup lang="ts">
+import type { DashboardVariable } from '#shared/domain/variable'
+
 const { data: sources } = useDataSources()
 const { canDeleteDashboard } = useAccessPermissions()
 const { isNew, hasDataSources, folders, busy, error, toast, draft, original, editing, range, settings, settingsTab, removeOpen, tagText, jsonDocument, versionLoading, versions, settingsError, variableTypes, save, addVariable, updateVariable, exportDashboard, applyJson, cloneValue } = useDashboardEditor()
+const variableSourceItems = computed(() => [
+  ...sources.value.map(source => ({ label: source.name, value: source.id })),
+  ...(draft.value.variables ?? []).filter(variable => variable.type === 'datasource').map(variable => ({ label: 'Variable: ' + (variable.label || variable.name), value: 'variable:' + variable.name }))
+])
+function variableSource(variable: DashboardVariable) {
+  const choices = draft.value.variables?.filter(item => item.type === 'datasource') ?? []
+  const binding = variable.dataSourceVariable === undefined && choices.length === 1 ? choices[0]!.name : variable.dataSourceVariable
+  return binding ? 'variable:' + binding : variable.dataSourceId || sources.value[0]?.id
+}
+function setVariableSource(variable: DashboardVariable, value: string) {
+  variable.dataSourceVariable = value.startsWith('variable:') ? value.slice('variable:'.length) : null
+  variable.dataSourceId = value.startsWith('variable:') ? null : value
+}
 useErrorToast(() => settings.value ? error.value || settingsError.value : '')
 </script>
 
@@ -127,10 +142,10 @@ useErrorToast(() => settings.value ? error.value || settingsError.value : '')
               <UFormField label="Data source">
                 <USelect
                   placeholder="Select a data source"
-                  :model-value="variable.dataSourceId || sources[0]?.id"
-                  :items="sources.map(source => ({ label: source.name, value: source.id }))"
+                  :model-value="variableSource(variable)"
+                  :items="variableSourceItems"
                   class="w-full"
-                  @update:model-value="variable.dataSourceId = $event"
+                  @update:model-value="setVariableSource(variable, $event)"
                 />
               </UFormField>
               <UFormField label="Variable query">

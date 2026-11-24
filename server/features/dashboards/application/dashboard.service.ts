@@ -1,4 +1,5 @@
 import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { mapDashboardSources, dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 import { panelOptionsSchema } from '#shared/domain/panel'
 
 import type { DashboardDefinition } from '#shared/domain/dashboard'
@@ -13,8 +14,14 @@ export class DashboardService {
     return this.variableResolver.resolve(input)
   }
 
-  diagnoseDashboard(dashboard: DashboardDefinition) {
+  async diagnoseDashboard(dashboard: DashboardDefinition, requireConfigured = false) {
+    this.assertSources(dashboardSourceIssues(dashboard, await this.dataSources.listSources(), requireConfigured))
     return this.diagnostics.check(dashboard)
+  }
+
+  private assertSources(issues: string[]) {
+    if (!issues.length) return
+    throw new WorkspaceError({ statusCode: 422, statusMessage: 'Review dashboard data source mappings', data: { message: issues.slice(0, 6).join('\n') + (issues.length > 6 ? `\nAnd ${issues.length - 6} more source mapping issues.` : '') } })
   }
 
   async repairDashboard(id: string, input: { dataSourceId: string | null, restorePanelOptions?: boolean }) {
@@ -32,7 +39,7 @@ export class DashboardService {
             ...panel.options, ...(input.restorePanelOptions ? {} : previous.options),
             fieldUnits: { ...panel.options?.fieldUnits, ...(input.restorePanelOptions ? {} : previous.options?.fieldUnits) },
             rightAxisFields: [...new Set([...(panel.options?.rightAxisFields ?? []), ...(input.restorePanelOptions ? [] : previous.options?.rightAxisFields ?? [])])]
-          }), dataSourceId: previous.dataSourceId ?? panel.dataSourceId }
+          }), dataSourceId: sources.some(source => source.id === previous.dataSourceId) ? previous.dataSourceId : panel.dataSourceId }
         : panel
     })
     const repaired = { ...current, sections: preserveLayout ? current.sections : imported.dashboard.sections, revision: current.revision ?? 1, columns: imported.dashboard.columns, variables: imported.dashboard.variables, importMetadata: imported.dashboard.importMetadata, panels }
@@ -40,7 +47,7 @@ export class DashboardService {
   }
 
   async saveDashboard(dashboard: DashboardDefinition, id?: string, creatorId?: string) {
-    await this.dataSources.validateSources([...dashboard.panels.flatMap(panel => panel.dataSourceId ? [panel.dataSourceId] : []), ...(dashboard.variables ?? []).flatMap(variable => variable.dataSourceId ? [variable.dataSourceId] : [])])
+    this.assertSources(dashboardSourceIssues(dashboard, await this.dataSources.listSources()))
     return id
       ? this.repository.saveDashboard(id, dashboard)
       : this.repository.create('dashboards', { ...dashboard, revision: 1 }, creatorId)
@@ -50,19 +57,10 @@ export class DashboardService {
     const available = await this.dataSources.listSources()
     const selectedId = input.dataSourceId ?? (available.length === 1 ? available[0]!.id : null)
     const source = selectedId ? available.find(source => source.id === selectedId) : null
-    if (selectedId && !source) throw new WorkspaceError({ statusCode: 422, statusMessage: 'Select an existing data source' })
+    if (selectedId && !source) throw new WorkspaceError({ statusCode: 422, statusMessage: 'The selected default data source is no longer available. Refresh the source list and choose another source.' })
     const result = this.importer.convert(input.document, source ?? null)
-    const resolved = await this.resolveVariables({ variables: result.dashboard.variables ?? [], dataSourceId: source?.id ?? null, range: result.dashboard.range })
-    result.dashboard.variables = resolved.variables
-    result.warnings.push(...Object.values(resolved.errors))
-    const existing = new Set((await this.dataSources.listSources()).map(item => item.id))
-    return {
-      ...result,
-      dashboard: {
-        ...result.dashboard,
-        panels: result.dashboard.panels.map(panel => ({ ...panel, dataSourceId: source?.id ?? (panel.dataSourceId && existing.has(panel.dataSourceId) ? panel.dataSourceId : null) }))
-      }
-    }
+    const mapped = mapDashboardSources(result.dashboard, available, source?.id ?? null)
+    return { dashboard: mapped.dashboard, warnings: [...result.warnings, ...mapped.warnings] }
   }
 
   get(id: string) { return this.repository.get('dashboards', id) }

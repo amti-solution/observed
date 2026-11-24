@@ -1,6 +1,7 @@
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
+import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Resource, ResourceValues, WorkspaceRepository } from '~~/server/domain/ports'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
@@ -57,7 +58,7 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
   private async references(client: PoolClient, resource: Resource, id: string, value: Record<string, unknown>) {
     if (resource === 'dashboards') {
       const dashboard = value as DashboardDefinition
-      const ids = [...new Set([...dashboard.panels, ...(dashboard.variables ?? [])].flatMap(item => item.dataSourceId ? [item.dataSourceId] : []))]
+      const ids = dashboardSourceIds(dashboard)
       await client.query('DELETE FROM observe.dashboard_data_sources WHERE dashboard_id=$1', [id])
       await client.query('INSERT INTO observe.dashboard_data_sources(dashboard_id,data_source_id) SELECT $1,unnest($2::uuid[])', [id, ids])
     }

@@ -84,11 +84,44 @@ test('production forms save sources, destinations, imported dashboards and pause
     await page.getByRole('button', { name: 'New dashboard', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Import JSON', exact: true }).click()
     const importer = page.getByRole('dialog', { name: 'Import dashboard', exact: true })
-    await importer.getByRole('textbox', { name: 'Dashboard JSON', exact: true }).fill(JSON.stringify({ name: 'Production bridge dashboard', description: '', range: '1h', refresh: 0, panels: [{ id: randomUUID(), title: 'Pier tilt', type: 'stat', span: 6, height: 5, dataSourceId: source.id, query, additionalQueries: [] }] }))
+    const foreignSource = randomUUID()
+    const importedDefinition = { name: 'Production bridge dashboard', description: '', range: '1h', refresh: 0,
+      panels: [{ id: randomUUID(), title: 'Pier tilt', type: 'stat', span: 6, height: 5, dataSourceId: foreignSource, dataSourceVariable: 'dsMetrics', query, additionalQueries: [] }],
+      variables: [
+        { name: 'dsMetrics', type: 'datasource', label: 'Source', values: [foreignSource], current: foreignSource },
+        { name: 'Bucket', type: 'query', query: 'buckets()', label: '', values: ['old-bucket'], current: 'old-bucket', dataSourceId: foreignSource },
+        { name: 'server', type: 'query', query: 'choices ${Bucket}', label: '', values: ['old-host'], current: '$__all', includeAll: true, multi: true, dataSourceId: foreignSource }
+      ] }
+    await importer.getByRole('textbox', { name: 'Dashboard JSON', exact: true }).fill(JSON.stringify(importedDefinition))
+    await importer.getByRole('combobox', { name: 'Default data source', exact: true }).click()
+    await page.getByRole('option', { name: sourceName + ' edited', exact: true }).click()
     await importer.getByRole('button', { name: 'Preview import', exact: true }).click()
+    await importer.getByRole('combobox', { name: 'Source for variable Bucket', exact: true }).waitFor()
+    assert.match(await importer.getByRole('combobox', { name: 'Source for variable Bucket', exact: true }).innerText(), /Variable: Source/)
     await importer.getByRole('button', { name: 'Import dashboard', exact: true }).click()
     await page.waitForURL(url => /^\/dashboards\/[a-f0-9-]+$/.test(url.pathname))
-    cleanup.push('dashboards/' + new URL(page.url()).pathname.split('/').pop())
+    const importedId = new URL(page.url()).pathname.split('/').pop()
+    cleanup.push('dashboards/' + importedId)
+    const imported = await api('dashboards/' + importedId)
+    assert.equal(imported.panels[0].dataSourceId, source.id)
+    assert.equal(imported.variables[0].current, source.id)
+    assert.equal(imported.variables[1].dataSourceId, source.id)
+    assert.equal(imported.variables[2].dataSourceId, source.id)
+    assert.equal(imported.variables[1].dataSourceVariable, 'dsMetrics')
+    assert.equal(JSON.stringify(imported).includes(foreignSource), false)
+    const invalidSave = await context.request.post(baseUrl + '/api/observe/dashboards', { data: importedDefinition })
+    assert.equal(invalidSave.status(), 422)
+    const invalidMessage = (await invalidSave.json()).data.message
+    assert.match(invalidMessage, /Panel "Pier tilt"/)
+    assert.match(invalidMessage, /Variable "Bucket"/)
+    await api('dashboards/' + importedId, 'PUT', {
+      ...imported,
+      panels: imported.panels.map(panel => ({ ...panel, dataSourceId: null })),
+      variables: imported.variables.map(variable => variable.type === 'query' ? { ...variable, dataSourceId: null } : variable)
+    })
+    const referencedSource = await context.request.delete(baseUrl + '/api/observe/data-sources/' + source.id)
+    assert.equal(referencedSource.status(), 409, 'A selected source variable must retain a database dependency even without static fallbacks')
+
     await page.getByText('Pier tilt', { exact: true }).first().waitFor()
     await page.goto(baseUrl + '/alerts?new=1')
     const alertEditor = page.getByRole('dialog', { name: 'New alert rule', exact: true })

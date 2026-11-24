@@ -11,6 +11,7 @@ export const variableSchema = z.object({
   type: z.enum(['custom', 'constant', 'query', 'datasource', 'textbox', 'interval']).optional(),
   query: z.string().max(25000).optional(),
   dataSourceId: z.uuid().nullable().optional(),
+  dataSourceVariable: variableName.nullable().optional(),
   multi: z.boolean().optional(),
   includeAll: z.boolean().optional(),
   hidden: z.boolean().optional()

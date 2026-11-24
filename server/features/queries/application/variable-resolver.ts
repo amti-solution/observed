@@ -48,8 +48,13 @@ export class VariableResolver {
             if (errors[reference]) throw new Error(`Variable "${name}" depends on "${reference}": ${errors[reference]}`)
           }
           const datasource = [...definitions.values()].filter(item => item.type === 'datasource')
-          if (datasource.length === 1) await resolve(datasource[0]!.name)
-          const selectedSource = datasource.length === 1 ? selections[datasource[0]!.name] : undefined
+          const binding = variable.dataSourceVariable === undefined ? datasource.length === 1 ? datasource[0]!.name : undefined : variable.dataSourceVariable
+          if (binding) {
+            if (definitions.get(binding)?.type !== 'datasource') throw new Error(`Source variable "${binding}" is missing or invalid.`)
+            await resolve(binding)
+            if (errors[binding]) throw new Error(`Variable "${name}" depends on "${binding}": ${errors[binding]}`)
+          }
+          const selectedSource = binding ? selections[binding] : undefined
           const dataSourceId = (typeof selectedSource === 'string' ? selectedSource : undefined) ?? variable.dataSourceId ?? input.dataSourceId
           if (!dataSourceId) throw new Error(`Select a data source for variable "${name}".`)
           const dependencies = expandVariableValues([...definitions.values()].filter(item => resolved.has(item.name)), selections)

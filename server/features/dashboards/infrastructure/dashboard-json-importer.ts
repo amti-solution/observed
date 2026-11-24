@@ -24,17 +24,25 @@ function flattenPanels(values: unknown[], depth = 0): Record<string, unknown>[] 
   })
 }
 
+function sourceVariableName(value: unknown) {
+  const reference = typeof value === 'string' ? value : string(object(value).uid)
+  return reference.match(/^\$\{([^}:]+)(?::[^}]+)?\}$/)?.[1] ?? reference.match(/^\$([A-Za-z][A-Za-z0-9_]*)$/)?.[1] ?? reference.match(/^\[\[([^\]]+)\]\]$/)?.[1] ?? reference
+}
+
 export class DashboardJsonImporter {
   convert(document: unknown, source: DataSource | null): { dashboard: DashboardDefinition, warnings: string[] } {
-    const native = dashboardSchema.safeParse(document)
+    const root = object(document)
+    const model = object(root.dashboard ?? root.spec ?? root)
+    const native = dashboardSchema.safeParse(model)
     if (native.success) {
       return { dashboard: native.data, warnings: [] }
     }
 
-    const root = object(document)
-    const model = object(root.dashboard ?? root.spec ?? root)
+    if (!('title' in model) && ['name', 'range', 'refresh', 'variables'].some(key => key in model)) {
+      throw new WorkspaceError({ statusCode: 422, statusMessage: 'Invalid Observed dashboard JSON', data: { message: native.error.issues.slice(0, 8).map(issue => `${issue.path.join('.')} · ${issue.message}`).join('\n') } })
+    }
     if (!Array.isArray(model.panels) || !string(model.title)) {
-      throw new WorkspaceError({ statusCode: 422, statusMessage: 'Expected a Classic Grafana dashboard with title and panels' })
+      throw new WorkspaceError({ statusCode: 422, statusMessage: 'Unsupported dashboard format. Use an Observed dashboard export or a classic Grafana dashboard JSON file with title and panels.' })
     }
 
     const warnings: string[] = []
@@ -65,6 +73,11 @@ export class DashboardJsonImporter {
       }]
     })
     const datasourceVariables = importedVariables.filter(variable => variable.type === 'datasource')
+    for (const variable of importedVariables.filter(variable => variable.type === 'query')) {
+      const original = (Array.isArray(variables) ? variables.map(object) : []).find(item => item.name === variable.name)
+      const binding = datasourceVariables.find(item => item.name === sourceVariableName(original?.datasource))
+      if (binding) variable.dataSourceVariable = binding.name
+    }
     const rowPanels: Record<string, unknown>[] = []
     function collectRows(values: unknown[], depth = 0) {
       if (depth > 12) return
@@ -120,8 +133,7 @@ export class DashboardJsonImporter {
         }
       }
       if (notes.length) warnings.push(...notes.map(note => `${title}: ${note}`))
-      const datasource = object(item.datasource)
-      const datasourceName = string(datasource.uid).match(/\$\{([^}:]+)[^}]*\}/)?.[1] ?? string(item.datasource).replace(/^\$/, '')
+      const datasourceName = sourceVariableName(item.datasource)
       const dataSourceVariable = datasourceVariables.find(variable => variable.name === datasourceName)?.name ?? (datasourceVariables.length === 1 ? datasourceVariables[0]!.name : undefined)
       return {
         id: randomUUID(), title, type, span: Math.min(24, Math.max(1, Math.round(width))),

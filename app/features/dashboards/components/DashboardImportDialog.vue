@@ -1,15 +1,7 @@
 <script setup lang="ts">
 const { sourcesError, importer } = useDashboardLibrary()
-const { busy, error, open, json, dataSourceId, diagnostics, checking, preview, sourceOptions, readFile, inspect, checkImport, importDashboard } = importer
+const { busy, error, open, json, dataSourceId, diagnostics, mappingIssues, checking, preview, sourceOptions, readFile, inspect, checkImport, importDashboard } = importer
 useErrorToast(() => open.value ? error.value || sourcesError.value : '', 'Dashboard import failed')
-
-useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value.variables.errors).length
-  ? {
-      title: 'Review import variables',
-      description: Object.values(diagnostics.value.variables.errors).join(' '),
-      color: 'warning'
-    }
-  : undefined)
 </script>
 
 <template>
@@ -26,6 +18,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
             <UInput
               placeholder="Choose a dashboard JSON file"
               class="w-full"
+              :disabled="busy || checking"
               type="file"
               accept=".json,application/json"
               @change="readFile"
@@ -34,6 +27,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
           <UFormField label="Dashboard JSON">
             <UTextarea
               v-model="json"
+              :disabled="busy || checking"
               placeholder="Paste dashboard JSON here"
               :rows="5"
               class="w-full font-mono"
@@ -43,6 +37,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
         <UFormField label="Default data source">
           <USelect
             v-model="dataSourceId"
+            :disabled="busy || checking"
             placeholder="Select a default data source"
             :items="sourceOptions"
             class="w-full"
@@ -55,12 +50,13 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
           <UFormField label="Dashboard name">
             <UInput
               v-model="preview.dashboard.name"
+              :disabled="busy || checking"
               placeholder="Dashboard name"
               class="w-full"
             />
           </UFormField>
           <p class="text-sm text-muted">
-            {{ preview.dashboard.panels.length }} panels · {{ preview.dashboard.panels.filter(panel => panel.note).length }} need review
+            {{ preview.dashboard.panels.length }} panels · {{ preview.dashboard.variables?.length ?? 0 }} variables
           </p>
           <p
             v-for="warning in preview.warnings"
@@ -76,6 +72,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
             color="neutral"
             variant="outline"
             :loading="checking"
+            :disabled="busy"
             @click="checkImport"
           />
           <div
@@ -83,40 +80,36 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
             class="space-y-space-sm"
           >
             <p class="text-xs text-muted">
-              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }} ready · {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }} empty · {{ diagnostics.panels.filter(panel => panel.status === 'error').length }} errors
+              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }} ready · {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }} empty · {{ diagnostics.panels.filter(panel => ['error', 'unconfigured'].includes(panel.status)).length }} errors
             </p>
             <p
-              v-for="panel in diagnostics.panels.filter(panel => panel.status === 'error')"
+              v-for="panel in diagnostics.panels.filter(panel => ['error', 'unconfigured', 'empty'].includes(panel.status))"
               :key="panel.id"
-              class="text-xs text-error"
+              class="text-xs text-muted"
             >
               {{ panel.title }} · {{ panel.message }}
             </p>
           </div>
-          <div class="max-h-field space-y-space-md overflow-auto border-t border-default pt-space-md">
-            <div
-              v-for="panel in preview.dashboard.panels"
-              :key="panel.id"
-              class="space-y-space-xs"
+          <p
+            v-for="(message, name) in diagnostics?.variables.errors ?? {}"
+            :key="name"
+            class="text-xs text-error"
+          >
+            Variable "{{ name }}": {{ message }}
+          </p>
+          <div class="space-y-space-sm">
+            <p
+              v-for="issue in mappingIssues.slice(0, 6)"
+              :key="issue"
+              class="text-xs text-muted"
             >
-              <div class="flex items-center justify-between gap-space-md">
-                <span class="min-w-none truncate text-xs text-highlighted">{{ panel.title }}</span><USelect
-                  placeholder="Select a data source"
-                  :model-value="panel.dataSourceId ?? '@none'"
-                  :items="sourceOptions"
-                  class="max-w-field-sm"
-                  :aria-label="'Map source for ' + panel.title"
-                  @update:model-value="panel.dataSourceId = $event === '@none' ? null : $event; panel.dataSourceVariable = undefined"
-                />
-              </div>
-              <p
-                v-if="panel.note"
-                class="text-xs text-warning"
-              >
-                {{ panel.note }}
-              </p>
-            </div>
+              {{ issue }}
+            </p>
           </div>
+          <DashboardImportSources
+            v-model="preview.dashboard"
+            :disabled="busy || checking"
+          />
         </div>
         <div class="flex justify-end gap-space-sm">
           <UButton
@@ -132,6 +125,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
             size="sm"
             label="Import dashboard"
             :loading="busy"
+            :disabled="checking || mappingIssues.length > 0"
             @click="importDashboard"
           />
           <UButton
