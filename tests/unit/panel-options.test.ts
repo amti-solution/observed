@@ -46,3 +46,15 @@ test('query display names follow their query after removal and empty query compa
   assert.deepEqual(reindexQueryAliases(aliases, [1, 2]), { 0: 'Blank query', 1: 'Third' })
   assert.equal(reindexQueryAliases(undefined, [0]), undefined)
 })
+
+test('bar and area domains include zero by default, honor explicit bounds and support negative readings', async () => {
+  const { numericDomain } = await import('~~/app/features/queries/utils/chart-definition')
+  const rows = [3_000_000, 3_150_000].map(top => ({ x: 0, value: top, base: 0, top, series: 'A', label: 'A', secondary: false }))
+  const options = defaultPanelOptions()
+  assert.equal(numericDomain(rows, options, true)[0], 0)
+  assert.equal(numericDomain(rows, options, false)[0], 3_000_000)
+  assert.equal(numericDomain(rows, { ...options, min: 3_000_000, max: 3_200_000 }, true)[0], 3_000_000)
+  const negative = rows.map(row => ({ ...row, top: -row.top, value: -row.value }))
+  const domain = numericDomain(negative, options, true)
+  assert.ok(domain[0] < 0 && domain[1] >= 0)
+})

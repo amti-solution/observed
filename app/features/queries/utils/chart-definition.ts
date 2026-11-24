@@ -13,14 +13,15 @@ import { fieldMetricOptions, formatMetric, seriesColor, timeSeriesBounds } from 
 export interface ChartDatum { x: number, value: number, base: number, top: number, series: string, label: string, field?: string, secondary: boolean }
 export const seriesKey = (series: TimeSeries) => series.id ?? series.label
 
-function numericDomain(rows: ChartDatum[], settings: PanelOptions): [number, number] {
+export function numericDomain(rows: ChartDatum[], settings: PanelOptions, includeZero = false): [number, number] {
   let lower = Infinity, upper = -Infinity
   for (const row of rows) {
     lower = Math.min(lower, row.top, settings.stacking === 'normal' ? row.base : row.top)
     upper = Math.max(upper, row.top, settings.stacking === 'normal' ? row.base : row.top)
   }
   if (!Number.isFinite(lower)) return [settings.min ?? 0, settings.max ?? 1]
-  const min = settings.min ?? (['percent', 'percentRatio'].includes(settings.unit) || settings.stacking === 'normal' ? Math.min(0, lower) : lower)
+  const min = settings.min ?? (includeZero || ['percent', 'percentRatio'].includes(settings.unit) || settings.stacking === 'normal' ? Math.min(0, lower) : lower)
+  if (includeZero) upper = Math.max(0, upper)
   const padding = (upper - min || Math.max(1, Math.abs(upper))) * 0.05
   return [min, Math.max(min + Number.EPSILON, settings.max ?? upper + padding)]
 }
@@ -47,20 +48,23 @@ export function buildChartDefinition(series: TimeSeries[], type: 'line' | 'area'
     const line = lineY(data, { ...channels, curve, strokeWidth: settings.lineWidth, points: data.length === 1 })
     return type === 'area' ? [decorative(areaY(data, { ...channels, y1: 'base', y2: 'top', curve, fillOpacity: settings.fill / 100 })), line] : [line]
   })
+  const xValues = [...new Set(rows.map(row => row.x))].sort((a, b) => a - b)
+  const tickCount = Math.max(2, Math.min(6, Math.floor(dimensions.width / 120)))
+  const bandTicks = Array.from({ length: Math.min(tickCount, xValues.length) }, (_item, index) => xValues[Math.round(index * (xValues.length - 1) / Math.max(1, Math.min(tickCount, xValues.length) - 1))]!)
   const small = dimensions.height < 90
   const tickLabels = small ? false as const : { fontSize: 12, fontWeight: 500, thin: { minGap: 14, priority: 'ends' as const } }
   const secondaryField = series.find(item => item.field && settings.rightAxisFields?.includes(item.field))?.field
   const secondarySettings = fieldMetricOptions(secondaryField, { ...settings, min: undefined, max: undefined, unit: 'none' })
   return defineChart({
-    marks,
+    marks, clip: true,
     scales: {
       x: {
-        scale: type === 'bar' ? scaleBand<number>().domain([...new Set(rows.map(row => row.x))].sort((a, b) => a - b)).padding(0.2) : scaleLinear().domain(bounds ? [bounds.min, bounds.max] : [0, 1]),
+        scale: type === 'bar' ? scaleBand<number>().domain(xValues).padding(0.2) : scaleLinear().domain(bounds ? [bounds.min, bounds.max] : [0, 1]),
         nice: false,
-        axis: small ? false : { tickLabels, ticks: { count: Math.max(2, Math.min(6, Math.floor(dimensions.width / 120))), format: (value: number) => hasTime ? new Date(value).toLocaleString('en', bounds && bounds.max - bounds.min >= 86400_000 ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : String(value) } }
+        axis: small ? false : { tickLabels, ticks: { ...(type === 'bar' ? { values: bandTicks } : { count: tickCount }), format: (value: number) => hasTime ? new Date(value).toLocaleString('en', bounds && bounds.max - bounds.min >= 86400_000 ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : String(value) } }
       },
-      y: { scale: scaleLinear().domain(numericDomain(primaryRows, settings)), nice: settings.max === undefined, grid: true, axis: { tickLabels, label: small ? undefined : settings.axisLabel, ticks: { count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))), format: (value: number) => formatMetric(value, settings) } } },
-      secondary: { channel: 'y', side: 'right', scale: scaleLinear().domain(numericDomain(secondaryRows, secondarySettings)), nice: true, axis: secondaryRows.length && !small ? { tickLabels, label: settings.rightAxisLabel, ticks: { count: 4, format: (value: number) => formatMetric(value, secondarySettings) } } : false }
+      y: { scale: scaleLinear().domain(numericDomain(primaryRows, settings, type === 'bar' || type === 'area')), nice: settings.max === undefined, grid: true, axis: { tickLabels, label: small ? undefined : settings.axisLabel, ticks: { count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))), format: (value: number) => formatMetric(value, settings) } } },
+      secondary: { channel: 'y', side: 'right', scale: scaleLinear().domain(numericDomain(secondaryRows, secondarySettings, type === 'bar' || type === 'area')), nice: true, axis: secondaryRows.length && !small ? { tickLabels, label: settings.rightAxisLabel, ticks: { count: 4, format: (value: number) => formatMetric(value, secondarySettings) } } : false }
     },
     color: { scale: colors }, focus: settings.tooltipMode === 'multi' ? 'group-x' : 'nearest', maxFocusDistance: Infinity
   })

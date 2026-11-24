@@ -44,7 +44,7 @@ onBeforeUnmount(() => observer?.disconnect())
   >
     <div
       ref="plot"
-      class="chart-plot relative min-h-none min-w-none flex-fill text-muted"
+      class="chart-plot relative min-h-none min-w-none flex-fill overflow-hidden text-muted"
     >
       <UChart
         v-if="type === 'pie'"
