@@ -16,7 +16,7 @@ export type AlertNotificationInput = {
 export type AlertNotification = AlertNotificationInput & { id: string, sequence: string, readAt: string | null }
 export type NotificationSnapshot = { items: AlertNotification[], unread: number, cursor: string }
 export type NotificationUpdate = NotificationSnapshot & { events: AlertNotification[] }
-export const notificationCursor = z.string().regex(/^\d{1,19}$/).refine(value => /^\d{1,19}$/.test(value) && BigInt(value) <= 9223372036854775807n)
+export const notificationCursor = z.string().regex(/^\d{1,19}$/).refine(value => /^\d{1,19}$/.test(value) && BigInt(value) <= BigInt('9223372036854775807'))
 export const notificationReadSchema = z.union([
   z.object({ id: z.uuid() }),
   z.object({ through: notificationCursor })
