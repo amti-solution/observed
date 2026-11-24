@@ -7,6 +7,7 @@ import { WorkspaceError } from '~~/server/domain/workspace-error'
 import { authenticationMigration } from './migrations/authentication'
 import { workspaceSchema } from './workspace-schema'
 import { emailDeliveryMigration } from './migrations/email-delivery'
+import { smtpAccountSchemaMigration } from './migrations/smtp-account-schema'
 
 export class PostgresDatabase {
   private readonly pool: pg.Pool
@@ -25,6 +26,7 @@ export class PostgresDatabase {
       await client.query('CREATE SCHEMA IF NOT EXISTS observe; CREATE TABLE IF NOT EXISTS observe.schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())')
       await client.query(workspaceSchema)
       await client.query(emailDeliveryMigration)
+      await client.query(smtpAccountSchemaMigration)
       await client.query(authenticationMigration)
       await client.query(notificationsMigration)
       await client.query(permissionsMigration)
@@ -84,6 +86,7 @@ export class PostgresDatabase {
 
   private failure(error: unknown): Error {
     const code = (error as { code?: string }).code
+    if (code === '42P01' || code === '42703') return new WorkspaceError({ statusCode: 503, statusMessage: 'Database schema is out of date. Restart the application to apply migrations.', cause: error })
     if (code === '23505') return new WorkspaceError({ statusCode: 409, statusMessage: 'A record with this name or identity already exists' })
     if (code === '23503' || code === '23001') return new WorkspaceError({ statusCode: 409, statusMessage: 'A referenced resource is missing or still in use. Reload and try again.' })
     if (code === '23514' || code === '23502' || code === '22P02') return new WorkspaceError({ statusCode: 422, statusMessage: 'The record contains invalid values' })

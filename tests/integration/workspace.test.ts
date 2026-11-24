@@ -101,3 +101,57 @@ test('email migration discards the retired channel while preserving rules, encry
     await pool.end()
   }
 })
+
+test('SMTP accounts recover from the intermediate schema even when migration 11 is already applied', async () => {
+  const pool = new pg.Pool({ connectionString: connection })
+  const database = new PostgresDatabase(connection!)
+  let upgraded: PostgresDatabase | undefined
+  try {
+    await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
+    await database.ready()
+    const records = new PostgresWorkspaceRepository(database)
+    const source = await records.create('dataSources', { name: 'Metrics', url: 'http://influx.example.test', queryLanguage: 'flux', database: 'metrics', ciphertext: 'encrypted-source' })
+    await pool.query(`DELETE FROM observe.schema_migrations WHERE version=12;
+      ALTER TABLE observe.smtp_accounts
+        DROP COLUMN host, DROP COLUMN port, DROP COLUMN security, DROP COLUMN username,
+        DROP COLUMN password_ciphertext, DROP COLUMN from_address, DROP COLUMN from_name,
+        ADD COLUMN chat_id text NOT NULL DEFAULT '-100123',
+        ADD COLUMN bot_token_ciphertext text NOT NULL DEFAULT 'retired-test-ciphertext';`)
+    const invalidAccountId = randomUUID()
+    await pool.query('INSERT INTO observe.smtp_accounts(id,name) VALUES($1,\'Incomplete sender\')', [invalidAccountId])
+    const rule = await records.create('alertRules', { name: 'Tilt', dataSourceId: source.id, query: 'tilt', range: '1h', enabled: false, interval: 60, smtpAccountId: invalidAccountId, emailRecipients: ['engineer@example.test'], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, notificationFiring: true, notifiedRecipients: ['engineer@example.test'] })
+    await database.close()
+    upgraded = new PostgresDatabase(connection!)
+    await upgraded.ready()
+    const restored = new PostgresWorkspaceRepository(upgraded)
+    const alert = await restored.get('alertRules', rule.id)
+    assert.equal(alert.smtpAccountId, null)
+    assert.deepEqual(alert.emailRecipients, [])
+    assert.equal(alert.notificationFiring, true)
+    assert.equal((await restored.get('dataSources', source.id)).ciphertext, 'encrypted-source')
+    assert.equal((await pool.query('SELECT version FROM observe.schema_migrations WHERE version=11')).rowCount, 1)
+    const columns = (await pool.query('SELECT column_name FROM information_schema.columns WHERE table_schema=\'observe\' AND table_name=\'smtp_accounts\'')).rows.map(row => row.column_name)
+    for (const name of ['host', 'port', 'security', 'username', 'password_ciphertext', 'from_address', 'from_name']) assert.ok(columns.includes(name), name)
+    assert.equal(columns.includes('chat_id'), false)
+    assert.equal(columns.includes('bot_token_ciphertext'), false)
+    const email = new SmtpAccountService(restored, new CredentialVault(randomBytes(32).toString('base64')), { send: async () => {}, verify: async () => {} })
+    const account = await email.save({ name: 'Working sender', host: 'smtp.example.test', port: 587, security: 'starttls', username: 'alerts@example.test', password: 'test-password', fromAddress: 'alerts@example.test', fromName: 'Observed' })
+    assert.equal((await email.list())[0]?.id, account.id)
+    assert.equal(account.hasPassword, true)
+    await email.save({ name: 'Edited sender', host: 'smtp.example.test', port: 465, security: 'tls', username: 'alerts@example.test', fromAddress: 'alerts@example.test', fromName: 'Observed' }, account.id)
+    assert.equal((await email.list())[0]?.port, 465)
+    await restored.update('alertRules', rule.id, { smtpAccountId: account.id, emailRecipients: ['owner@example.test'] })
+    await pool.query('DELETE FROM observe.schema_migrations WHERE version=12')
+    await upgraded.close()
+    upgraded = new PostgresDatabase(connection!)
+    await upgraded.ready()
+    const restarted = new PostgresWorkspaceRepository(upgraded)
+    assert.equal((await restarted.get('smtpAccounts', account.id)).port, 465, 'Migration must preserve working SMTP accounts on restart')
+    assert.deepEqual((await restarted.get('alertRules', rule.id)).emailRecipients, ['owner@example.test'])
+    assert.equal((await restarted.get('alertRules', rule.id)).smtpAccountId, account.id)
+  } finally {
+    await upgraded?.close()
+    await database.close().catch(() => {})
+    await pool.end()
+  }
+})
