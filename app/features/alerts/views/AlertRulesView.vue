@@ -3,12 +3,12 @@ import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
 const { canCreateAlert: canWrite, canEditAlert } = useAccessPermissions()
-const { alerts, loadError, status, sources, sourcesError, destinationsError, busy, error, search, stateFilter, open, removeOpen, editing, evaluating, destinationName, filtered, edit, indicator, evaluate, remove, menu } = provideAlertRules()
+const { alerts, loadError, status, sources, sourcesError, smtpAccountsError, busy, error, search, stateFilter, open, removeOpen, editing, evaluating, filtered, edit, indicator, evaluate, remove, menu } = provideAlertRules()
 const columns: TableColumn<AlertRule>[] = [
   { id: 'state', header: 'State', meta: { class: { th: 'w-compact', td: 'whitespace-nowrap' } } },
   { accessorKey: 'name', header: 'Alert rule', meta: { class: { th: 'w-full', td: 'min-w-field' } } },
   { id: 'condition', header: 'Condition', meta: { class: { td: 'whitespace-nowrap' } } },
-  { id: 'destinations', header: 'Telegram', meta: { class: { td: 'min-w-field-sm' } } },
+  { id: 'email', header: 'Email', meta: { class: { td: 'min-w-field-sm' } } },
   { id: 'evaluation', header: 'Last evaluation', meta: { class: { td: 'whitespace-nowrap' } } },
   { id: 'actions', header: 'Actions', meta: { class: { th: 'w-compact text-right', td: 'w-compact text-right' } } }
 ]
@@ -19,10 +19,10 @@ function duration(seconds: number) {
   if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60}m`
   return `${seconds}s`
 }
-function destinationLabels(rule: AlertRule) {
-  return rule.telegramDestinationIds.map(id => destinationName.value[id] || 'Unavailable destination').join(', ')
+function recipientLabels(rule: AlertRule) {
+  return rule.emailRecipients?.join(', ') ?? ''
 }
-useErrorToast(() => loadError.value || sourcesError.value || destinationsError.value || (!open.value && !removeOpen.value ? error.value : ''))
+useErrorToast(() => loadError.value || sourcesError.value || smtpAccountsError.value || (!open.value && !removeOpen.value ? error.value : ''))
 
 useDataSourceRequirement(canWrite)
 </script>
@@ -32,7 +32,7 @@ useDataSourceRequirement(canWrite)
     compact
     icon="i-lucide-bell"
     title="Alerts"
-    description="Monitor sensor thresholds with in-app alerts and optional Telegram notifications."
+    description="Monitor sensor thresholds with in-app alerts and optional email notifications."
   >
     <template #actions>
       <UButton
@@ -110,16 +110,16 @@ useDataSourceRequirement(canWrite)
             Every {{ duration(row.original.interval) }} · {{ row.original.pendingFor ? 'For ' + duration(row.original.pendingFor) : 'Immediate' }}
           </p>
         </template>
-        <template #destinations-cell="{ row }">
+        <template #email-cell="{ row }">
           <p
             class="flex items-center gap-space-sm text-sm text-muted"
-            :title="destinationLabels(row.original)"
+            :title="recipientLabels(row.original)"
           >
             <UIcon
-              name="i-lucide-send"
+              name="i-lucide-mail"
               class="size-icon-xs shrink-none"
             />
-            <span class="max-w-field-sm truncate">{{ destinationLabels(row.original) || 'No destinations' }}</span>
+            <span class="max-w-field-sm truncate">{{ recipientLabels(row.original) || 'In-app only' }}</span>
           </p>
           <p
             v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"

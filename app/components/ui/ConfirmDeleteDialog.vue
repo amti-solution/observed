@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ label: string, resource?: 'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'Telegram destination' | 'user', loading?: boolean, error?: string }>(), { resource: 'item' })
+const props = withDefaults(defineProps<{ label: string, resource?: 'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'SMTP account' | 'user', loading?: boolean, error?: string }>(), { resource: 'item' })
 const open = defineModel<boolean>('open', { required: true })
 defineEmits<{ confirm: [] }>()
 const title = computed(() => `Remove ${props.resource}?`)

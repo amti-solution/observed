@@ -11,11 +11,16 @@ CREATE TABLE IF NOT EXISTS observe.data_sources (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE TABLE IF NOT EXISTS observe.telegram_destinations (
+CREATE TABLE IF NOT EXISTS observe.smtp_accounts (
   id uuid PRIMARY KEY,
   name text NOT NULL,
-  chat_id text NOT NULL,
-  bot_token_ciphertext text NOT NULL,
+  host text NOT NULL,
+  port integer NOT NULL CHECK(port BETWEEN 1 AND 65535),
+  security text NOT NULL CHECK(security IN ('starttls','tls','none')),
+  username text NOT NULL DEFAULT '',
+  password_ciphertext text,
+  from_address text NOT NULL,
+  from_name text NOT NULL DEFAULT 'Observed',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -56,6 +61,7 @@ CREATE TABLE IF NOT EXISTS observe.alert_rules (
   name text NOT NULL,
   data_source_id uuid NOT NULL REFERENCES observe.data_sources(id) ON DELETE RESTRICT,
   folder_name text REFERENCES observe.dashboard_folders(name) ON UPDATE CASCADE ON DELETE RESTRICT,
+  smtp_account_id uuid REFERENCES observe.smtp_accounts(id) ON DELETE RESTRICT,
   enabled boolean NOT NULL,
   next_evaluation_at timestamptz NOT NULL DEFAULT now(),
   evaluation_interval integer NOT NULL CHECK (evaluation_interval BETWEEN 30 AND 86400),
@@ -66,9 +72,6 @@ CREATE TABLE IF NOT EXISTS observe.alert_rules (
 );
 ALTER TABLE observe.alert_rules ADD COLUMN IF NOT EXISTS next_evaluation_at timestamptz NOT NULL DEFAULT now();
 CREATE INDEX IF NOT EXISTS alert_rules_next_evaluation ON observe.alert_rules(next_evaluation_at) WHERE enabled;
-CREATE TABLE IF NOT EXISTS observe.alert_rule_destinations (
-  alert_rule_id uuid NOT NULL REFERENCES observe.alert_rules(id) ON DELETE CASCADE,
-  telegram_destination_id uuid NOT NULL REFERENCES observe.telegram_destinations(id) ON DELETE RESTRICT,
-  PRIMARY KEY(alert_rule_id,telegram_destination_id)
-);
+ALTER TABLE observe.alert_rules ADD COLUMN IF NOT EXISTS smtp_account_id uuid REFERENCES observe.smtp_accounts(id) ON DELETE RESTRICT;
+CREATE INDEX IF NOT EXISTS alert_rules_smtp_account ON observe.alert_rules(smtp_account_id) WHERE smtp_account_id IS NOT NULL;
 `

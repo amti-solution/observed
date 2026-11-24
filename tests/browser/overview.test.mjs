@@ -14,8 +14,8 @@ async function home(browser, options = {}) {
     if (configuration.failed && ['dashboards', 'alert-rules'].includes(path)) return route.fulfill({ status: 503, json: { statusMessage: 'Temporarily unavailable' } })
     const notification = { items: configuration.events ?? [], events: [], unread: 0, cursor: '0' }
     if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(notification) + '\n\n' })
-    const records = { 'auth/session': { user, canRefresh: false }, 'auth/config': { setupRequired: false, providers: [] }, 'data-sources': configuration.sources, 'telegram-destinations': configuration.destinations ?? [], 'dashboards': configuration.dashboards, 'alert-rules': configuration.alerts, 'notifications': notification, 'dashboard-folders': [], 'variables/resolve': { variables: [], values: {}, selections: {}, errors: {} }, 'queries': { columns: [], rows: [], duration: 0, truncated: false } }
-    return route.fulfill({ json: records[path] ?? [] })
+    const records = { 'auth/session': { user, canRefresh: false }, 'auth/config': { setupRequired: false, providers: [] }, 'data-sources': configuration.sources, 'smtp-accounts/options': configuration.accounts ?? [], 'dashboards': configuration.dashboards, 'alert-rules': configuration.alerts, 'notifications': notification, 'dashboard-folders': [], 'variables/resolve': { variables: [], values: {}, selections: {}, errors: {} }, 'queries': { columns: [], rows: [], duration: 0, truncated: false } }
+    return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
   })
   const page = await context.newPage()
   const errors = []
@@ -32,13 +32,13 @@ test('home prioritizes actual alert conditions and displays permitted dashboards
     const rules = ['normal', 'firing', 'error', 'no_data', undefined].map((phase, index) => ({ ...state.alert, id: randomUUID(), name: `Rule ${index}`, evaluation: phase ? { state: phase, value: phase === 'error' || phase === 'no_data' ? null : 1, time: new Date().toISOString() } : undefined }))
     rules.push({ ...state.alert, id: randomUUID(), name: 'Paused threshold', enabled: false, evaluation: { state: 'firing', value: 90, time: new Date().toISOString() } })
     const events = [{ id: randomUUID(), alertRuleId: rules[1].id, alertName: 'Pier tilt recovery', sourceName: state.source.name, state: 'recovered', occurredAt: new Date().toISOString(), sequence: '1', readAt: null }]
-    const { page, errors } = await home(browser, { dashboards, alerts: rules, events, destinations: [state.first, state.second] })
+    const { page, errors } = await home(browser, { dashboards, alerts: rules, events, accounts: [state.first, state.second] })
     const panel = page.getByRole('region', { name: 'Alerts needing attention' })
     await panel.getByText('Not evaluated', { exact: true }).waitFor()
     assert.deepEqual(await panel.locator('li').evaluateAll(rows => rows.map(row => row.querySelector('p').textContent.trim())), ['Rule 1', 'Rule 2', 'Rule 3', 'Rule 4'])
     for (const label of ['Firing', 'Error', 'No data', 'Not evaluated']) assert.equal(await panel.getByText(label, { exact: true }).count(), 1)
     const summary = page.getByRole('region', { name: 'Monitoring summary' })
-    await summary.getByText('Telegram destinations', { exact: true }).waitFor()
+    await summary.getByText('SMTP accounts', { exact: true }).waitFor()
     assert.equal(await summary.getByText('Needs attention', { exact: true }).count(), 0)
     for (const count of ['6', '5', '2', '1']) assert.equal(await summary.getByText(count, { exact: true }).count(), 1)
     const activity = page.getByRole('region', { name: 'Recent monitoring activity' })
@@ -143,23 +143,23 @@ test('home counts reflect selected resources and preserve creation access for ed
   try {
     const allowedRule = { ...state.alert, id: randomUUID(), enabled: true, evaluation: { state: 'normal', value: 1, time: new Date().toISOString() } }
     const pausedRule = { ...state.alert, id: randomUUID(), name: 'Paused threshold', enabled: false, evaluation: { state: 'firing', value: 90, time: new Date().toISOString() } }
-    const viewer = await home(browser, { role: 'viewer', permissions: { dashboards: scope([state.dashboard.id]), alerts: scope([allowedRule.id, pausedRule.id]) }, dashboards: [state.dashboard], alerts: [allowedRule, pausedRule], destinations: [state.first] })
+    const viewer = await home(browser, { role: 'viewer', permissions: { dashboards: scope([state.dashboard.id]), alerts: scope([allowedRule.id, pausedRule.id]) }, dashboards: [state.dashboard], alerts: [allowedRule, pausedRule], accounts: [state.first] })
     await assertCount(viewer.page, 'Dashboards', 1)
     await assertCount(viewer.page, 'Active rules', 1)
-    await assertCount(viewer.page, 'Telegram destinations', 1)
+    await assertCount(viewer.page, 'SMTP accounts', 1)
     assert.equal(await viewer.page.getByRole('region', { name: 'Monitoring summary' }).getByText('Data sources', { exact: true }).count(), 0)
     assert.equal(await viewer.page.getByRole('button', { name: 'Quick access', exact: true }).count(), 0)
     await viewer.page.getByText('No alerts need attention', { exact: true }).waitFor()
     assert.equal(await viewer.page.getByText('Paused threshold', { exact: true }).count(), 0)
     await viewer.context.close()
-    const onlyAlerts = await home(browser, { role: 'viewer', permissions: { dashboards: scope(), alerts: scope([allowedRule.id]) }, alerts: [allowedRule], destinations: [state.first] })
+    const onlyAlerts = await home(browser, { role: 'viewer', permissions: { dashboards: scope(), alerts: scope([allowedRule.id]) }, alerts: [allowedRule], accounts: [state.first] })
     await assertCount(onlyAlerts.page, 'Active rules', 1)
     assert.equal(await onlyAlerts.page.getByRole('region', { name: 'Your dashboards' }).count(), 0)
     await onlyAlerts.context.close()
-    const editor = await home(browser, { role: 'editor', permissions: { dashboards: scope(), alerts: scope() }, destinations: [state.first, state.second] })
+    const editor = await home(browser, { role: 'editor', permissions: { dashboards: scope(), alerts: scope() }, accounts: [state.first, state.second] })
     await assertCount(editor.page, 'Dashboards', 0)
     await assertCount(editor.page, 'Active rules', 0)
-    await assertCount(editor.page, 'Telegram destinations', 2)
+    await assertCount(editor.page, 'SMTP accounts', 2)
     await editor.page.getByRole('button', { name: 'Quick access', exact: true }).click()
     assert.equal(await editor.page.getByRole('menuitem', { name: 'New dashboard', exact: true }).getAttribute('aria-disabled'), null)
     assert.deepEqual([...viewer.errors, ...onlyAlerts.errors, ...editor.errors], [])

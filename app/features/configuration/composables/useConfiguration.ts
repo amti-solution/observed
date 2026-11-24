@@ -3,7 +3,7 @@ import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 function createConfiguration() {
   const router = useRouter()
   const apiRequest = useApiRequest()
-  usePageSeo('Configuration', 'Connect InfluxDB sensor data and configure Telegram notification destinations in Observed.')
+  usePageSeo('Configuration', 'Connect InfluxDB sensor data and configure SMTP email accounts in Observed.')
   const { data: sources, error: loadError, status, refresh } = useDataSources()
   const { busy, perform, error } = useAsyncAction()
   const toast = useNotifications()
@@ -16,8 +16,8 @@ function createConfiguration() {
   const form = reactive<DataSourceInput>(defaults())
   const route = useRoute()
   const tab = computed({
-    get: () => route.query.section === 'telegram-destinations' ? 'telegram-destinations' : 'data-sources',
-    set: (value: string) => router.replace({ path: '/configuration', query: value === 'telegram-destinations' ? { section: 'telegram-destinations' } : {} })
+    get: () => route.query.section === 'smtp-accounts' ? 'smtp-accounts' : 'data-sources',
+    set: (value: string) => router.replace({ path: '/configuration', query: value === 'smtp-accounts' ? { section: 'smtp-accounts' } : {} })
   })
   const search = ref('')
   const filteredSources = computed(() => sources.value.filter(item => (item.name + ' ' + item.url).toLowerCase().includes(search.value.toLowerCase())))

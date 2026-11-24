@@ -22,7 +22,7 @@ async function open(browser, path, options = {}) {
     const records = {
       'auth/session': { user: { id: state.dashboard.id, name: 'Test Engineer', email: 'source-test@example.test', enabled: true, role: options.role ?? 'admin', realtimeAlertToasts: false }, canRefresh: false },
       'auth/config': { setupRequired: false, providers: [] },
-      'dashboards': [], 'dashboard-folders': [], 'alert-rules': [], 'telegram-destinations': [], 'notifications': notification,
+      'dashboards': [], 'dashboard-folders': [], 'alert-rules': [], 'smtp-accounts/options': [], 'notifications': notification,
       'variables/resolve': { variables: [], values: {}, selections: {}, errors: {} }
     }
     return route.fulfill({ json: records[resource] ?? [] })

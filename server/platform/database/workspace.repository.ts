@@ -62,10 +62,6 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
       await client.query('DELETE FROM observe.dashboard_data_sources WHERE dashboard_id=$1', [id])
       await client.query('INSERT INTO observe.dashboard_data_sources(dashboard_id,data_source_id) SELECT $1,unnest($2::uuid[])', [id, ids])
     }
-    if (resource === 'alertRules') {
-      await client.query('DELETE FROM observe.alert_rule_destinations WHERE alert_rule_id=$1', [id])
-      await client.query('INSERT INTO observe.alert_rule_destinations(alert_rule_id,telegram_destination_id) SELECT $1,unnest($2::uuid[])', [id, value.telegramDestinationIds])
-    }
   }
 
   create<K extends Resource>(resource: K, value: ResourceValues[K], creatorId?: string) {
@@ -133,10 +129,10 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
     })
   }
 
-  async isReferenced(resource: 'dataSources' | 'telegramDestinations' | 'dashboardFolders', id: string) {
+  async isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
     const queries = {
       dataSources: 'SELECT EXISTS(SELECT 1 FROM observe.dashboard_data_sources WHERE data_source_id=$1) OR EXISTS(SELECT 1 FROM observe.alert_rules WHERE data_source_id=$1) AS found',
-      telegramDestinations: 'SELECT EXISTS(SELECT 1 FROM observe.alert_rule_destinations WHERE telegram_destination_id=$1) AS found',
+      smtpAccounts: 'SELECT EXISTS(SELECT 1 FROM observe.alert_rules WHERE smtp_account_id=$1) AS found',
       dashboardFolders: 'SELECT EXISTS(SELECT 1 FROM observe.dashboards WHERE folder_name=(SELECT name FROM observe.dashboard_folders WHERE id=$1)) OR EXISTS(SELECT 1 FROM observe.alert_rules WHERE folder_name=(SELECT name FROM observe.dashboard_folders WHERE id=$1)) AS found'
     }
     const { rows } = await this.database.query(queries[resource], [id])

@@ -57,7 +57,7 @@ test('Docker runtime supports auth, sensor queries, notifications, persistence, 
     assert.equal((await api('queries', 'POST', { dataSourceId: source.id, query, range: '1h' })).rows[0]._value, sample)
     t.diagnostic('Runtime privileges, authentication and container-to-host sensor query passed')
     const dashboard = await api('dashboards', 'POST', { name: 'Docker bridge ' + randomUUID(), description: '', range: '1h', refresh: 'auto', panels: [] })
-    const alert = await api('alert-rules', 'POST', { name: 'Docker tilt ' + randomUUID(), dataSourceId: source.id, query, range: '1h', enabled: true, interval: 60, telegramDestinationIds: [], field: '_value', reducer: 'last', operator: 'gt', threshold: 0.5 })
+    const alert = await api('alert-rules', 'POST', { name: 'Docker tilt ' + randomUUID(), dataSourceId: source.id, query, range: '1h', enabled: true, interval: 60, smtpAccountId: null, emailRecipients: [], field: '_value', reducer: 'last', operator: 'gt', threshold: 0.5 })
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)
     try {

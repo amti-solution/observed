@@ -1,91 +1,91 @@
 <script setup lang="ts">
-const { destinations, loadError, status, busy, error, open, disconnect, editing, testing, search, filteredDestinations, form, edit, save, test, remove, menu } = useTelegramDestinationsController()
+const { accounts, loadError, status, busy, error, open, removeOpen, editing, testing, search, filteredAccounts, form, edit, save, test, remove, menu } = useSmtpAccountsController()
 defineExpose({ create: () => edit() })
-useErrorToast(() => loadError.value || (!open.value && !disconnect.value ? error.value : ''))
+useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error.value : ''))
 </script>
 
 <template>
-  <section
-    id="telegram"
-    class="space-y-space-md"
-  >
+  <section class="space-y-space-md">
     <div class="toolbar">
       <UInput
         v-model="search"
         size="sm"
         icon="i-lucide-search"
-        placeholder="Search Telegram destinations"
-        aria-label="Search Telegram destinations"
+        placeholder="Search SMTP accounts"
+        aria-label="Search SMTP accounts"
         class="w-full sm:max-w-search"
       />
     </div>
     <USkeleton
-      v-if="status === 'pending' && !destinations.length"
+      v-if="status === 'pending' && !accounts.length"
       class="h-compact"
     />
     <UEmpty
-      v-else-if="!destinations.length && !loadError"
+      v-else-if="!accounts.length && !loadError"
       variant="naked"
-      icon="i-lucide-send"
-      title="No Telegram destinations"
-      description="Add a bot token and chat ID to send sensor alerts to your team."
+      icon="i-lucide-mail"
+      title="No SMTP accounts"
+      description="Add an SMTP account to send alert emails."
       class="surface py-space-lg"
       size="sm"
-      :actions="[{ label: 'Add Telegram destination', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
+      :actions="[{ label: 'Add SMTP account', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"
     />
     <ContentPanel
       v-else
       list
     >
       <ContentRow heading>
-        Destination
+        SMTP account
         <template #details>
-          Telegram chat
+          Connection and sender
         </template>
         <template #actions>
           Actions
         </template>
       </ContentRow>
       <ContentRow
-        v-for="destination in filteredDestinations"
-        :key="destination.id"
+        v-for="account in filteredAccounts"
+        :key="account.id"
       >
         <div class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary">
           <UIcon
-            name="i-lucide-send"
+            name="i-lucide-mail"
             class="size-icon-md"
           />
         </div>
         <h3
           class="min-w-none truncate text-sm font-semibold text-highlighted"
-          :title="destination.name"
+          :title="account.name"
         >
-          {{ destination.name }}
+          {{ account.name }}
         </h3>
         <template #details>
-          {{ destination.chatId }}
+          <p>{{ account.host }}:{{ account.port }} · {{ account.security === 'none' ? 'No encryption' : account.security.toUpperCase() }}</p>
+          <p class="mt-space-xs text-dimmed">
+            {{ account.fromAddress }}
+          </p>
         </template>
         <template #actions>
-          <UTooltip text="Send test message">
+          <UTooltip text="Test connection">
             <UButton
               size="sm"
-              icon="i-lucide-send"
-              aria-label="Send test message"
+              icon="i-lucide-plug"
+              aria-label="Test SMTP connection"
               color="neutral"
               variant="ghost"
-              :loading="testing === destination.id"
-              :disabled="busy"
-              @click="test(destination)"
+              :loading="testing === account.id"
+              :disabled="busy || !!testing"
+              @click="test(account)"
             />
           </UTooltip>
           <UDropdownMenu
-            :items="menu(destination)"
+            :items="menu(account)"
             :content="{ align: 'end' }"
           >
             <UButton
               size="sm"
               icon="i-lucide-ellipsis-vertical"
-              aria-label="Telegram destination actions"
+              aria-label="SMTP account actions"
               color="neutral"
               variant="ghost"
               :disabled="busy"
@@ -94,15 +94,15 @@ useErrorToast(() => loadError.value || (!open.value && !disconnect.value ? error
         </template>
       </ContentRow>
       <p
-        v-if="!filteredDestinations.length"
+        v-if="!filteredAccounts.length"
         class="px-space-lg py-space-md text-sm text-muted"
       >
-        No Telegram destinations match your search.
+        No SMTP accounts match your search.
       </p>
     </ContentPanel>
-    <TelegramDestinationEditor
+    <SmtpAccountEditor
       v-model:open="open"
-      :destination="editing"
+      :account="editing"
       :state="form"
       :busy="busy"
       :error="error"
@@ -110,9 +110,9 @@ useErrorToast(() => loadError.value || (!open.value && !disconnect.value ? error
       @change="Object.assign(form, $event)"
     />
     <ConfirmDeleteDialog
-      v-model:open="disconnect"
-      resource="Telegram destination"
-      :label="editing?.name ?? 'Telegram destination'"
+      v-model:open="removeOpen"
+      resource="SMTP account"
+      :label="editing?.name ?? 'SMTP account'"
       :loading="busy"
       :error="error"
       @confirm="remove"

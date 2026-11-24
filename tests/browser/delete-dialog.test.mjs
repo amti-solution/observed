@@ -16,11 +16,11 @@ test('all resource delete dialogs share a distinct compact confirmation layout',
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: {"items":[],"events":[],"unread":0,"cursor":"0"}\n\n' })
       const records = {
-        'auth/session': { user: admin, canRefresh: false }, 'data-sources': [state.source], 'telegram-destinations': [state.first],
+        'auth/session': { user: admin, canRefresh: false }, 'data-sources': [state.source], 'smtp-accounts/options': [state.first],
         'dashboards': [dashboard], 'dashboard-folders': [], 'alert-rules': [state.alert], 'users': [admin, user],
         'notifications': { items: [], events: [], unread: 0, cursor: '0' }
       }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -28,7 +28,7 @@ test('all resource delete dialogs share a distinct compact confirmation layout',
       ['/dashboards', 'Dashboard actions', dashboard.name, 'dashboard'],
       ['/alerts', 'Alert actions', state.alert.name, 'alert rule'],
       ['/configuration', 'Data source actions', state.source.name, 'data source'],
-      ['/configuration?section=telegram-destinations', 'Telegram destination actions', state.first.name, 'Telegram destination'],
+      ['/configuration?section=smtp-accounts', 'SMTP account actions', state.first.name, 'SMTP account'],
       ['/users', 'User actions', user.name, 'user']
     ]) {
       await page.goto(baseUrl + path)

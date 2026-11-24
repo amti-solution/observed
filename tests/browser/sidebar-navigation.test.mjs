@@ -32,7 +32,7 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       ['/dashboards/' + state.dashboard.id + '?range=30m', '/dashboards'],
       ['/dashboards/new', '/dashboards'],
       ['/alerts', '/alerts'],
-      ['/configuration?section=telegram-destinations', '/configuration'],
+      ['/configuration?section=smtp-accounts', '/configuration'],
       ['/users', '/users'],
       ['/profile', null]
     ]

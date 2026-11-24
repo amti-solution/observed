@@ -41,7 +41,7 @@ test('shared data sources remain usable while resource permissions protect API, 
     const panel = { id: randomUUID(), title: 'Pier tilt', type: 'stat', span: 6, height: 6, query, dataSourceId: source.id, additionalQueries: [] }
     const dashboard = await api(admin, 'dashboards', 'POST', { name: 'Allowed bridge ' + randomUUID(), description: '', folder: 'Allowed bridge', range: '1h', refresh: 0, panels: [panel] })
     const privateDashboard = await api(admin, 'dashboards', 'POST', { ...dashboard, name: 'Private bridge ' + randomUUID(), folder: 'Private bridge', panels: [{ ...panel, id: randomUUID(), dataSourceId: secondSource.id, query: secondQuery }] })
-    const rule = await api(admin, 'alert-rules', 'POST', { name: 'Allowed tilt ' + randomUUID(), dataSourceId: source.id, query, range: '1h', field: '_value', interval: 60, enabled: true, telegramDestinationIds: [], threshold: 0.5, operator: 'gt', reducer: 'last' })
+    const rule = await api(admin, 'alert-rules', 'POST', { name: 'Allowed tilt ' + randomUUID(), dataSourceId: source.id, query, range: '1h', field: '_value', interval: 60, enabled: true, smtpAccountId: null, emailRecipients: [], threshold: 0.5, operator: 'gt', reducer: 'last' })
     const privateRule = await api(admin, 'alert-rules', 'POST', { ...rule, name: 'Private tilt ' + randomUUID(), dataSourceId: secondSource.id, query: secondQuery })
     const checkOverview = async (context, counts, canCreate) => {
       const overview = await context.newPage()
@@ -56,13 +56,16 @@ test('shared data sources remain usable while resource permissions protect API, 
       assert.equal(await overview.getByRole('button', { name: 'Quick access', exact: true }).count(), canCreate ? 1 : 0)
       await overview.close()
     }
-    await checkOverview(admin, { 'Dashboards': 2, 'Active rules': 2, 'Telegram destinations': 0, 'Data sources': 2 }, true)
+    await checkOverview(admin, { 'Dashboards': 2, 'Active rules': 2, 'SMTP accounts': 0, 'Data sources': 2 }, true)
     const createUser = role => api(admin, 'users', 'POST', { name: role + ' engineer ' + randomUUID(), email: randomUUID() + '@example.test', password: 'permission-test-password', role, enabled: true })
     const viewerUser = await createUser('viewer'), editorUser = await createUser('editor')
     const viewer = await browser.newContext({ viewport: { width: 1440, height: 900 } })
     const editor = await browser.newContext({ viewport: { width: 1440, height: 900 } })
     const login = (context, user) => api(context, 'auth/sign-in', 'POST', { email: user.email, password: 'permission-test-password' })
     await login(viewer, viewerUser)
+    assert.equal((await request(viewer, 'smtp-accounts')).status(), 403)
+    assert.equal((await request(viewer, 'smtp-accounts/00000000-0000-4000-8000-000000000000/test', 'POST')).status(), 403)
+    assert.deepEqual(await api(viewer, 'smtp-accounts/options'), [])
     assert.deepEqual(await api(viewer, 'dashboards'), [], 'New accounts start without monitoring access')
     assert.equal((await request(viewer, 'dashboards/' + dashboard.id)).status(), 403)
     assert.deepEqual(await api(viewer, 'notifications'), { items: [], unread: 0, cursor: '0', events: [] })
@@ -82,7 +85,7 @@ test('shared data sources remain usable while resource permissions protect API, 
     await login(viewer, viewerUser)
     assert.deepEqual((await api(viewer, 'dashboards')).map(item => item.id), [dashboard.id])
     assert.deepEqual((await api(viewer, 'alert-rules')).map(item => item.id), [rule.id])
-    await checkOverview(viewer, { 'Dashboards': 1, 'Active rules': 1, 'Telegram destinations': 0, 'Data sources': null }, false)
+    await checkOverview(viewer, { 'Dashboards': 1, 'Active rules': 1, 'SMTP accounts': 0, 'Data sources': null }, false)
     assert.ok((await api(viewer, 'data-sources')).some(item => item.id === secondSource.id))
     assert.deepEqual((await api(viewer, 'dashboard-folders')).map(item => item.name), ['Allowed bridge'])
     for (const [path, method, body] of [
@@ -131,7 +134,7 @@ test('shared data sources remain usable while resource permissions protect API, 
     // A new Editor can create immediately without seeing any existing resources.
     await login(editor, editorUser)
     assert.deepEqual(await api(editor, 'dashboards'), [])
-    await checkOverview(editor, { 'Dashboards': 0, 'Active rules': 0, 'Telegram destinations': 0, 'Data sources': null }, true)
+    await checkOverview(editor, { 'Dashboards': 0, 'Active rules': 0, 'SMTP accounts': 0, 'Data sources': null }, true)
     const creatorPage = await editor.newPage()
     await creatorPage.goto(baseUrl)
     await creatorPage.getByRole('button', { name: 'Quick access', exact: true }).click()

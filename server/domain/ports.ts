@@ -3,7 +3,7 @@ import type { VariableResolution, VariableResolutionInput } from '#shared/domain
 import type { DashboardDiagnostic, DashboardDefinition } from '#shared/domain/dashboard'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
-import type { TelegramDestination } from '#shared/domain/telegram-destination'
+import type { SmtpAccountOption, SmtpAccountInput } from '#shared/domain/smtp-account'
 
 import type { Resource, ResourceValues, StoredEntity, DashboardVersion } from './workspace-entities'
 
@@ -18,7 +18,7 @@ export interface WorkspaceRepository {
   saveAlertEvaluation(id: string, patch: Partial<ResourceValues['alertRules']>, notification?: AlertNotificationInput): Promise<void>
   delete(resource: Resource, id: string): Promise<void>
   saveDashboard(id: string, value: DashboardDefinition): Promise<StoredEntity<DashboardDefinition>>
-  isReferenced(resource: 'dataSources' | 'telegramDestinations' | 'dashboardFolders', id: string): Promise<boolean>
+  isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string): Promise<boolean>
   dueAlerts(now: Date): Promise<StoredEntity<ResourceValues['alertRules']>[]>
   versions(dashboardId: string): Promise<StoredEntity<DashboardVersion>[]>
   withLock<T>(id: string, action: () => Promise<T>): Promise<T | undefined>
@@ -30,10 +30,10 @@ export interface DataSourceAccess {
   query(input: QueryRequest): Promise<QueryResponse>
   validateSources(ids: string[]): Promise<void>
 }
-export type TelegramMessageOptions = { parseMode?: 'HTML' }
-export interface TelegramAccess { list(): Promise<TelegramDestination[]>, send(id: string, text: string, options?: TelegramMessageOptions): Promise<void> }
+export type EmailMessage = { subject: string, text: string, html: string }
+export interface EmailAccess { list(): Promise<SmtpAccountOption[]>, send(id: string, recipient: string, message: EmailMessage): Promise<void> }
 export interface DashboardImporter { convert(document: unknown, source: DataSource | null): { dashboard: DashboardDefinition, warnings: string[] } }
-export interface TelegramTransport { send(token: string, chatId: string, text: string, options?: TelegramMessageOptions): Promise<void> }
+export interface EmailTransport { send(account: SmtpAccountInput, recipient: string, message: EmailMessage): Promise<void>, verify(account: SmtpAccountInput): Promise<void> }
 export interface Clock { now(): Date }
 export interface DashboardVariableResolver { resolve(input: VariableResolutionInput): Promise<VariableResolution> }
 export interface DashboardChecker { check(input: DashboardDefinition): Promise<DashboardDiagnostic> }

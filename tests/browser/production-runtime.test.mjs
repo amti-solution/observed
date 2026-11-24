@@ -36,12 +36,12 @@ for (const publicOrigin of ['http://observed-production.test', 'https://observed
           }
           const records = {
             'auth/session': { user: { id: randomUUID(), name: 'Engineer', email: 'production@example.test', role: 'admin', enabled: true }, canRefresh: false },
-            'data-sources': [state.source], 'telegram-destinations': [], 'dashboards': [saved], 'dashboard-folders': [], 'alert-rules': [],
+            'data-sources': [state.source], 'smtp-accounts/options': [], 'dashboards': [saved], 'dashboard-folders': [], 'alert-rules': [],
             'variables/resolve': { variables: [], values: {}, selections: {}, errors: {} },
             'queries': { columns: ['_time', '_value'], rows: [{ _time: new Date().toISOString(), _value: 0.28 }], duration: 1, truncated: false },
             'notifications': { items: [], events: [], unread: 0, cursor: '0' }
           }
-          return route.fulfill({ json: records[path] ?? [] })
+          return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
         })
         const page = await context.newPage()
         page.on('pageerror', error => errors.push(error.message))

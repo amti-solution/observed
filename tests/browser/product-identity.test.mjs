@@ -32,7 +32,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
       if (path === 'auth/session') return route.fulfill({ json: { user: signedIn ? { id: state.source.id, name: 'Engineer', email: 'engineer@example.test', role: 'admin', enabled: true, hasPassword: true } : null, canRefresh: false } })
       if (path === 'auth/config') return route.fulfill({ json: { setupRequired: false, providers: [] } })
-      if (path === 'telegram-destinations') return route.fulfill({ json: [state.first] })
+      if ((path === 'smtp-accounts' || path === 'smtp-accounts/options')) return route.fulfill({ json: [state.first] })
       if (path === 'alert-rules') return route.fulfill({ json: [state.alert] })
       if (path === 'data-sources') return route.fulfill({ json: [state.source] })
       if (path === 'dashboards') return route.fulfill({ json: [state.dashboard] })
@@ -64,7 +64,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
     assert.match(await (await page.request.get(baseUrl + '/robots.txt')).text(), /Disallow: \/\s/)
 
     signedIn = true
-    for (const [path, title] of [['/', 'Overview'], ['/dashboards', 'Dashboards'], ['/dashboards/' + state.dashboard.id, state.dashboard.name], ['/alerts', 'Alerts'], ['/configuration', 'Configuration'], ['/users', 'Users'], ['/profile', 'Profile'], ['/configuration?section=telegram-destinations', 'Configuration'], ['/dashboards/new', 'New dashboard']]) {
+    for (const [path, title] of [['/', 'Overview'], ['/dashboards', 'Dashboards'], ['/dashboards/' + state.dashboard.id, state.dashboard.name], ['/alerts', 'Alerts'], ['/configuration', 'Configuration'], ['/users', 'Users'], ['/profile', 'Profile'], ['/configuration?section=smtp-accounts', 'Configuration'], ['/dashboards/new', 'New dashboard']]) {
       await page.goto(baseUrl + path)
       await page.waitForFunction(expected => document.title === expected, title + ' · Observed')
       assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title + ' · Observed')
@@ -97,10 +97,10 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
           await page.getByRole('button', { name: 'Data source actions', exact: true }).first().click()
           await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
         })
-      } else if (path.includes('telegram-destinations')) {
-        await inspectDialog(page, 'Add Telegram destination', () => page.getByRole('button', { name: 'Add destination', exact: true }).click())
-        await inspectDialog(page, 'Edit Telegram destination', async () => {
-          await page.getByRole('button', { name: 'Telegram destination actions', exact: true }).first().click()
+      } else if (path.includes('smtp-accounts')) {
+        await inspectDialog(page, 'Add SMTP account', () => page.getByRole('button', { name: 'Add SMTP account', exact: true }).click())
+        await inspectDialog(page, 'Edit SMTP account', async () => {
+          await page.getByRole('button', { name: 'SMTP account actions', exact: true }).first().click()
           await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
         })
       } else if (path === '/users') {

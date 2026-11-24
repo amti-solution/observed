@@ -32,7 +32,7 @@ test('import errors identify variables and panels, mapping edits invalidate diag
         'variables/resolve': { variables: definition.variables, values: {}, selections: {}, errors: {} },
         'queries': { columns: [], rows: [], duration: 0, truncated: false }, 'notifications': { items: [], unread: 0, cursor: '0' }
       }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))

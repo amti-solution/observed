@@ -65,7 +65,7 @@ test('live inbox pushes firing/recovery toasts, persists per-user reads and fits
     await inboxPanel.getByText('Previous pier tilt', { exact: true }).waitFor()
     assert.equal(await inboxPanel.getByRole('button', { name: 'Mark as read', exact: true }).count(), 0)
     assert.equal(await page.getByText('Recovered · Deck strain', { exact: true }).count(), 0)
-    // All roles receive automatic in-app alerts, independently of Telegram and other users' reads.
+    // All roles receive automatic in-app alerts, independently of Email and other users' reads.
     const userEmail = randomUUID() + '@example.test'
     const createUser = await context.request.post(baseUrl + '/api/observe/users', { headers: { origin: baseUrl }, data: { name: 'Asset owner', email: userEmail, role: 'viewer', enabled: true, password: 'notification-test-password' } })
     assert.ok(createUser.ok(), await createUser.text())
@@ -95,7 +95,7 @@ test('live inbox pushes firing/recovery toasts, persists per-user reads and fits
     await editor.getByRole('button', { name: 'Save rule', exact: true }).click()
     await editor.waitFor({ state: 'hidden' })
     const rules = await (await context.request.get(baseUrl + '/api/observe/alert-rules')).json()
-    assert.deepEqual(rules.find(rule => rule.name === ruleName).telegramDestinationIds, [], 'UI saves an alert without any Telegram configuration')
+    assert.deepEqual(rules.find(rule => rule.name === ruleName).emailRecipients, [], 'UI saves an alert without any Email configuration')
     await event('Before sign out', 'firing')
     await page.getByText('Firing · Before sign out', { exact: true }).waitFor({ timeout: 10000 })
     await page.getByRole('button', { name: 'Account menu', exact: true }).click()

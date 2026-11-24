@@ -11,7 +11,9 @@ export function isAllowed(role: Role, path: string, method: string) {
   if (path === 'notifications/read') return method === 'POST'
   if (role === 'admin') return true
   if (path === 'users' || path.startsWith('users/')) return false
-  if (method === 'GET') return /^(dashboards|dashboard-folders|data-sources|telegram-destinations|alert-rules)(\/|$)/.test(path)
+  if (path === 'smtp-accounts/options') return method === 'GET'
+  if (path === 'smtp-accounts' || path.startsWith('smtp-accounts/')) return false
+  if (method === 'GET') return /^(dashboards|dashboard-folders|data-sources|alert-rules)(\/|$)/.test(path)
   if (method === 'POST' && (path === 'queries' || path === 'variables/resolve' || /^dashboards\/[^/]+\/diagnostics$/.test(path))) return true
   if (role === 'viewer') return false
   return /^(dashboards|dashboard-folders|dashboard-imports|alert-rules)(\/|$)/.test(path)

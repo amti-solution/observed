@@ -123,6 +123,18 @@ try {
   }
   if (!databaseReady) throw new Error('Test PostgreSQL readiness timed out')
   databasePort = run('docker', ['port', container, '5432'], true).split(':').at(-1)
+  run('docker', ['exec', container, 'createdb', '-U', 'postgres', 'observed_integration_test'], true)
+  console.log('\nProduction audit: PostgreSQL integration')
+  for (const spec of readdirSync(path.join(root, 'tests/integration')).filter(file => file.endsWith('.test.ts')).sort()) {
+    await new Promise((resolve, reject) => {
+      testProcess = spawn('bun', ['test', '--timeout', '30000', '--tsconfig-override', '.nuxt/tsconfig.server.json', 'tests/integration/' + spec], {
+        cwd: root, env: { ...environment, TEST_DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:${databasePort}/observed_integration_test` }, stdio: 'inherit'
+      })
+      testProcess.once('error', reject)
+      testProcess.once('close', code => code === 0 ? resolve() : reject(new Error('Integration audit failed: ' + spec)))
+    })
+    testProcess = undefined
+  }
   const liveSpecs = ['permissions.test.mjs', 'alert-notifications.test.mjs', 'production-forms.test.mjs']
   const fixtures = readdirSync(path.join(root, 'tests/browser')).filter(file => file.endsWith('.test.mjs') && !liveSpecs.includes(file)).sort().map(file => 'tests/browser/' + file)
   await browserPhase('browser-fixtures', 'observed_fixtures_test', fixtures, [])

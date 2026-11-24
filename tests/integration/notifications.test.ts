@@ -25,9 +25,9 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     const source = await store.create('dataSources', { name: 'Bridge sensors', url: 'http://influx.example.test', queryLanguage: 'flux', organization: 'sensors', database: 'bridge', username: '' })
     let value = 0.7
     const sources: DataSourceAccess = { validateSources: async () => {}, listSources: async () => [{ ...source, hasSecret: false }], query: async () => ({ columns: ['_value'], rows: [{ _value: value }], duration: 1, truncated: false }) }
-    const alerts = new AlertService(store, sources, { list: async () => [], send: async () => assert.fail('Telegram is optional') }, { now: () => new Date() })
+    const alerts = new AlertService(store, sources, { list: async () => [], send: async () => assert.fail('Email is optional') }, { now: () => new Date() })
     const notifications = new NotificationService(new PostgresNotificationRepository(database))
-    const rule = await alerts.saveAlert({ name: 'Pier tilt', dataSourceId: source.id, query: 'tilt', range: '1h', enabled: true, telegramDestinationIds: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, interval: 60 })
+    const rule = await alerts.saveAlert({ name: 'Pier tilt', dataSourceId: source.id, query: 'tilt', range: '1h', enabled: true, smtpAccountId: null, emailRecipients: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, interval: 60 })
     await Promise.allSettled([alerts.evaluateAlert(rule.id), alerts.evaluateAlert(rule.id)])
     await alerts.evaluateAlert(rule.id)
     const initial = await notifications.update(users[0]!)

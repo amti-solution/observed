@@ -1,5 +1,7 @@
 import type { DataSource } from '#shared/domain/data-source'
-import type { TelegramDestination } from '#shared/domain/telegram-destination'
+import type { SmtpAccount, SmtpAccountOption } from '#shared/domain/smtp-account'
 
 export const useDataSources = () => useResourceCollection<DataSource>('data-sources')
-export const useTelegramDestinations = () => useResourceCollection<TelegramDestination>('telegram-destinations')
+export const useSmtpAccounts = () => useResourceCollection<SmtpAccount>('smtp-accounts')
+
+export const useSmtpAccountOptions = () => useResourceCollection<SmtpAccountOption>('smtp-accounts/options')

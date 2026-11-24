@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DataSource } from '#shared/domain/data-source'
 
-const telegramDestinations = useTemplateRef('telegramDestinations')
+const smtpAccounts = useTemplateRef('smtpAccounts')
 const { sources, loadError, status, busy, error, removeOpen, editing, testing, connectionStatus, tab, search, filteredSources, edit, test, remove } = provideConfiguration()
 function menu(source: DataSource) {
   return [
@@ -21,7 +21,7 @@ useErrorToast(loadError, 'Could not load configuration')
     compact
     icon="i-lucide-settings-2"
     title="Configuration"
-    description="Connect sensor data and manage Telegram destinations."
+    description="Connect sensor data and manage SMTP accounts."
   >
     <template #actions>
       <UButton
@@ -34,14 +34,14 @@ useErrorToast(loadError, 'Could not load configuration')
       <UButton
         v-else
         size="sm"
-        label="Add destination"
+        label="Add SMTP account"
         icon="i-lucide-plus"
-        @click="telegramDestinations?.create()"
+        @click="smtpAccounts?.create()"
       />
     </template>
     <UTabs
       v-model="tab"
-      :items="[{ label: 'Data sources', value: 'data-sources', icon: 'i-lucide-database' }, { label: 'Telegram destinations', value: 'telegram-destinations', icon: 'i-lucide-send' }]"
+      :items="[{ label: 'Data sources', value: 'data-sources', icon: 'i-lucide-database' }, { label: 'SMTP accounts', value: 'smtp-accounts', icon: 'i-lucide-mail' }]"
       :content="false"
     />
     <template v-if="tab === 'data-sources'">
@@ -155,9 +155,9 @@ useErrorToast(loadError, 'Could not load configuration')
         </p>
       </ContentPanel>
     </template>
-    <TelegramDestinations
+    <SmtpAccounts
       v-else
-      ref="telegramDestinations"
+      ref="smtpAccounts"
     />
     <DataSourceEditor />
     <ConfirmDeleteDialog

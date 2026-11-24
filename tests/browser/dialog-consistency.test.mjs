@@ -15,14 +15,14 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       const records = {
         'auth/session': { user: admin, canRefresh: false },
         'auth/providers': [], 'auth/sessions': [],
-        'data-sources': [state.source], 'telegram-destinations': [state.first],
+        'data-sources': [state.source], 'smtp-accounts/options': [state.first],
         'dashboards': [state.dashboard], ['dashboards/' + state.dashboard.id]: state.dashboard,
         'dashboard-folders': [], 'alert-rules': [state.alert], 'users': [admin, editor],
         ['users/' + editor.id + '/permissions']: { dashboards: { scope: 'none', access: 'view', grants: [] }, alerts: { scope: 'none', access: 'view', grants: [] } },
         'notifications': { items: [], events: [], unread: 0, cursor: '0' },
         'queries': { rows: [], columns: [], duration: 0, truncated: false }
       }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -80,9 +80,9 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
       await inspect('Add data source')
       await page.screenshot({ path: '/tmp/observed-data-source-dialog-' + theme + '.png' })
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
-      await page.getByRole('tab', { name: 'Telegram destinations', exact: true }).click()
-      await page.getByRole('button', { name: 'Add destination', exact: true }).click()
-      dialog = await inspect('Add Telegram destination')
+      await page.getByRole('tab', { name: 'SMTP accounts', exact: true }).click()
+      await page.getByRole('button', { name: 'Add SMTP account', exact: true }).click()
+      dialog = await inspect('Add SMTP account')
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     }
     await page.goto(baseUrl + '/users')
@@ -113,7 +113,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
   } finally { await browser.close() }
 })
 
-test('empty Telegram and user lists open their creation forms on desktop and mobile', async () => {
+test('empty SMTP account and user lists open their creation forms on desktop and mobile', async () => {
   const browser = await chromium.launch(launchOptions)
   try {
     const context = await browser.newContext()
@@ -122,14 +122,14 @@ test('empty Telegram and user lists open their creation forms on desktop and mob
       const notifications = { items: [], events: [], unread: 0, cursor: '0' }
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(notifications) + '\n\n' })
       const records = { 'auth/session': { user: { id: crypto.randomUUID(), name: 'Administrator', email: 'admin@example.test', role: 'admin', enabled: true }, canRefresh: false }, 'notifications': notifications }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1000 })
       for (const [path, title, action, dialogTitle] of [
-        ['/configuration?section=telegram-destinations', 'No Telegram destinations', 'Add Telegram destination', 'Add Telegram destination'],
+        ['/configuration?section=smtp-accounts', 'No SMTP accounts', 'Add SMTP account', 'Add SMTP account'],
         ['/users', 'No users', 'Add user', 'Add user']
       ]) {
         await page.goto(baseUrl + path)

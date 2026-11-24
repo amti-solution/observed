@@ -25,7 +25,7 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     const records = new PostgresWorkspaceRepository(database)
     const source = await records.create('dataSources', { name: 'Bridge sensors', url: 'http://influx.test', queryLanguage: 'flux', organization: 'sensors', database: 'bridge', username: '' })
     const dashboard = await records.create('dashboards', { name: 'Bridge', range: '1h', refresh: 0, description: '', panels: [] })
-    const rule = await records.create('alertRules', { name: 'Tilt', dataSourceId: source.id, query: 'tilt', range: '1h', interval: 60, enabled: true, telegramDestinationIds: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5 })
+    const rule = await records.create('alertRules', { name: 'Tilt', dataSourceId: source.id, query: 'tilt', range: '1h', interval: 60, enabled: true, smtpAccountId: null, emailRecipients: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5 })
     const otherRule = await records.create('alertRules', { ...rule, name: 'Private tilt' })
     // Creation and creator permissions commit together, including All View overrides.
     const ownDashboard = await records.create('dashboards', { name: 'Editor bridge', range: '1h', refresh: 0, description: '', panels: [] }, editorId)

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const { form, destinationOptions } = useAlertRules()
+const { form, smtpAccountOptions } = useAlertRules()
+const { isAdmin } = useAuthentication()
+function setAccount(value: string) {
+  form.smtpAccountId = value === '@none' ? null : value
+  if (!form.smtpAccountId) form.emailRecipients = []
+}
 </script>
 
 <template>
@@ -82,26 +87,43 @@ const { form, destinationOptions } = useAlertRules()
           Notifications
         </h2>
         <p class="text-xs text-muted">
-          In-app alerts are automatic. Telegram is optional.
+          In-app alerts are automatic. Email is optional.
         </p>
         <UFormField
-          name="telegramDestinationIds"
-          label="Telegram destinations"
+          name="smtpAccountId"
+          label="SMTP account"
         >
-          <USelectMenu
-            v-model="form.telegramDestinationIds"
-            :items="destinationOptions"
-            value-key="value"
-            multiple
-            placeholder="Optional Telegram destinations"
+          <USelect
+            :model-value="form.smtpAccountId ?? '@none'"
+            :items="[{ label: 'In-app only', value: '@none' }, ...smtpAccountOptions]"
+            placeholder="Select an SMTP account"
             class="w-full"
+            @update:model-value="setAccount($event)"
+          />
+        </UFormField>
+        <UFormField
+          v-if="form.smtpAccountId"
+          name="emailRecipients"
+          label="Recipients"
+          help="Add up to 50 email addresses. Each recipient receives a separate email."
+        >
+          <UInputTags
+            v-model="form.emailRecipients"
+            placeholder="engineer@example.com"
+            aria-label="Email recipients"
+            class="w-full"
+            :max="50"
+            add-on-blur
+            add-on-paste
+            :delimiter="/[,;\s]+/"
           />
         </UFormField>
         <UButton
+          v-if="isAdmin"
           size="sm"
-          label="Manage destinations"
+          label="Manage SMTP accounts"
           icon="i-lucide-settings"
-          to="/configuration?section=telegram-destinations"
+          to="/configuration?section=smtp-accounts"
           color="neutral"
           variant="link"
         />

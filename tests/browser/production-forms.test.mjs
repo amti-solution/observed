@@ -1,20 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
+import { SMTPServer } from 'smtp-server'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 
 const connection = process.env.PERMISSION_TEST_DATABASE_URL
 
-test('production forms save sources, destinations, imported dashboards and paused alerts through the API', { skip: !connection, timeout: 120000 }, async () => {
+test('production forms save sources, SMTP accounts, imports and multi-recipient alert emails through the API', { skip: !connection, timeout: 120000 }, async () => {
   assert.ok(new URL(connection).pathname.endsWith('_test'))
   const browser = await chromium.launch(launchOptions)
+  let reading = 0.28
+  const messages = []
+  const smtp = new SMTPServer({ disabledCommands: ['STARTTLS'], allowInsecureAuth: true,
+    onAuth(auth, _session, callback) { callback(auth.username === 'qa-user' && auth.password === 'qa-smtp-password' ? null : new Error('Invalid login'), { user: 'qa-user' }) },
+    onData(stream, session, callback) {
+      let body = ''
+      stream.on('data', (chunk) => {
+        body += chunk.toString()
+      })
+      stream.on('end', () => {
+        messages.push({ recipients: session.envelope.rcptTo.map(item => item.address), body })
+        callback()
+      })
+    }
+  })
+  smtp.on('error', () => {})
+  await new Promise(resolve => smtp.listen(0, '127.0.0.1', resolve))
   const influx = createServer((request, response) => {
     request.resume()
     request.on('end', () => {
       response.writeHead(200, { 'Content-Type': 'text/csv' })
-      response.end('#datatype,string,long,dateTime:RFC3339,double\n,result,table,_time,_value\n,,0,' + new Date().toISOString() + ',0.28\n')
+      response.end('#datatype,string,long,dateTime:RFC3339,double\n,result,table,_time,_value\n,,0,' + new Date().toISOString() + ',' + reading + '\n')
     })
   })
   await new Promise(resolve => influx.listen(0, '127.0.0.1', resolve))
@@ -59,34 +78,47 @@ test('production forms save sources, destinations, imported dashboards and pause
     const tested = page.waitForResponse(response => response.url().endsWith('/data-sources/' + source.id + '/test'))
     await sourceRow.getByRole('button', { name: 'Test connection', exact: true }).click()
     assert.equal((await tested).status(), 200)
-    await page.getByRole('tab', { name: 'Telegram destinations', exact: true }).click()
-    await page.getByRole('button', { name: 'Add destination', exact: true }).first().click()
-    const destinationDialog = page.getByRole('dialog', { name: 'Add Telegram destination', exact: true })
-    const destinationName = 'QA destination ' + randomUUID().slice(0, 8)
-    await destinationDialog.getByRole('textbox', { name: /^Name/ }).fill(destinationName)
-    await destinationDialog.getByRole('textbox', { name: /^Chat ID/ }).fill('-1001234567890')
-    await destinationDialog.getByLabel('Bot token', { exact: false }).fill('1234567890:ThisIsOnlyASyntheticTokenForQATesting')
-    await destinationDialog.getByRole('button', { name: 'Save destination', exact: true }).click()
-    await destinationDialog.waitFor({ state: 'hidden' })
-    const destination = (await api('telegram-destinations')).find(item => item.name === destinationName)
-    assert.ok(destination?.hasToken)
-    cleanup.push('telegram-destinations/' + destination.id)
-    const destinationRow = page.locator('.content-row').filter({ hasText: destinationName })
-    await destinationRow.getByRole('button', { name: 'Telegram destination actions', exact: true }).click()
+    await page.getByRole('tab', { name: 'SMTP accounts', exact: true }).click()
+    await page.getByRole('button', { name: 'Add SMTP account', exact: true }).first().click()
+    const accountDialog = page.getByRole('dialog', { name: 'Add SMTP account', exact: true })
+    const accountName = 'QA SMTP account ' + randomUUID().slice(0, 8)
+    await accountDialog.getByRole('textbox', { name: /^Name/ }).fill(accountName)
+    await accountDialog.getByRole('textbox', { name: /^SMTP host/ }).fill('127.0.0.1')
+    await accountDialog.getByRole('combobox', { name: /^Encryption/ }).click()
+    await page.getByRole('option', { name: 'None', exact: true }).click()
+    await accountDialog.getByRole('spinbutton', { name: /^Port/ }).fill(String(smtp.server.address().port))
+    await accountDialog.getByRole('textbox', { name: /^Username/ }).fill('qa-user')
+    await accountDialog.getByLabel('Password', { exact: false }).fill('qa-smtp-password')
+    await accountDialog.getByRole('textbox', { name: /^Sender email/ }).fill('alerts@example.test')
+    await page.screenshot({ path: '/tmp/observed-smtp-account.png', fullPage: true })
+    await accountDialog.getByRole('button', { name: 'Save account', exact: true }).click()
+    await accountDialog.waitFor({ state: 'hidden' })
+    const account = (await api('smtp-accounts')).find(item => item.name === accountName)
+    assert.ok(account?.hasPassword)
+    assert.equal('password' in account, false)
+    assert.equal('ciphertext' in account, false)
+    cleanup.push('smtp-accounts/' + account.id)
+    const accountRow = page.locator('.content-row').filter({ hasText: accountName })
+    await accountRow.getByRole('button', { name: 'SMTP account actions', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
-    const editDestination = page.getByRole('dialog', { name: 'Edit Telegram destination', exact: true })
-    await editDestination.getByRole('textbox', { name: /^Name/ }).fill(destinationName + ' edited')
-    await editDestination.getByRole('button', { name: 'Save destination', exact: true }).click()
-    await editDestination.waitFor({ state: 'hidden' })
-    assert.ok((await api('telegram-destinations')).find(item => item.id === destination.id)?.hasToken)
+    const editAccount = page.getByRole('dialog', { name: 'Edit SMTP account', exact: true })
+    await editAccount.getByRole('textbox', { name: /^Name/ }).fill(accountName + ' edited')
+    await editAccount.getByRole('button', { name: 'Save account', exact: true }).click()
+    await editAccount.waitFor({ state: 'hidden' })
+    assert.ok((await api('smtp-accounts')).find(item => item.id === account.id)?.hasPassword)
+    const verified = page.waitForResponse(response => response.url().endsWith('/smtp-accounts/' + account.id + '/test'))
+    await accountRow.getByRole('button', { name: 'Test SMTP connection', exact: true }).click()
+    assert.equal((await verified).status(), 200)
+    assert.equal(messages.length, 0, 'Connection verification must not send mail')
     const query = 'from(bucket: "bridge-sensors") |> range(start: -1h)'
     await page.goto(baseUrl + '/dashboards')
     await page.getByRole('button', { name: 'New dashboard', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Import JSON', exact: true }).click()
     const importer = page.getByRole('dialog', { name: 'Import dashboard', exact: true })
+    const imageSource = 'data:image/png;base64,' + readFileSync(new URL('../../public/icons/icon_192x192.png', import.meta.url)).toString('base64')
     const foreignSource = randomUUID()
     const importedDefinition = { name: 'Production bridge dashboard', description: '', range: '1h', refresh: 0,
-      panels: [{ id: randomUUID(), title: 'Pier tilt', type: 'stat', span: 6, height: 5, dataSourceId: foreignSource, dataSourceVariable: 'dsMetrics', query, additionalQueries: [] }],
+      panels: [{ id: randomUUID(), title: 'Pier tilt', type: 'stat', span: 6, height: 5, dataSourceId: foreignSource, dataSourceVariable: 'dsMetrics', query, additionalQueries: [], options: { valueMappings: [{ type: 'range', from: 0, to: 1, text: 'Stable reading', color: '#73bf69' }, { type: 'null', text: 'Unavailable' }], fieldOptions: { _value: { valueMappings: [{ type: 'value', value: 0.28, text: 'Stable reading', color: '#73bf69' }] } } } }, { id: randomUUID(), title: 'Floor plan', type: 'image', span: 6, height: 5, dataSourceId: null, query: '', additionalQueries: [], options: { imageSource, imageAlt: 'Floor plan', imageFit: 'contain' } }],
       variables: [
         { name: 'dsMetrics', type: 'datasource', label: 'Source', values: [foreignSource], current: foreignSource },
         { name: 'Bucket', type: 'query', query: 'buckets()', label: '', values: ['old-bucket'], current: 'old-bucket', dataSourceId: foreignSource },
@@ -104,6 +136,14 @@ test('production forms save sources, destinations, imported dashboards and pause
     cleanup.push('dashboards/' + importedId)
     const imported = await api('dashboards/' + importedId)
     assert.equal(imported.panels[0].dataSourceId, source.id)
+    assert.deepEqual(imported.panels[0].options.valueMappings, importedDefinition.panels[0].options.valueMappings)
+    assert.deepEqual(imported.panels[0].options.fieldOptions._value.valueMappings, importedDefinition.panels[0].options.fieldOptions._value.valueMappings)
+    await page.getByText('Stable reading', { exact: true }).first().waitFor()
+    await page.reload()
+    await page.getByText('Stable reading', { exact: true }).first().waitFor()
+    assert.equal(imported.panels[1].dataSourceId, null)
+    assert.equal(imported.panels[1].options.imageSource, imageSource)
+    await page.getByRole('img', { name: 'Floor plan', exact: true }).waitFor()
     assert.equal(imported.variables[0].current, source.id)
     assert.equal(imported.variables[1].dataSourceId, source.id)
     assert.equal(imported.variables[2].dataSourceId, source.id)
@@ -131,6 +171,14 @@ test('production forms save sources, destinations, imported dashboards and pause
     await page.getByRole('option', { name: sourceName + ' edited', exact: true }).click()
     await alertEditor.getByRole('tab', { name: 'Code', exact: true }).click()
     await alertEditor.getByRole('textbox', { name: 'Query', exact: true }).fill(query)
+    await alertEditor.getByRole('combobox', { name: 'SMTP account', exact: true }).click()
+    await page.getByRole('option', { name: accountName + ' edited', exact: true }).click()
+    const recipients = alertEditor.getByRole('textbox', { name: 'Email recipients', exact: true })
+    await recipients.fill('engineer@example.test')
+    await recipients.press('Enter')
+    await recipients.fill('owner@example.test')
+    await recipients.press('Enter')
+    await page.screenshot({ path: '/tmp/observed-alert-email-recipients.png', fullPage: true })
     const scheduled = alertEditor.getByRole('switch', { name: 'Enable scheduled evaluation', exact: true })
     if (await scheduled.getAttribute('aria-checked') === 'true') await scheduled.click()
     const previewed = page.waitForResponse(response => response.url().endsWith('/alert-rules/preview'))
@@ -142,6 +190,20 @@ test('production forms save sources, destinations, imported dashboards and pause
     const rule = (await api('alert-rules')).find(item => item.name === alertName)
     assert.ok(rule)
     assert.equal(rule.enabled, false)
+    assert.equal(rule.smtpAccountId, account.id)
+    assert.deepEqual(rule.emailRecipients, ['engineer@example.test', 'owner@example.test'])
+    assert.equal(messages.length, 0, 'Preview and a paused rule must not send mail')
+    assert.equal((await context.request.delete(baseUrl + '/api/observe/smtp-accounts/' + account.id)).status(), 409)
+    await api('alert-rules/' + rule.id, 'PUT', { ...rule, enabled: true, threshold: 0.2, pendingFor: 0 })
+    await api('alert-rules/' + rule.id + '/evaluate', 'POST')
+    assert.equal(messages.length, 2)
+    assert.ok(messages.every(message => message.recipients.length === 1 && /Subject: \[Observed\] Firing:/.test(message.body)))
+    await api('alert-rules/' + rule.id + '/evaluate', 'POST')
+    assert.equal(messages.length, 2, 'A repeated firing must not resend successful emails')
+    reading = 0.1
+    await api('alert-rules/' + rule.id + '/evaluate', 'POST')
+    assert.equal(messages.length, 4)
+    assert.ok(messages.slice(2).every(message => /Subject: \[Observed\] Recovered:/.test(message.body)))
     cleanup.push('alert-rules/' + rule.id)
     await page.reload()
     await page.getByText(alertName, { exact: true }).waitFor()
@@ -153,12 +215,13 @@ test('production forms save sources, destinations, imported dashboards and pause
     await deletion.waitFor({ state: 'hidden' })
     assert.equal((await api('alert-rules')).some(item => item.id === rule.id), false)
     assert.deepEqual(errors, [])
-    console.log('Live production forms passed: source create/edit/test, destination create/edit, JSON import and paused alert preview/save. No Telegram messages sent.')
+    console.log('Live production forms passed: source forms, encrypted SMTP create/edit/verify, JSON import, multi-recipient firing/recovery captured locally. No external emails sent.')
   } finally {
     if (context) {
       for (const resource of cleanup.reverse()) await context.request.delete(baseUrl + '/api/observe/' + resource).catch(() => undefined)
     }
     await browser.close()
     await new Promise(resolve => influx.close(resolve))
+    await new Promise(resolve => smtp.close(resolve))
   }
 })

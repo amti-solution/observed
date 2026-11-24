@@ -5,7 +5,8 @@ import { notificationsMigration } from './migrations/notifications'
 import type { QueryResultRow } from 'pg'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import { authenticationMigration } from './migrations/authentication'
-import { normalizeWorkspace } from './migrations/normalize-workspace'
+import { workspaceSchema } from './workspace-schema'
+import { emailDeliveryMigration } from './migrations/email-delivery'
 
 export class PostgresDatabase {
   private readonly pool: pg.Pool
@@ -22,7 +23,8 @@ export class PostgresDatabase {
     await this.transaction(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:schema\',0))')
       await client.query('CREATE SCHEMA IF NOT EXISTS observe; CREATE TABLE IF NOT EXISTS observe.schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())')
-      await normalizeWorkspace(client)
+      await client.query(workspaceSchema)
+      await client.query(emailDeliveryMigration)
       await client.query(authenticationMigration)
       await client.query(notificationsMigration)
       await client.query(permissionsMigration)

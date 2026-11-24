@@ -15,14 +15,14 @@ import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-acce
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
 import { PostgresWorkspaceRepository } from '~~/server/platform/database/workspace.repository'
 import { SystemClock } from '~~/server/platform/time/system-clock'
-import { TelegramHttpGateway } from '~~/server/features/telegram/infrastructure/telegram-http-gateway'
+import { SmtpGateway } from '~~/server/features/email/infrastructure/smtp-gateway'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 import { InfluxClient } from '~~/server/features/queries/infrastructure/influx-client'
 import { DashboardJsonImporter } from '~~/server/features/dashboards/infrastructure/dashboard-json-importer'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { DashboardService } from '~~/server/features/dashboards/application/dashboard.service'
 import { AlertService } from '~~/server/features/alerts/application/alert.service'
-import { TelegramService } from '~~/server/features/telegram/application/telegram.service'
+import { SmtpAccountService } from '~~/server/features/email/application/smtp-account.service'
 
 export function createWorkspace(configuration: WorkspaceConfiguration) {
   const database = new PostgresDatabase(configuration.databaseUrl)
@@ -30,17 +30,17 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
   const repository = new PostgresWorkspaceRepository(database)
   const vault = new CredentialVault(configuration.secretKey)
   const dataSources = new DataSourceService(repository, vault, new InfluxClient())
-  const telegram = new TelegramService(repository, vault, new TelegramHttpGateway())
+  const email = new SmtpAccountService(repository, vault, new SmtpGateway())
   const variables = new VariableResolver(input => dataSources.query(input), () => dataSources.listSources())
   const diagnostics = new DashboardDiagnostics(input => dataSources.query(input), input => variables.resolve(input))
   const dashboards = new DashboardService(repository, dataSources, new DashboardJsonImporter(), variables, diagnostics)
   const notifications = new NotificationService(new PostgresNotificationRepository(database))
-  const alerts = new AlertService(repository, dataSources, telegram, new SystemClock())
+  const alerts = new AlertService(repository, dataSources, email, new SystemClock())
   const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = new PostgresAuthenticationRepository(database)
   const auth = new AuthService(authenticationRepository, new ScryptPasswordHasher(), new JwtAccessTokens(configuration.secretKey), configuration.allowOAuthSignup, permissions)
   const oidc = new OidcProviders(configuration.environment)
-  return { database, health, dataSources, telegram, dashboards, alerts, notifications, permissions, auth, oidc, vault }
+  return { database, health, dataSources, email, dashboards, alerts, notifications, permissions, auth, oidc, vault }
 }
 export type Workspace = ReturnType<typeof createWorkspace>
 let workspace: Workspace | undefined

@@ -27,7 +27,7 @@ export async function exerciseSensorAlertFlow(browser) {
     }
     await api('auth/sign-in', { email: 'notifications@example.test', password: 'notification-test-password' })
     source = await api('data-sources', { name: 'Simulated bridge tilt sensor ' + randomUUID().slice(0, 8), url: 'http://127.0.0.1:' + influx.address().port, queryLanguage: 'flux', organization: 'bridge-engineering', database: 'pier-sensors', secret: 'simulation-token' })
-    rule = await api('alert-rules', { name, summary: 'Tilt sensor on pier P2. Review sustained movement against the configured 0.5° threshold.', severity: 'warning', dataSourceId: source.id, query: 'from(bucket: "pier-sensors") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "tilt" and r._field == "angle") |> last()', range: '5m', enabled: true, interval: 30, pendingFor: 0, operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, telegramDestinationIds: [] })
+    rule = await api('alert-rules', { name, summary: 'Tilt sensor on pier P2. Review sustained movement against the configured 0.5° threshold.', severity: 'warning', dataSourceId: source.id, query: 'from(bucket: "pier-sensors") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "tilt" and r._field == "angle") |> last()', range: '5m', enabled: true, interval: 30, pendingFor: 0, operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, smtpAccountId: null, emailRecipients: [] })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(baseUrl + '/alerts')
@@ -69,7 +69,7 @@ export async function exerciseSensorAlertFlow(browser) {
     const read = await api('notifications', undefined, 'GET')
     assert.equal(read.items.filter(item => item.alertRuleId === rule.id && item.readAt).length, 1)
     assert.deepEqual(errors, [])
-    console.log(JSON.stringify({ passed: true, sensor: 'Bridge pier P2 tilt', queryExecutions: queryCount, createdRuleWithoutTelegram: rule.telegramDestinationIds.length === 0, samples: evidence, firingToast: true, recoveryToast: true, readReceipt: true, screenshots: ['/tmp/observed-sensor-firing.png', '/tmp/observed-sensor-recovery.png'] }, null, 2))
+    console.log(JSON.stringify({ passed: true, sensor: 'Bridge pier P2 tilt', queryExecutions: queryCount, createdRuleWithoutEmail: rule.emailRecipients.length === 0, samples: evidence, firingToast: true, recoveryToast: true, readReceipt: true, screenshots: ['/tmp/observed-sensor-firing.png', '/tmp/observed-sensor-recovery.png'] }, null, 2))
   } finally {
     if (context) {
       for (const [resource, item] of [['alert-rules', rule], ['data-sources', source]]) {

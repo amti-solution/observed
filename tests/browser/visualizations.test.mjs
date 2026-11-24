@@ -24,7 +24,7 @@ test('workspace pages, nine visualizations and panel editor fit their containers
       if (path === 'dashboards/' + original.id) return route.fulfill({ json: original })
       if (path === 'dashboard-folders') return route.fulfill({ json: [{ id: crypto.randomUUID(), name: 'Infrastructure' }] })
       if (path === 'alert-rules') return route.fulfill({ json: [{ ...state.alert, name: 'Host CPU usage', summary: 'CPU usage is above the configured limit.', evaluation: { state: 'normal', value: 32, time: new Date().toISOString() } }] })
-      if (path === 'telegram-destinations') return route.fulfill({ json: [state.first, state.second] })
+      if ((path === 'smtp-accounts' || path === 'smtp-accounts/options')) return route.fulfill({ json: [state.first, state.second] })
       if (path === 'variables/resolve') return route.fulfill({ json: { variables: original.variables, selections: { host: 'server-01' }, values: { host: 'server-01' }, errors: {} } })
       if (path === 'queries') {
         const type = body.query.replace('fixture_', '')

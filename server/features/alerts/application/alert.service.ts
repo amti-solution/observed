@@ -2,19 +2,18 @@ import type { AlertNotificationInput } from '#shared/domain/notification'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import type { AlertEvaluation, AlertRuleInput, AlertRule, AlertRulePreview } from '#shared/domain/alert-rule'
 
-import type { WorkspaceRepository, DataSourceAccess, TelegramAccess, Clock } from '~~/server/domain/ports'
+import type { WorkspaceRepository, DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
 import { evaluateThreshold } from '~~/server/features/alerts/application/evaluate-threshold'
-import { formatAlertNotification } from './format-alert-notification'
+import { deliverAlertEmails } from './alert-email-delivery'
 
 export class AlertService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly telegram: TelegramAccess, private readonly clock: Clock) {}
+  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly email: EmailAccess, private readonly clock: Clock) {}
 
   get(id: string) { return this.repository.get('alertRules', id) }
 
   async saveAlert(input: AlertRuleInput, id?: string, creatorId?: string) {
     await this.dataSources.validateSources([input.dataSourceId])
-    const destinations = new Set((await this.telegram.list()).map(destination => destination.id))
-    if (input.telegramDestinationIds.some(id => !destinations.has(id))) throw new WorkspaceError({ statusCode: 422, statusMessage: 'Select existing Telegram destinations' })
+    if (input.smtpAccountId && !(await this.email.list()).some(account => account.id === input.smtpAccountId)) throw new WorkspaceError({ statusCode: 422, statusMessage: 'Select an existing SMTP account' })
     if (!id) return this.repository.create('alertRules', input, creatorId)
     const result = await this.repository.withLock('alert:' + id, async () => {
       const previous = await this.repository.get('alertRules', id)
@@ -22,6 +21,7 @@ export class AlertService {
         .some(key => previous[key as keyof AlertRuleInput] !== input[key as keyof AlertRuleInput])
       return this.repository.update('alertRules', id, {
         ...input,
+        ...(previous.smtpAccountId !== input.smtpAccountId ? { notifiedRecipients: [] } : {}),
         ...(changed || previous.enabled !== input.enabled ? { pendingSince: null } : {})
       }, changed ? ['evaluation'] : [])
     })
@@ -29,7 +29,7 @@ export class AlertService {
     return result
   }
 
-  async previewAlert(input: Omit<AlertRuleInput, 'name' | 'enabled' | 'telegramDestinationIds'>): Promise<AlertRulePreview> {
+  async previewAlert(input: Omit<AlertRuleInput, 'name' | 'enabled' | 'emailRecipients' | 'smtpAccountId'>): Promise<AlertRulePreview> {
     const queryResult = await this.dataSources.query(input)
     return { ...evaluateThreshold(input, queryResult, this.clock.now().toISOString()), queryResult }
   }
@@ -53,9 +53,8 @@ export class AlertService {
       } else {
         pendingSince = null
       }
-      const notified = new Set(rule.notifiedDestinations ?? [])
+      let notifiedRecipients = rule.notifiedRecipients ?? []
       const firing = evaluation.state === 'firing'
-      const destinations = rule.telegramDestinationIds ?? []
       let notification: AlertNotificationInput | undefined
       let notificationFiring = rule.notificationFiring ?? false
       if (rule.enabled && (!rule.muteUntil || Date.parse(rule.muteUntil) <= this.clock.now().getTime()) && (firing || evaluation.state === 'normal')) {
@@ -68,23 +67,15 @@ export class AlertService {
           }
           notificationFiring = firing
         }
-        const pending = destinations.filter(destination => firing !== notified.has(destination))
-        if (pending.length) {
+        if (rule.smtpAccountId && rule.emailRecipients?.length) {
           const source = (await this.dataSources.listSources()).find(source => source.id === rule.dataSourceId)
-          const text = formatAlertNotification(rule, evaluation, source?.name ?? rule.dataSourceId)
-          const outcomes = await Promise.allSettled(pending.map(destination => this.telegram.send(destination, text, { parseMode: 'HTML' })))
-          const failed = outcomes.filter(outcome => outcome.status === 'rejected').length
-          outcomes.forEach((outcome, index) => {
-            const destination = pending[index]
-            if (outcome.status !== 'fulfilled' || !destination) return
-            if (firing) notified.add(destination)
-            else notified.delete(destination)
-          })
-          if (failed) evaluation.deliveryError = `Telegram delivery failed for ${failed} destination(s). Check Configuration.`
-        }
+          const delivery = await deliverAlertEmails(rule, evaluation, source?.name ?? rule.dataSourceId, this.email)
+          notifiedRecipients = delivery.notifiedRecipients
+          if (delivery.deliveryError) evaluation.deliveryError = delivery.deliveryError
+        } else notifiedRecipients = []
       }
       await this.repository.saveAlertEvaluation(id, {
-        notificationFiring, evaluation, pendingSince, evaluationHistory: [evaluation, ...(rule.evaluationHistory ?? [])].slice(0, 50), notifiedDestinations: destinations.filter(destination => notified.has(destination))
+        notificationFiring, evaluation, pendingSince, evaluationHistory: [evaluation, ...(rule.evaluationHistory ?? [])].slice(0, 50), notifiedRecipients
       }, notification)
       return evaluation
     })

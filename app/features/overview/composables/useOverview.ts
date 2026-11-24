@@ -16,7 +16,7 @@ export function useOverview() {
   const { data: sources, error: sourcesError, status: sourcesStatus } = useDataSources()
   const { data: dashboards, error: dashboardsError, status: dashboardsStatus, refresh: refreshDashboards } = useDashboards()
   const { data: alerts, error: alertsError, status: alertsStatus, refresh: refreshAlerts } = useAlertRuleRecords()
-  const { data: destinations, error: destinationsError, status: destinationsStatus } = useTelegramDestinations()
+  const { data: smtpAccounts, error: smtpAccountsError, status: smtpAccountsStatus } = useSmtpAccountOptions()
   const { snapshot, loading: activityLoading } = useAlertNotifications()
   const name = computed(() => user.value?.name.trim().split(/\s+/)[0])
   const greeting = computed(() => name.value ? `Welcome back, ${name.value}` : 'Welcome to Observed')
@@ -33,12 +33,12 @@ export function useOverview() {
     ...(access.canViewAlerts.value
       ? [
           { label: 'Active rules', value: active.value.length, hint: 'Enabled threshold rules', icon: 'i-lucide-activity', loading: alertsStatus.value === 'pending', failed: !!alertsError.value },
-          { label: 'Telegram destinations', value: destinations.value.length, hint: 'Available alert delivery destinations', icon: 'i-lucide-send', loading: destinationsStatus.value === 'pending', failed: !!destinationsError.value }
+          { label: 'SMTP accounts', value: smtpAccounts.value.length, hint: 'Available email sender accounts', icon: 'i-lucide-mail', loading: smtpAccountsStatus.value === 'pending', failed: !!smtpAccountsError.value }
         ]
       : []),
     ...(isAdmin.value ? [{ label: 'Data sources', value: sources.value.length, hint: 'Configured InfluxDB connections', icon: 'i-lucide-database', loading: sourcesStatus.value === 'pending', failed: !!sourcesError.value }] : [])
   ])
-  useErrorToast(() => sourcesError.value || dashboardsError.value || alertsError.value || destinationsError.value, 'Could not load home')
+  useErrorToast(() => sourcesError.value || dashboardsError.value || alertsError.value || smtpAccountsError.value, 'Could not load home')
   onMounted(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible' && access.canViewAlerts.value && alertsStatus.value !== 'pending') void refreshAlerts()

@@ -28,7 +28,7 @@ test('profile alert pop-ups persist while muted alerts still update the inbox', 
       const snapshot = { items: [...events].reverse(), unread: events.length, cursor: String(events.length), events: after === null ? [] : events.filter(item => BigInt(item.sequence) > BigInt(after)) }
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(snapshot) + '\n\n' })
       const records = { 'auth/session': { user, canRefresh: false }, 'auth/config': { providers: [], setupRequired: false }, 'auth/providers': [], 'auth/sessions': [], 'notifications': snapshot }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage()
     const errors = []

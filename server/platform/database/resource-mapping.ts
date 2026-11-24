@@ -8,8 +8,10 @@ export const resourceMappings: Record<Resource, ResourceMapping> = {
     organization: { column: 'organization', fallback: '' }, database: { column: 'database_name' },
     username: { column: 'username', fallback: '' }, ciphertext: { column: 'credential_ciphertext' }
   } },
-  telegramDestinations: { table: 'telegram_destinations', fields: {
-    name: { column: 'name' }, chatId: { column: 'chat_id' }, ciphertext: { column: 'bot_token_ciphertext' }
+  smtpAccounts: { table: 'smtp_accounts', fields: {
+    name: { column: 'name' }, host: { column: 'host' }, port: { column: 'port' }, security: { column: 'security' },
+    username: { column: 'username', fallback: '' }, ciphertext: { column: 'password_ciphertext' },
+    fromAddress: { column: 'from_address' }, fromName: { column: 'from_name', fallback: 'Observed' }
   } },
   dashboardFolders: { table: 'dashboard_folders', fields: { name: { column: 'name' } } },
   dashboards: { table: 'dashboards', fields: {
@@ -19,8 +21,8 @@ export const resourceMappings: Record<Resource, ResourceMapping> = {
   dashboardVersions: { table: 'dashboard_versions', fields: { dashboardId: { column: 'dashboard_id' }, snapshot: { column: 'snapshot' } } },
   alertRules: { table: 'alert_rules', fields: {
     name: { column: 'name' }, dataSourceId: { column: 'data_source_id' }, folder: { column: 'folder_name', fallback: '' },
-    enabled: { column: 'enabled' }, interval: { column: 'evaluation_interval' }
-  }, payload: 'configuration', runtime: ['evaluation', 'evaluationHistory', 'pendingSince', 'notifiedDestinations', 'notificationFiring'] }
+    smtpAccountId: { column: 'smtp_account_id', fallback: null }, enabled: { column: 'enabled' }, interval: { column: 'evaluation_interval' }
+  }, payload: 'configuration', runtime: ['evaluation', 'evaluationHistory', 'pendingSince', 'notifiedRecipients', 'notificationFiring'] }
 }
 export type DatabaseRow = { id: string, created_at: Date, updated_at: Date, [column: string]: unknown }
 
@@ -28,7 +30,7 @@ export function decodeResource<T>(mapping: ResourceMapping, row: DatabaseRow): T
   const value: Record<string, unknown> = { ...(mapping.payload ? row[mapping.payload] as object : {}), ...(mapping.runtime ? row.runtime as object : {}) }
   for (const [property, field] of Object.entries(mapping.fields)) {
     const stored = row[field.column] ?? field.fallback
-    if (stored !== undefined && stored !== null) value[property] = stored
+    if (stored !== undefined && (stored !== null || property === 'smtpAccountId')) value[property] = stored
   }
   return { ...value, ...(typeof row.created_by === 'string' ? { createdBy: row.created_by } : {}), id: row.id, updatedAt: row.updated_at.toISOString() } as T & { id: string, updatedAt: string, createdBy?: string }
 }

@@ -1,58 +1,12 @@
-import type { AlertNotificationInput } from '#shared/domain/notification'
+import { MemoryStore } from '../support/memory-workspace'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { Resource, ResourceValues, StoredEntity, WorkspaceRepository, DataSourceAccess, TelegramAccess } from '~~/server/domain/ports'
-import type { DashboardDefinition } from '#shared/domain/dashboard'
+import type { DataSourceAccess, EmailAccess } from '~~/server/domain/ports'
 import type { QueryResponse } from '#shared/domain/query'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { AlertService } from '~~/server/features/alerts/application/alert.service'
-
-class MemoryStore implements WorkspaceRepository {
-  notifications: AlertNotificationInput[] = []
-  private records = new Map<string, StoredEntity<unknown>>()
-  async list<K extends Resource>(resource: K) { return [...this.records].filter(([key]) => key.startsWith(resource + ':')).map(([, record]) => record as StoredEntity<ResourceValues[K]>) }
-  async find<K extends Resource>(resource: K, id: string) { return this.records.get(resource + ':' + id) as StoredEntity<ResourceValues[K]> | undefined }
-  async get<K extends Resource>(resource: K, id: string) {
-    const record = await this.find(resource, id)
-    if (!record) throw new WorkspaceError({ statusCode: 404, statusMessage: 'Record not found' })
-    return record
-  }
-
-  async create<K extends Resource>(resource: K, value: ResourceValues[K]) {
-    const record = { ...value, id: randomUUID(), updatedAt: new Date().toISOString() }
-    this.records.set(resource + ':' + record.id, record)
-    return record
-  }
-
-  async update<K extends Resource>(resource: K, id: string, patch: Partial<ResourceValues[K]>, remove: string[] = []) {
-    const record = { ...await this.get(resource, id), ...patch }
-    for (const key of remove) Reflect.deleteProperty(record, key)
-    this.records.set(resource + ':' + id, record)
-    return record
-  }
-
-  async saveAlertEvaluation(id: string, patch: Partial<ResourceValues['alertRules']>, notification?: AlertNotificationInput) {
-    await this.update('alertRules', id, patch)
-    if (notification) this.notifications.push(notification)
-  }
-
-  async delete(resource: Resource, id: string) { this.records.delete(resource + ':' + id) }
-  async saveDashboard(id: string, value: DashboardDefinition) { return this.update('dashboards', id, value) }
-  async isReferenced(resource: 'dataSources' | 'telegramDestinations' | 'dashboardFolders', id: string) {
-    const dashboards = await this.list('dashboards'), alerts = await this.list('alertRules')
-    if (resource === 'dataSources') return dashboards.some(item => item.panels.some(panel => panel.dataSourceId === id) || item.variables?.some(variable => variable.dataSourceId === id)) || alerts.some(rule => rule.dataSourceId === id)
-    if (resource === 'telegramDestinations') return alerts.some(rule => rule.telegramDestinationIds.includes(id))
-    const folder = await this.get('dashboardFolders', id)
-    return dashboards.some(item => item.folder === folder.name) || alerts.some(item => item.folder === folder.name)
-  }
-
-  async dueAlerts() { return (await this.list('alertRules')).filter(rule => rule.enabled) }
-  async versions(id: string) { return (await this.list('dashboardVersions')).filter(version => version.dashboardId === id) }
-  async withLock<T>(_id: string, action: () => Promise<T>) { return action() }
-}
 
 test('credential encryption authenticates ciphertext and uses a unique IV', () => {
   const vault = new CredentialVault(randomBytes(32).toString('base64'))
@@ -85,27 +39,27 @@ test('data source service conceals credentials and preserves them during editing
   await assert.rejects(() => service.deleteSource(source.id), /Remove this data source/)
 })
 
-test('alert delivery retries individual destinations and emits recovery only after firing', async () => {
-  const store = new MemoryStore(), sourceId = randomUUID(), first = randomUUID(), second = randomUUID()
+test('alert delivery retries individual recipients and emits recovery only after firing', async () => {
+  const store = new MemoryStore(), sourceId = randomUUID(), accountId = randomUUID(), first = 'first@example.test', second = 'second@example.test'
   let value = 90, failOnce = true
   const deliveries: string[] = []
   const response = (): QueryResponse => ({ columns: ['_time', '_value'], rows: [{ _time: new Date().toISOString(), _value: value }], duration: 1, truncated: false })
   const sources: DataSourceAccess = { listSources: async () => [{ id: sourceId, name: 'Production InfluxDB', url: 'http://influx.example.test', queryLanguage: 'flux', organization: 'test', database: 'metrics', hasSecret: true }], validateSources: async () => {}, query: async () => response() }
-  const telegram: TelegramAccess = { list: async () => [first, second].map(id => ({ id, name: id, chatId: id, hasToken: true })), send: async (id, text, options) => {
-    assert.equal(options?.parseMode, 'HTML')
-    assert.ok(text.includes('<b>Source:</b> Production InfluxDB'))
-    assert.ok(text.includes('<b>Threshold:</b> <code>&gt; 80</code>'))
-    deliveries.push(id + ':' + (text.includes('<b>FIRING</b>') ? 'firing' : 'recovery'))
-    if (id === second && failOnce) {
+  const email: EmailAccess = { list: async () => [{ id: accountId, name: 'Operations' }], send: async (id, recipient, message) => {
+    assert.equal(id, accountId)
+    assert.ok(message.text.includes('Source: Production InfluxDB'))
+    assert.ok(message.text.includes('Threshold: > 80'))
+    deliveries.push(recipient + ':' + (message.subject.includes('Firing:') ? 'firing' : 'recovery'))
+    if (recipient === second && failOnce) {
       failOnce = false
       throw new Error('temporary failure')
     }
   } }
-  const alerts = new AlertService(store, sources, telegram, { now: () => new Date() })
-  const rule = await alerts.saveAlert({ name: 'CPU', dataSourceId: sourceId, query: 'cpu', range: '1h', telegramDestinationIds: [first, second], enabled: true, operator: 'gt', reducer: 'last', field: '_value', threshold: 80, interval: 60, pendingFor: 0 })
+  const alerts = new AlertService(store, sources, email, { now: () => new Date() })
+  const rule = await alerts.saveAlert({ name: 'CPU', dataSourceId: sourceId, query: 'cpu', range: '1h', smtpAccountId: accountId, emailRecipients: [first, second], enabled: true, operator: 'gt', reducer: 'last', field: '_value', threshold: 80, interval: 60, pendingFor: 0 })
   const initial = await alerts.evaluateAlert(rule.id)
   assert.equal(initial?.state, 'firing')
-  assert.match(initial?.deliveryError ?? '', /1 destination/)
+  assert.match(initial?.deliveryError ?? '', /1 recipient/)
   await alerts.evaluateAlert(rule.id)
   assert.equal(deliveries.filter(message => message === first + ':firing').length, 1)
   assert.equal(deliveries.filter(message => message === second + ':firing').length, 2)
@@ -124,8 +78,8 @@ test('alert preview returns its query data from one execution without sending no
     executions++
     return queryResult
   } }
-  const telegram: TelegramAccess = { list: async () => [], send: async () => assert.fail('A preview must never send Telegram notifications') }
-  const service = new AlertService(store, sources, telegram, { now: () => new Date('2026-11-19T00:00:00Z') })
+  const email: EmailAccess = { list: async () => [], send: async () => assert.fail('A preview must never send Email notifications') }
+  const service = new AlertService(store, sources, email, { now: () => new Date('2026-11-19T00:00:00Z') })
   const preview = await service.previewAlert({ dataSourceId: randomUUID(), query: 'cpu', range: '1h', field: '_value', operator: 'gt', reducer: 'last', threshold: 80, interval: 60, pendingFor: 0 })
   assert.equal(executions, 1)
   assert.equal(preview.state, 'firing')
@@ -133,15 +87,15 @@ test('alert preview returns its query data from one execution without sending no
   assert.deepEqual(preview.queryResult, queryResult)
 })
 
-test('in-app alerts work without Telegram, deduplicate episodes and honor pending, mute and pause', async () => {
+test('in-app alerts work without Email, deduplicate episodes and honor pending, mute and pause', async () => {
   const store = new MemoryStore(), sourceId = randomUUID()
   let value = 0.7, now = new Date('2026-11-20T00:00:00Z'), queryFails = false
   const sources: DataSourceAccess = { listSources: async () => [{ id: sourceId, name: 'Bridge sensors', url: 'http://influx.test', queryLanguage: 'flux', organization: 'test', database: 'sensors', hasSecret: true }], validateSources: async () => {}, query: async () => {
     if (queryFails) throw new Error('offline')
     return { columns: ['_value'], rows: [{ _value: value }], duration: 1, truncated: false }
   } }
-  const service = new AlertService(store, sources, { list: async () => [], send: async () => assert.fail('No Telegram destinations') }, { now: () => now })
-  const input = { name: 'Pier tilt', dataSourceId: sourceId, query: 'tilt', range: '1h' as const, telegramDestinationIds: [], enabled: true, operator: 'gt' as const, reducer: 'last' as const, field: '_value', threshold: 0.5, interval: 60, pendingFor: 60 }
+  const service = new AlertService(store, sources, { list: async () => [], send: async () => assert.fail('No SMTP accounts') }, { now: () => now })
+  const input = { name: 'Pier tilt', dataSourceId: sourceId, query: 'tilt', range: '1h' as const, smtpAccountId: null, emailRecipients: [], enabled: true, operator: 'gt' as const, reducer: 'last' as const, field: '_value', threshold: 0.5, interval: 60, pendingFor: 60 }
   const rule = await service.saveAlert(input)
   assert.equal((await service.evaluateAlert(rule.id))?.state, 'pending')
   assert.equal(store.notifications.length, 0)

@@ -28,7 +28,7 @@ test('dense large-value bars stay inside the plot with readable ticks, explicit 
         'queries': { columns: ['_time', 'used'], rows, duration: 1, truncated: false },
         'notifications': { items: [], events: [], unread: 0, cursor: '0' }
       }
-      return route.fulfill({ json: records[path] ?? [] })
+      return route.fulfill({ json: records[path === 'smtp-accounts' ? 'smtp-accounts/options' : path] ?? [] })
     })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))

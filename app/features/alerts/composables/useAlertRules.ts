@@ -7,10 +7,10 @@ function createAlertRules() {
   const apiRequest = useApiRequest()
   const { refreshAccess } = useAuthentication()
   const { canCreateAlert: canWrite, canEditAlert, canDeleteAlert } = useAccessPermissions()
-  usePageSeo('Alerts', 'Configure sensor threshold rules with automatic in-app alerts and optional Telegram notifications in Observed.')
+  usePageSeo('Alerts', 'Configure sensor threshold rules with automatic in-app alerts and optional email notifications in Observed.')
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
   const { data: sources, status: sourcesStatus, error: sourcesError } = useDataSources()
-  const { data: destinations, status: destinationsStatus, error: destinationsError } = useTelegramDestinations()
+  const { data: smtpAccounts, status: smtpAccountsStatus, error: smtpAccountsError } = useSmtpAccountOptions()
   const { busy, error, perform } = useAsyncAction()
   const toast = useNotifications()
   const route = useRoute()
@@ -26,17 +26,16 @@ function createAlertRules() {
   const previewLoading = ref(false)
   const form = reactive<AlertRuleInput>(defaults())
   const source = computed(() => sources.value.find(item => item.id === form.dataSourceId))
-  const destinationName = computed(() => Object.fromEntries(destinations.value.map(item => [item.id, item.name])))
   const sourceOptions = computed(() => sources.value.map(item => ({ label: item.name, value: item.id })))
-  const destinationOptions = computed(() => destinations.value.map(item => ({ label: item.name, value: item.id })))
+  const smtpAccountOptions = computed(() => smtpAccounts.value.map(item => ({ label: item.name, value: item.id })))
   const operators = [{ label: 'Is above', value: 'gt' }, { label: 'Is above or equal', value: 'gte' }, { label: 'Is below', value: 'lt' }, { label: 'Is below or equal', value: 'lte' }]
   const filtered = computed(() => alerts.value.filter(rule => rule.name.toLowerCase().includes(search.value.toLowerCase()) && (stateFilter.value === 'all' || indicator(rule).state === stateFilter.value)))
   function defaults(): AlertRuleInput {
-    return { name: '', dataSourceId: '', query: '', range: '15m', enabled: true, telegramDestinationIds: [], field: '', operator: 'gt', reducer: 'last', threshold: 80, interval: 60, pendingFor: 0, severity: 'warning', summary: '', folder: '', muteUntil: null }
+    return { name: '', dataSourceId: '', query: '', range: '15m', enabled: true, smtpAccountId: null, emailRecipients: [], field: '', operator: 'gt', reducer: 'last', threshold: 80, interval: 60, pendingFor: 0, severity: 'warning', summary: '', folder: '', muteUntil: null }
   }
   function edit(rule?: AlertRule) {
     editing.value = rule
-    Object.assign(form, defaults(), rule ? cloneValue(rule) : { dataSourceId: sources.value[0]?.id ?? '', telegramDestinationIds: destinations.value.length === 1 ? [destinations.value[0]!.id] : [] })
+    Object.assign(form, defaults(), rule ? cloneValue(rule) : { dataSourceId: sources.value[0]?.id ?? '', smtpAccountId: null, emailRecipients: [] })
     error.value = ''
     preview.value = undefined
     open.value = true
@@ -133,7 +132,7 @@ function createAlertRules() {
     if (!value && route.query.new) void router.replace({ path: route.path, query: { ...route.query, new: undefined } })
   })
   let openedFromRoute = false
-  watch(() => [route.query.new, sources.value.length, destinations.value.length], () => {
+  watch(() => [route.query.new, sources.value.length, smtpAccounts.value.length], () => {
     if (!route.query.new) openedFromRoute = false
     if (canWrite.value && !openedFromRoute && route.query.new && sources.value.length) {
       openedFromRoute = true
@@ -146,7 +145,7 @@ function createAlertRules() {
     }, 15000)
     onScopeDispose(() => clearInterval(timer))
   })
-  return { alerts, loadError, status, refresh, sources, sourcesStatus, sourcesError, destinations, destinationsStatus, destinationsError, busy, error, perform, toast, route, search, stateFilter, open, removeOpen, historyOpen, editing, evaluating, preview, previewLoading, form, source, destinationName, sourceOptions, destinationOptions, operators, filtered, defaults, edit, indicator, save, evaluate, previewCondition, updateRule, remove, menu, alertRuleSchema, ranges }
+  return { alerts, loadError, status, refresh, sources, sourcesStatus, sourcesError, smtpAccounts, smtpAccountsStatus, smtpAccountsError, busy, error, perform, toast, route, search, stateFilter, open, removeOpen, historyOpen, editing, evaluating, preview, previewLoading, form, source, sourceOptions, smtpAccountOptions, operators, filtered, defaults, edit, indicator, save, evaluate, previewCondition, updateRule, remove, menu, alertRuleSchema, ranges }
 }
 
 const context = createFeatureContext(createAlertRules, 'AlertRules')

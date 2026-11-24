@@ -1,43 +1,36 @@
+import { renderAlertEmail } from './alert-email-template'
 import { product } from '#shared/config/product'
 import type { AlertEvaluation, AlertRuleInput } from '#shared/domain/alert-rule'
+import type { EmailMessage } from '~~/server/domain/ports'
 
 const operators = { gt: '>', gte: '≥', lt: '<', lte: '≤' } as const
 const numbers = new Intl.NumberFormat('en', { maximumSignificantDigits: 6 })
-const dates = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric'
-})
-const times = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
-})
+const dates = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' })
+const times = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+const singleLine = (value: string) => value.replace(/\s+/g, ' ').trim()
 
-function escapeHtml(value: string) {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function singleLine(value: string) {
-  return escapeHtml(value.replace(/\s+/g, ' ').trim())
-}
-
-/** Telegram HTML, with user-provided content escaped and an explicit event timezone. */
+/** Multipart email content. User-controlled values are never inserted as raw HTML or headers. */
 export function formatAlertNotification(
   rule: Pick<AlertRuleInput, 'name' | 'summary' | 'severity' | 'operator' | 'threshold'>,
   evaluation: Pick<AlertEvaluation, 'state' | 'value' | 'time'>,
-  sourceName: string
-): string {
+  sourceName: string,
+  options: { example?: boolean } = {}
+): EmailMessage {
   const firing = evaluation.state === 'firing'
-  const eventTime = new Date(evaluation.time)
+  const status = firing ? 'Firing' : 'Recovered'
+  const title = singleLine(rule.name)
+  const description = firing ? 'The alert condition is active.' : 'The alert condition has cleared.'
   const value = evaluation.value === null ? '—' : numbers.format(evaluation.value)
   const threshold = `${operators[rule.operator]} ${numbers.format(rule.threshold)}`
-  return [
-    `${firing ? '🔴 <b>FIRING</b>' : '🟢 <b>RECOVERED</b>'} · ${product.name}`,
-    firing ? 'The measured value meets the alert condition.' : 'The measured value no longer meets the alert condition.',
-    '',
-    `<b>Alert:</b> ${singleLine(rule.name)}`,
-    `<b>Source:</b> ${singleLine(sourceName)}`,
-    `<b>Current value:</b> <code>${escapeHtml(value)}</code>`,
-    `<b>Threshold:</b> <code>${escapeHtml(threshold)}</code>`,
-    `<b>Event time:</b> ${dates.format(eventTime)}, ${times.format(eventTime)} UTC+07:00`,
-    ...(rule.severity ? [`<b>Severity:</b> ${rule.severity.toUpperCase()}`] : []),
-    ...(rule.summary?.trim() ? ['', '<b>Details:</b>', escapeHtml(rule.summary.trim())] : [])
-  ].join('\n')
+  const source = singleLine(sourceName)
+  const eventTime = dates.format(new Date(evaluation.time)) + ', ' + times.format(new Date(evaluation.time)) + ' UTC+07:00'
+  const severity = rule.severity ? rule.severity[0]!.toUpperCase() + rule.severity.slice(1) : undefined
+  const summary = rule.summary?.trim() || undefined
+  const rows = [['Alert', title], ['Source', source], ['Current value', value], ['Threshold', threshold], ['Event time', eventTime], ...(severity ? [['Severity', severity]] : [])]
+  const example = options.example === true
+  return {
+    subject: `[${product.name}] ${example ? '[TEST] ' : ''}${status}: ${title}`,
+    text: [`${status} · ${product.name}`, description, '', ...rows.map(([label, value]) => `${label}: ${value}`), ...(summary ? ['', 'Summary:', summary] : []), ...(example ? ['', 'Example notification. Synthetic data; no action required.'] : [])].join('\n'),
+    html: renderAlertEmail({ brand: product.name, brandColor: product.themeColor, status, title, description, value, threshold, source, eventTime, severity, summary, example })
+  }
 }
