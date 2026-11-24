@@ -6,11 +6,12 @@ export interface TimeSeries { id?: string, label: string, field?: string, points
 
 export function transformResults(results: QueryResponse[], options: PanelOptions): QueryResponse[] {
   const hidden = new Set(options.hiddenFields)
+  const order = (options.fieldOrder ?? []).map(key => options.renameFields[key] || key)
   return results.map(result => ({
     ...result,
     columns: result.columns.filter(column => !hidden.has(column)).map(column => options.renameFields[column] || column).sort((a, b) => {
-      const first = (options.fieldOrder ?? []).indexOf(a)
-      const second = (options.fieldOrder ?? []).indexOf(b)
+      const first = order.indexOf(a)
+      const second = order.indexOf(b)
       return (first < 0 ? 1000 : first) - (second < 0 ? 1000 : second)
     }),
     rows: result.rows.map(row => Object.fromEntries(Object.entries(row)
@@ -96,9 +97,15 @@ export function formatMetric(value: Cell | undefined, options: PanelOptions) {
   return fixed(value) + suffix
 }
 
+export function metricPercentage(value: number, options: PanelOptions) {
+  const min = options.min ?? 0
+  const max = options.max ?? (options.unit === 'percentRatio' ? 1 : 100)
+  return (value - min) / (max - min || 1) * 100
+}
+
 export function metricColor(value: number, options: PanelOptions) {
   if (options.colorMode === 'fixed') return options.color
-  const comparable = options.thresholdMode === 'percentage' ? (value - (options.min ?? 0)) / ((options.max ?? 100) - (options.min ?? 0) || 1) * 100 : value
+  const comparable = options.thresholdMode === 'percentage' ? metricPercentage(value, options) : value
   const threshold = [...options.thresholds].sort((a, b) => a.value - b.value).filter(item => comparable >= item.value).at(-1)
   return threshold?.color ?? options.color
 }
@@ -131,7 +138,7 @@ export function fieldAppearance(field: string | undefined, options: PanelOptions
 }
 export function fieldMetricOptions(field: string | undefined, options: PanelOptions): PanelOptions {
   const appearance = fieldAppearance(field, options)
-  return { ...options, ...appearance, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit ?? (field ? options.fieldUnits?.[field] : undefined) ?? options.unit }
+  return { ...options, ...appearance, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit || (field ? options.fieldUnits?.[field] : undefined) || options.unit }
 }
 export function seriesColor(item: TimeSeries, index: number, options: PanelOptions) {
   const override = fieldAppearance(item.field, options).color ?? options.fieldOptions?.[item.label]?.color

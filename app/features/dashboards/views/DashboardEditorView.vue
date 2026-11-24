@@ -82,6 +82,8 @@ useNotice(() => Object.keys(variableErrors.value).length
       :key="panelSession"
       v-model:open="panelOpen"
       :panel="panel"
+      :columns="draft.columns"
+      :source-variables="draft.variables?.filter(variable => variable.type === 'datasource')"
       :range="range"
       :from="from"
       :to="to"

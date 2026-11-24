@@ -3,6 +3,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleOrdinal } from '@tanstack/charts/scales/ordinal'
 import { decorative } from '@tanstack/charts/mark/decorative'
+import { stepCurve } from './chart-curves'
 import { chartCurves } from '@nuxt/ui/utils/chart'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
@@ -37,7 +38,7 @@ export function buildChartDefinition(series: TimeSeries[], type: 'line' | 'area'
   const primaryRows = rows.filter(row => !row.secondary), secondaryRows = rows.filter(row => row.secondary)
   const bounds = timeSeriesBounds(series, timeRange)
   const colors = scaleOrdinal<string, string>().domain(series.map(seriesKey)).range(series.map((item, index) => seriesColors?.[index] ?? seriesColor(item, index, settings)))
-  const curve = settings.lineInterpolation === 'smooth' ? chartCurves.monotone : settings.lineInterpolation?.startsWith('step') ? chartCurves.step : undefined
+  const curve = settings.lineInterpolation === 'smooth' ? chartCurves.monotone : settings.lineInterpolation === 'stepBefore' || settings.lineInterpolation === 'stepAfter' ? stepCurve(settings.lineInterpolation) : undefined
   const marks = [false, true].flatMap((secondary) => {
     const data = secondary ? secondaryRows : primaryRows
     if (!data.length) return []

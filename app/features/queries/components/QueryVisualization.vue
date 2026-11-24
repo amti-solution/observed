@@ -3,7 +3,7 @@ import type { TimeSeries } from '~/features/queries/utils/visualization'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import { defaultPanelOptions } from '#shared/domain/panel'
-import { fieldAppearance, fieldMetricOptions, formatMetric, formatTableCell, metricColor, reduceValues, toTimeSeries, transformResults } from '~/features/queries/utils/visualization'
+import { fieldAppearance, fieldMetricOptions, formatMetric, formatTableCell, metricColor, metricPercentage, reduceValues, toTimeSeries, transformResults } from '~/features/queries/utils/visualization'
 
 const props = withDefaults(defineProps<{ results: QueryResponse[], type: Panel['type'], options?: PanelOptions, compact?: boolean }>(), { compact: false })
 const configuration = computed(() => props.options ?? defaultPanelOptions())
@@ -23,7 +23,7 @@ const tableColumns = computed(() => columns.value.filter(key => !fieldAppearance
       const mode = appearance.cellMode ?? configuration.value.tableCellMode
       const settings = fieldMetricOptions(key, configuration.value)
       const color = typeof value === 'number' ? metricColor(value, settings) : undefined
-      const percentage = typeof value === 'number' ? Math.max(0, Math.min(100, (value - (settings.min ?? 0)) / ((settings.max ?? 100) - (settings.min ?? 0) || 1) * 100)) : 0
+      const percentage = typeof value === 'number' ? Math.max(0, Math.min(100, metricPercentage(value, settings))) : 0
       return h('span', { title: formatted, class: 'block rounded-sm px-space-xs', style: {
         color: mode === 'color-text' ? color : undefined,
         backgroundColor: mode === 'color-background' && color ? color + '30' : undefined,
@@ -37,9 +37,7 @@ const statistics = computed(() => series.value.map(item => ({ ...item, value: re
 const hasTime = computed(() => columns.value.includes('_time') || columns.value.includes('time'))
 const timeRange = computed(() => props.results.find(result => result.timeRange)?.timeRange)
 function gaugePercent(value: number, settings = configuration.value) {
-  const min = settings.min ?? 0
-  const max = settings.max ?? (settings.unit === 'percentRatio' ? 1 : 100)
-  return Math.max(0, Math.min(100, (value - min) / (max - min || 1) * 100))
+  return Math.max(0, Math.min(100, metricPercentage(value, settings)))
 }
 function sparklinePoints(item: TimeSeries) {
   const values = item.points.map(point => point.y)

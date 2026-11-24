@@ -4,7 +4,7 @@ import type { DataSource } from '#shared/domain/data-source'
 
 const props = defineProps<{ source?: DataSource, range: QueryRequest['range'] }>()
 const queries = defineModel<string[]>({ required: true })
-defineEmits<{ run: [] }>()
+const emit = defineEmits<{ 'run': [], 'remove-query': [index: number] }>()
 const collapsed = ref<number[]>([])
 function update(index: number, value: string) {
   queries.value = queries.value.map((query, position) => index === position ? value : query)
@@ -12,6 +12,7 @@ function update(index: number, value: string) {
 function remove(index: number) {
   queries.value = queries.value.filter((_query, position) => position !== index)
   collapsed.value = []
+  emit('remove-query', index)
 }
 </script>
 
