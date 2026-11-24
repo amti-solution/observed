@@ -18,18 +18,20 @@
 | Clipped chart/legend/table | Increase panel height/width, shorten labels, reposition legends, reduce series, and check local scrolling. Reproduce bugs with sanitized fixtures. |
 | Truncated data | More than 5,000 rows: filter/aggregate or narrow the range. Alert evaluation treats truncation as an error. |
 | Dashboard save conflict 409 | A newer revision exists. Preserve a separate draft if needed, reload, and merge changes. |
-| Source/destination cannot be deleted | Remove dashboard/alert references first. |
+| Source/SMTP account cannot be deleted | Remove dashboard/alert references first. |
 | Alert not firing | Check enabled state, numeric field, threshold units, reducer, pending period, interval, query, and server time. |
 | Alert evaluation stops | Check the running server, database readiness, due state, and in-progress evaluation/locks. Scheduling is always active. |
 | No recovery | Recovery requires a previously notified firing episode followed by normal. no_data/error/pending is not recovery. Mute suppresses delivery. |
 | Empty inbox | No transition yet or no View access to the rule; the bell still appears for signed-in users. |
 | No alert toast but inbox updates | Check Profile → Notifications → Alert pop-ups. Disabling it suppresses alert pop-ups only. |
 | Old toasts replay | Check cursor/reconnect/session state; initial history should be silent. Keep bigint sequences as strings. |
-| Telegram failure | A destination test sends a real message. Check token/chat ID, bot conversation/permissions, egress, enabled/mute, and deliveryError. |
+| Email failure | Test the SMTP connection; check host/port/encryption, authentication, sender restrictions, recipient addresses, spam filtering, egress, enabled/mute, and deliveryError. The connection test sends no email. |
 | Automatic refresh pauses during editing | Panel timers pause during editing or when the tab is hidden; Off also disables refresh. Alert scheduling is separate. |
 
 ## Investigation order
 
-Start with health/session, then permissions, source connectivity, raw query output, inspector results, and visualization mapping. For alerts, distinguish evaluation success from Telegram delivery. Record reproduction steps and sanitized logs; never attach `.env`, cookies, tokens, or production database dumps to an issue.
+Start with health/session, then permissions, source connectivity, raw query output, inspector results, and visualization mapping. For alerts, distinguish evaluation success from email delivery. Record reproduction steps and sanitized logs; never attach `.env`, cookies, tokens, or production database dumps to an issue.
 
 See [testing](../development/testing.md) and [backup/recovery](backup-and-recovery.md).
+
+If an SMTP request reports that the database schema is out of date, restart the application to run pending migrations. Migration 12 repairs the intermediate development SMTP table. Do not delete authentication setup markers or reset the entire database to fix an SMTP schema problem.

@@ -34,3 +34,9 @@ Lucide icons are served by the bundled application icon endpoint, including dyna
 Dashboard panel action menus use the same vertical ellipsis button anchored to the top-right corner, with space reserved so titles cannot overlap the controls.
 
 In view mode the panel menu is revealed on card hover, keyboard focus, or while its dropdown is open. Edit mode keeps the menu visible. Touch devices without hover keep an accessible visible trigger. Kiosk hides panel menus.
+
+## Alert emails
+
+Email uses a shared, self-contained [template](../../server/features/alerts/application/alert-email-template.ts) for firing, recovery, and examples. Keep the white background, Observed blue, compact typography, and consistent spacing. Status labels use the application's red/green palette and remain understandable without color. Current value and threshold have equal visual weight; metadata aligns beneath them without a border on every row. Summary is optional. Omit decorative banners, shadows, oversized headings, and boilerplate footers.
+
+Use inline styles and layout tables because email clients cannot run Nuxt UI or load the application's CSS. Font stacks start with Inter/Manrope and include Arial/Helvetica fallbacks; the email does not request external fonts, images, or scripts. The template fits narrow email panes and wraps long titles, sources, and values. Browser previews verify layout, but do not establish pixel-identical rendering in every email client.

@@ -52,7 +52,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 
 ## Endpoint catalog
 
-**Signed-in** means any authenticated role; **Create** means Admin/Editor; **View/Edit** means the resource level capped by role; **Delete** means Admin or a creator with current Edit access. Admin has full access. Reading source metadata needs no resource grant. Telegram destination metadata is filtered for Editor/Viewer needs and chatId is blank for non-Admins.
+**Signed-in** means any authenticated role; **Create** means Admin/Editor; **View/Edit** means the resource level capped by role; **Delete** means Admin or a creator with current Edit access. Admin has full access. Reading source metadata needs no resource grant. SMTP connection settings are Admin-only. The options catalog returns only account IDs and names allowed for alert selection.
 
 | Endpoint | Access | Payload / response / side effects | Source |
 | --- | --- | --- | --- |
@@ -100,11 +100,12 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `POST /api/observe/notifications/read` | Signed-in, follows alert access | {id: UUID} or {through: cursor}; mark own notifications read | [handler](../../server/api/observe/notifications/read.post.ts) |
 | `GET /api/observe/notifications/stream` | Signed-in, follows alert access | SSE notifications events; optional ?after=cursor | [handler](../../server/api/observe/notifications/stream.get.ts) |
 | `POST /api/observe/queries` | Signed-in, all sources | querySchema; QueryResponse with at most 5,000 rows | [handler](../../server/api/observe/queries/index.post.ts) |
-| `POST /api/observe/telegram-destinations/:id/test` | Admin | Send a real test message | [handler](../../server/api/observe/telegram-destinations/[id]/test.post.ts) |
-| `DELETE /api/observe/telegram-destinations/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/telegram-destinations/[id].delete.ts) |
-| `PUT /api/observe/telegram-destinations/:id` | Admin | telegramDestinationSchema; omitted token preserves the saved token | [handler](../../server/api/observe/telegram-destinations/[id].put.ts) |
-| `GET /api/observe/telegram-destinations` | Signed-in, filtered metadata | Destinations without tokens; chatId hidden from non-Admins | [handler](../../server/api/observe/telegram-destinations/index.get.ts) |
-| `POST /api/observe/telegram-destinations` | Admin | telegramDestinationSchema; a token is required for new destinations | [handler](../../server/api/observe/telegram-destinations/index.post.ts) |
+| `POST /api/observe/smtp-accounts/:id/test` | Admin | Verify SMTP connectivity/authentication without sending mail | [handler](../../server/api/observe/smtp-accounts/[id]/test.post.ts) |
+| `DELETE /api/observe/smtp-accounts/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/smtp-accounts/[id].delete.ts) |
+| `PUT /api/observe/smtp-accounts/:id` | Admin | smtpAccountSchema; omitted password preserves the saved password | [handler](../../server/api/observe/smtp-accounts/[id].put.ts) |
+| `GET /api/observe/smtp-accounts/options` | Signed-in, filtered by alert access/creation | Sender account IDs and names only | [handler](../../server/api/observe/smtp-accounts/options.get.ts) |
+| `GET /api/observe/smtp-accounts` | Admin | Accounts with hasPassword; no saved password/ciphertext | [handler](../../server/api/observe/smtp-accounts/index.get.ts) |
+| `POST /api/observe/smtp-accounts` | Admin | smtpAccountSchema; password required when username is set | [handler](../../server/api/observe/smtp-accounts/index.post.ts) |
 | `GET /api/observe/users/:id/permissions` | Admin | Read UserPermissions | [handler](../../server/api/observe/users/[id]/permissions.get.ts) |
 | `PUT /api/observe/users/:id/permissions` | Admin | UserPermissions; replace grants and revoke target sessions | [handler](../../server/api/observe/users/[id]/permissions.put.ts) |
 | `DELETE /api/observe/users/:id` | Admin | Delete a user; self/last-Admin protections apply | [handler](../../server/api/observe/users/[id].delete.ts) |

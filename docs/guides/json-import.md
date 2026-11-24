@@ -18,6 +18,10 @@ Preview does not run metric queries or save a dashboard. Query checks run when y
 
 Source variables control the panels and query variables linked to them. You can choose a fixed source for a query variable when it should use a different connection. Changing a mapping or query clears the previous check result so it cannot be mistaken for a check of the new settings.
 
+Image panels, their fit/alternative text settings, and uploaded images are retained in Observed JSON exports. Linked images keep their original URLs.
+
+Value mappings are kept in Observed JSON exports. Supported Grafana files also bring across exact-value, range, and null mappings, including rules for individual fields. Review import warnings for unsupported rules such as regular expressions. See [value mappings](panels-and-queries.md#value-mappings) for display settings.
+
 ## Check the result
 
 Review the imported dashboard before relying on it. A successful import does not guarantee that every panel matches the original or returns data.

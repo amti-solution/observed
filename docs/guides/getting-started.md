@@ -9,7 +9,7 @@
 5. Add a panel, choose its source, build or write a query, run the preview, and configure its visualization and units.
 6. Apply the panel and **Save** the dashboard. Layout changes are not persistent until the dashboard is saved.
 7. Create a rule in **Alerts** using a verified numeric query, preview the condition, choose a threshold/schedule, and save.
-8. Optionally add Telegram destinations in Configuration and select them on the rule.
+8. Optionally add an SMTP account in Configuration, then select it and add recipient email addresses on the rule.
 9. Add accounts through **Users**, select roles, and assign dashboard/alert access through **Permissions**.
 
 ## Existing users

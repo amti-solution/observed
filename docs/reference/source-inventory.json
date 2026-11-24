@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 250,
+  "runtimeModules": 261,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -7,13 +7,13 @@
     "configuration",
     "dashboards",
     "data-sources",
+    "email",
     "health",
     "notifications",
     "overview",
     "panels",
     "permissions",
-    "queries",
-    "telegram"
+    "queries"
   ],
   "unresolvedOrInvalid": [],
   "files": [
@@ -199,7 +199,7 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 111,
+      "lines": 133,
       "reachable": true
     },
     {
@@ -209,7 +209,7 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 154,
+      "lines": 153,
       "reachable": true
     },
     {
@@ -293,12 +293,12 @@
       "reachable": true
     },
     {
-      "path": "app/features/configuration/components/TelegramDestinationEditor.vue",
-      "lines": 66,
+      "path": "app/features/configuration/components/SmtpAccountEditor.vue",
+      "lines": 136,
       "reachable": true
     },
     {
-      "path": "app/features/configuration/components/TelegramDestinations.vue",
+      "path": "app/features/configuration/components/SmtpAccounts.vue",
       "lines": 121,
       "reachable": true
     },
@@ -309,7 +309,7 @@
     },
     {
       "path": "app/features/configuration/composables/useConfigurationResources.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
@@ -318,8 +318,8 @@
       "reachable": true
     },
     {
-      "path": "app/features/configuration/composables/useTelegramDestinationsController.ts",
-      "lines": 70,
+      "path": "app/features/configuration/composables/useSmtpAccountsController.ts",
+      "lines": 62,
       "reachable": true
     },
     {
@@ -349,12 +349,12 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardImportSources.vue",
-      "lines": 118,
+      "lines": 119,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 141,
+      "lines": 145,
       "reachable": true
     },
     {
@@ -389,7 +389,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardImport.ts",
-      "lines": 121,
+      "lines": 122,
       "reachable": true
     },
     {
@@ -474,7 +474,7 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 104,
+      "lines": 109,
       "reachable": true
     },
     {
@@ -489,12 +489,22 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 150,
+      "lines": 160,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 226,
+      "lines": 236,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelImage.vue",
+      "lines": 36,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelImageOptions.vue",
+      "lines": 126,
       "reachable": true
     },
     {
@@ -523,13 +533,23 @@
       "reachable": true
     },
     {
+      "path": "app/features/panels/components/PanelValueMappings.vue",
+      "lines": 143,
+      "reachable": true
+    },
+    {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 131,
+      "lines": 137,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/infrastructure/panel-image-file.ts",
+      "lines": 24,
       "reachable": true
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 31,
+      "lines": 39,
       "reachable": true
     },
     {
@@ -549,7 +569,7 @@
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 243,
+      "lines": 261,
       "reachable": true
     },
     {
@@ -589,7 +609,7 @@
     },
     {
       "path": "app/features/queries/utils/visualization.ts",
-      "lines": 150,
+      "lines": 181,
       "reachable": true
     },
     {
@@ -873,28 +893,33 @@
       "reachable": true
     },
     {
-      "path": "server/api/observe/telegram-destinations/[id].delete.ts",
+      "path": "server/api/observe/smtp-accounts/[id].delete.ts",
       "lines": 5,
       "reachable": true
     },
     {
-      "path": "server/api/observe/telegram-destinations/[id].put.ts",
+      "path": "server/api/observe/smtp-accounts/[id].put.ts",
       "lines": 6,
       "reachable": true
     },
     {
-      "path": "server/api/observe/telegram-destinations/[id]/test.post.ts",
+      "path": "server/api/observe/smtp-accounts/[id]/test.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/smtp-accounts/index.get.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/smtp-accounts/index.post.ts",
       "lines": 6,
       "reachable": true
     },
     {
-      "path": "server/api/observe/telegram-destinations/index.get.ts",
+      "path": "server/api/observe/smtp-accounts/options.get.ts",
       "lines": 12,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/telegram-destinations/index.post.ts",
-      "lines": 6,
       "reachable": true
     },
     {
@@ -949,12 +974,22 @@
     },
     {
       "path": "server/domain/workspace-entities.ts",
-      "lines": 17,
+      "lines": 18,
       "reachable": true
     },
     {
       "path": "server/domain/workspace-error.ts",
       "lines": 21,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert-email-delivery.ts",
+      "lines": 27,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert-email-template.ts",
+      "lines": 93,
       "reachable": true
     },
     {
@@ -964,7 +999,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 115,
+      "lines": 106,
       "reachable": true
     },
     {
@@ -974,7 +1009,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 43,
+      "lines": 36,
       "reachable": true
     },
     {
@@ -984,7 +1019,7 @@
     },
     {
       "path": "server/features/auth/domain/access-policy.ts",
-      "lines": 18,
+      "lines": 20,
       "reachable": true
     },
     {
@@ -1014,7 +1049,7 @@
     },
     {
       "path": "server/features/dashboards/application/dashboard-diagnostics.ts",
-      "lines": 39,
+      "lines": 40,
       "reachable": true
     },
     {
@@ -1024,12 +1059,12 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard-json-importer.ts",
-      "lines": 169,
+      "lines": 168,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/infrastructure/grafana-appearance.ts",
-      "lines": 122,
+      "lines": 126,
       "reachable": true
     },
     {
@@ -1038,8 +1073,23 @@
       "reachable": true
     },
     {
+      "path": "server/features/dashboards/infrastructure/grafana-value-mappings.ts",
+      "lines": 48,
+      "reachable": true
+    },
+    {
       "path": "server/features/data-sources/application/data-source.service.ts",
       "lines": 59,
+      "reachable": true
+    },
+    {
+      "path": "server/features/email/application/smtp-account.service.ts",
+      "lines": 41,
+      "reachable": true
+    },
+    {
+      "path": "server/features/email/infrastructure/smtp-gateway.ts",
+      "lines": 37,
       "reachable": true
     },
     {
@@ -1093,21 +1143,6 @@
       "reachable": true
     },
     {
-      "path": "server/features/telegram/application/format-test-notification.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "server/features/telegram/application/telegram.service.ts",
-      "lines": 43,
-      "reachable": true
-    },
-    {
-      "path": "server/features/telegram/infrastructure/telegram-http-gateway.ts",
-      "lines": 17,
-      "reachable": true
-    },
-    {
       "path": "server/http/authentication.ts",
       "lines": 35,
       "reachable": true
@@ -1129,7 +1164,7 @@
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 93,
+      "lines": 98,
       "reachable": true
     },
     {
@@ -1138,8 +1173,8 @@
       "reachable": true
     },
     {
-      "path": "server/platform/database/migrations/normalize-workspace.ts",
-      "lines": 52,
+      "path": "server/platform/database/migrations/email-delivery.ts",
+      "lines": 13,
       "reachable": true
     },
     {
@@ -1158,18 +1193,23 @@
       "reachable": true
     },
     {
+      "path": "server/platform/database/migrations/smtp-account-schema.ts",
+      "lines": 52,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/resource-mapping.ts",
-      "lines": 47,
+      "lines": 49,
       "reachable": true
     },
     {
       "path": "server/platform/database/workspace-schema.ts",
-      "lines": 74,
+      "lines": 77,
       "reachable": true
     },
     {
       "path": "server/platform/database/workspace.repository.ts",
-      "lines": 157,
+      "lines": 153,
       "reachable": true
     },
     {
@@ -1199,7 +1239,7 @@
     },
     {
       "path": "shared/domain/alert-rule.ts",
-      "lines": 33,
+      "lines": 40,
       "reachable": true
     },
     {
@@ -1233,8 +1273,13 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/panel-image.ts",
+      "lines": 39,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/panel.ts",
-      "lines": 94,
+      "lines": 107,
       "reachable": true
     },
     {
@@ -1253,8 +1298,13 @@
       "reachable": true
     },
     {
-      "path": "shared/domain/telegram-destination.ts",
-      "lines": 12,
+      "path": "shared/domain/smtp-account.ts",
+      "lines": 17,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/value-mapping.ts",
+      "lines": 15,
       "reachable": true
     },
     {
@@ -1274,7 +1324,7 @@
     },
     {
       "path": "shared/utils/dashboard-source-mapping.ts",
-      "lines": 72,
+      "lines": 75,
       "reachable": true
     },
     {
@@ -1295,6 +1345,11 @@
     {
       "path": "shared/utils/query-interpolation.ts",
       "lines": 125,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/value-mappings.ts",
+      "lines": 10,
       "reachable": true
     }
   ]

@@ -16,4 +16,4 @@ New events appear automatically while you are signed in. Alert pop-ups are enabl
 
 Turning pop-ups back on shows future events rather than replaying old ones. Signing out clears the previous account's notification display.
 
-If an administrator removes your access to an alert, its notifications are no longer available to you. Telegram delivery is optional and separate from the inbox; see [Telegram configuration](../configuration/telegram.md).
+If an administrator removes your access to an alert, its notifications are no longer available to you. email delivery is optional and separate from the inbox; see [Email configuration](../configuration/email.md).

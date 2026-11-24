@@ -12,9 +12,9 @@ Admins and Editors can create rules when a data source is available. To change a
 4. Choose how to summarize the results, such as the latest value or average.
 5. Set the comparison and threshold.
 6. Choose how often to check and how long the condition must remain true before firing.
-7. Optionally select Telegram destinations, then save the rule.
+7. Optionally select an SMTP account and add recipient email addresses, then save the rule.
 
-In-app notifications work automatically for users who can view the rule. Telegram is optional.
+In-app notifications work automatically for users who can view the rule. Email is optional.
 
 ## Choose a useful condition
 

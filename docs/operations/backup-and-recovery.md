@@ -2,7 +2,7 @@
 
 ## What to preserve
 
-PostgreSQL backups include source/Telegram settings, dashboards/versions, rules/evaluations, accounts, permissions, sessions, and notifications. They do not contain InfluxDB measurements; sensor databases need separate backup policies.
+PostgreSQL backups include source/SMTP settings, dashboards/versions, rules/evaluations, accounts, permissions, sessions, and notifications. They do not contain InfluxDB measurements; sensor databases need separate backup policies.
 
 Keep the `OBSERVE_SECRET_KEY` matching each backup. Without it, saved credentials cannot be decrypted. Protect dumps containing account hashes, sessions, and sensitive configuration even though source credentials are encrypted.
 
@@ -38,7 +38,7 @@ Use infrastructure-managed PostgreSQL backups or `pg_dump --format=custom --no-o
 3. Check health and sign-in.
 4. Inspect dashboards, permissions, notifications, and versions.
 5. Verify credential decryption with a known source query.
-6. Test scheduling/delivery only with controlled test sources/destinations.
+6. Test scheduling/delivery only with controlled test sources and email recipients.
 
 Deleting users or the setup marker is not an administrator recovery procedure. If all administrator access is lost, use a known backup and the database operator's assistance; do not reopen public bootstrap over production configuration. Record recovery duration and acceptable data loss in the installation's operating procedure.
 

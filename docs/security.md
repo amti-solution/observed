@@ -14,11 +14,11 @@ Middleware checks routes/roles, PermissionService checks resources, collection/n
 
 All signed-in users may query all sources. This does not isolate raw sensor data between tenants. Administrators control source URLs and credentials. Private network connectivity is intentional; no source network sandbox is provided. Limit administrator access and egress according to installation needs.
 
-The per-user alert pop-up preference changes client presentation only. It does not grant access, change rule permissions, stop event persistence/streaming, or suppress Telegram delivery. Only the authenticated principal can change their own preference.
+The per-user alert pop-up preference changes client presentation only. It does not grant access, change rule permissions, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
 
 ## Secrets and transport
 
-InfluxDB credentials and Telegram tokens use AES-256-GCM. APIs never return saved plaintext. Secure database backups and preserve the corresponding key separately. Automatic encryption-key rotation with re-encryption is not implemented.
+InfluxDB credentials and SMTP passwords use AES-256-GCM. APIs never return saved plaintext. Secure database backups and preserve the corresponding key separately. Automatic encryption-key rotation with re-encryption is not implemented.
 
 All request origins are accepted, including missing or `null` Origin and cross-site requests. API CORS responses allow the requesting origin and credentials; preflights do not require a session. Authentication and resource permissions still apply to actual requests. Forwarded host, protocol, and client-address headers are trusted without an allowlist or environment switch. JSON body limit is 2 MiB, remote response limit is 8 MiB, remote timeout is 12 seconds, and query result limit is 5,000 rows. Remote redirects are rejected.
 
@@ -26,6 +26,6 @@ Parameterized SQL and Zod validation constrain inputs. InfluxQL has an additiona
 
 ## Operations
 
-Supply the public host/scheme in forwarded headers, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/bot credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries. A non-root/read-only Docker runtime does not replace resource authorization or host security.
+Supply the public host/scheme in forwarded headers, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/SMTP credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries. A non-root/read-only Docker runtime does not replace resource authorization or host security.
 
 Security changes need direct-request tests for roles, revoked grants, expired sessions, and stream reconnects. See the [access matrix](guides/users-and-permissions.md) and [testing guide](development/testing.md).

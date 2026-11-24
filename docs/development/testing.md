@@ -23,11 +23,11 @@ Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript c
 bun run test:production
 ```
 
-Requires Docker, Bun, Node.js, and Chrome as described below. The runner builds the application and starts the built Bun server, rather than a Nuxt development server. It creates a dedicated PostgreSQL container with random credentials and separate databases ending in `_test` for fixtures, permissions/forms, and notifications. Server processes run in a temporary directory with generated configuration. The runner removes its own processes, container, and temporary files afterward; it does not connect to the configured application database.
+Requires Docker, Bun, Node.js, and Chrome as described below. The runner builds the application and starts the built Bun server, rather than a Nuxt development server. It creates a dedicated PostgreSQL container with random credentials and separate databases ending in `_test` for sequential PostgreSQL integration tests, browser fixtures, permissions/forms, and notifications. Server processes run in a temporary directory with generated configuration. The runner removes its own processes, container, and temporary files afterward; it does not connect to the configured application database.
 
 The suite exercises desktop/mobile layouts and editor flows through HTTP and HTTPS browser origins, including HTTP domains where `crypto.randomUUID` is unavailable. Panel creation, query preview, duplication, row creation, dashboard save/reload, reopening the editor, and canceling/confirming persistent panel removal must work without runtime errors or false unsaved-change prompts. Empty Overview content is checked without create buttons or missing-source notices. Resource delete confirmations are checked at desktop/mobile widths, and bundled notification icons must render without external icon requests.
 
-Live checks use real authentication, permissions, database persistence, and a local simulated InfluxDB server. They cover source and Telegram destination forms, JSON import, paused alert preview/save, session revocation, and firing/recovery inbox events. Telegram credentials are synthetic and no Telegram send endpoint is invoked. Google/Microsoft provider callbacks and operating-system PM2 startup are not validated by this runner.
+Live checks use real authentication, permissions, database persistence, and a local simulated InfluxDB server. They cover source and SMTP account forms, connection verification, JSON import, paused alert preview/save, session revocation, multi-recipient firing/recovery emails, and inbox events. SMTP credentials are synthetic and firing/recovery emails are captured by a local SMTP server without forwarding external mail. Google/Microsoft provider callbacks and operating-system PM2 startup are not validated by this runner.
 
 ## PostgreSQL integration
 
@@ -60,6 +60,12 @@ The request-policy test makes direct HTTP calls with foreign, null, and missing 
 
 Import regression coverage uses foreign source IDs on panels and query variables, multiple local sources, explicit variable bindings, named failures, stale diagnostic invalidation, and native JSON validation. Dense bar tests use large readings and explicit bounds to check plot clipping and readable time labels.
 
+Email template browser coverage renders synthetic firing/recovery/example, minimal, and long-content messages offline at 320, 360, and 640 px. It checks shared geometry/typography, wrapping, optional sections, and the absence of external requests. The SMTP unit capture server separately checks multipart HTML/text delivery without forwarding mail.
+
+Image panel coverage checks URL/base64/signature/size validation, native JSON round trips, source-free diagnostics, URL preview, upload persistence, and desktop/mobile fit without metric queries.
+
+Value mapping coverage checks exact/range/null precedence, field inheritance, raw-value calculations, native JSON round trips, Grafana conversion warnings, preview colors, validation, persistence, and mobile overflow.
+
 Panel editor coverage includes threshold boundaries, metric/table options, field overrides, validation, persistence, and half-width row placement with mobile stacking.
 
 Most browser tests mock APIs and check auth layout, identity, sidebar activation, rows, kiosk, responsive drag/resize, refresh, dialogs, visualizations, and alert pop-up preferences. Overview coverage includes permission-filtered counts, paused rules, no-source onboarding, load failures, long names at viewport widths from 320 to 1920 px, and opening both editors through Quick access on desktop and mobile. Source prerequisite coverage checks Admin/Editor notices, disabled creation without a configured source, direct dashboard editor controls, delayed import opening, and source fetch errors without misleading empty-source messages. Temporary screenshots go to `/tmp`, not committed artifacts.
@@ -79,7 +85,7 @@ node --test --test-concurrency=1 \
 
 The permissions test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.
 
-These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Sensor data comes from a simulated server, not production InfluxDB/Telegram. Never target an active deployment merely to obtain a screenshot.
+These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Sensor data comes from a simulated server, not production InfluxDB/email. Never target an active deployment merely to obtain a screenshot.
 
 ## Docker runtime
 
@@ -99,7 +105,7 @@ DOCKER_TEST_ENV_FILE=/tmp/observed-smoke.env \
 node --test tests/docker/runtime.test.mjs
 ```
 
-The test requires a local origin and a project name ending in `-smoke`. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real Telegram messages. Remove only the dedicated QA stack/volumes:
+The test requires a local origin and a project name ending in `-smoke`. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
 
 ```sh
 OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
@@ -107,4 +113,4 @@ OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
 
 ## Choosing checks
 
-Simple copy/style changes need lint, documentation checks, and relevant visual inspection. Contract changes need typecheck/unit tests. Permissions/persistence need integration and direct requests. Stream/layout lifecycle changes need the relevant browser checks. Real Telegram tests require an authorized test destination. Avoid tests that merely mirror implementation without checking meaningful behavior.
+Simple copy/style changes need lint, documentation checks, and relevant visual inspection. Contract changes need typecheck/unit tests. Permissions/persistence need integration and direct requests. Stream/layout lifecycle changes need the relevant browser checks. External email tests require explicitly authorized test recipients. Avoid tests that merely mirror implementation without checking meaningful behavior.

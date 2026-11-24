@@ -32,7 +32,7 @@
       "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structure_sensors\" and r._field == \"tilt\")\n  |> filter(fn: (r) => r.sensor == \"P2\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
       "additionalQueries": [],
       "options": {
-        "unit": "°",
+        "unit": "\u00b0",
         "decimals": 3,
         "color": "#356f9f",
         "legend": true,
@@ -58,8 +58,33 @@
         "tableShowHeader": true,
         "tableCellHeight": "sm",
         "fieldUnits": {
-          "_value": "°"
-        }
+          "_value": "\u00b0"
+        },
+        "valueMappings": [
+          {
+            "type": "null",
+            "text": "Unavailable",
+            "color": "#999999"
+          }
+        ]
+      }
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "title": "Reference plan",
+      "type": "image",
+      "span": 24,
+      "height": 8,
+      "x": 0,
+      "y": 9,
+      "sectionId": "33333333-3333-4333-8333-333333333333",
+      "dataSourceId": null,
+      "query": "",
+      "additionalQueries": [],
+      "options": {
+        "imageSource": "https://example.com/reference-plan.png",
+        "imageAlt": "Replace this link with your reference plan",
+        "imageFit": "contain"
       }
     }
   ]

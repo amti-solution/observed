@@ -2,7 +2,7 @@
 
 Observed is a dashboard and monitoring application for exploring metrics, building custom visualizations, and staying informed through alerts.
 
-Build dashboards with visualization panels, variables and filters, collapsible rows, drag-and-resize layouts, and kiosk mode. Alert rules monitor metric thresholds and deliver realtime in-app notifications and messages to multiple Telegram destinations
+Build dashboards with visualization panels, variables and filters, collapsible rows, drag-and-resize layouts, and kiosk mode. Alert rules monitor metric thresholds and deliver realtime in-app notifications and email notifications to multiple recipients
 
 ## Run with Docker
 

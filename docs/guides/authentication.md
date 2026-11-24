@@ -16,7 +16,7 @@ Changing your password requires you to sign in again. Under **Active sessions**,
 
 **Profile → Notifications → Alert pop-ups** controls pop-up messages for new firing and recovery alerts. It is enabled by default and saves automatically.
 
-Turning it off keeps notifications in your inbox. It does not stop alerts, unread counts, other confirmation messages, or Telegram delivery. Turning it back on shows future alert pop-ups without replaying older events.
+Turning it off keeps notifications in your inbox. It does not stop alerts, unread counts, other confirmation messages, or email delivery. Turning it back on shows future alert pop-ups without replaying older events.
 
 ## Google and Microsoft
 

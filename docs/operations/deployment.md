@@ -10,7 +10,7 @@ For a managed host process, use [PM2](../installation/pm2.md) with the root `eco
 2. Preserve and back up `OBSERVE_SECRET_KEY`, which must decode to exactly 32 bytes.
 3. Infrastructure must preserve the browser's request host and scheme.
 4. The server runtime must reach InfluxDB; browsers do not receive source credentials.
-5. Permit outbound Telegram/provider connections when those integrations are used.
+5. Permit outbound SMTP/provider connections when those integrations are used.
 6. Keep the process alive continuously; the alert scheduler is always active.
 7. Monitor the database, volume, backups, and host access.
 
@@ -18,7 +18,7 @@ Domains and TLS belong to infrastructure outside the application. OAuth callback
 
 ## Health and diagnostics
 
-`GET /api/health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). The probe checks database connectivity and migration readiness. It does not establish the health of every InfluxDB source, Telegram, or OAuth provider. Test sources/destinations through Configuration and inspect alert evaluations separately.
+`GET /api/health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). The probe checks database connectivity and migration readiness. It does not establish the health of every InfluxDB source, SMTP server, or OAuth provider. Test source and SMTP connections through Configuration and inspect alert evaluations separately.
 
 ```sh
 sh docker/compose.sh ps
@@ -31,7 +31,7 @@ Never expose environment secrets, credential URLs, password hashes, tokens, or r
 
 ## Multiple instances
 
-All instances must share the database and encryption key. Each has its own connection pools. Per-rule locks reduce duplicate evaluation and PostgreSQL-backed notifications allow streaming across instances. Telegram is still not exactly-once if a process crashes during external delivery.
+All instances must share the database and encryption key. Each has its own connection pools. Per-rule locks reduce duplicate evaluation and PostgreSQL-backed notifications allow streaming across instances. Email is still not exactly-once if a process crashes during external delivery.
 
 Every instance runs its scheduler. Database locks coordinate individual rules. Use per-rule enable/pause controls; no global scheduler switch exists. Consider InfluxDB load, panel/user counts, refresh, and evaluation intervals before adding replicas.
 

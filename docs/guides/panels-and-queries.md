@@ -24,12 +24,24 @@ You can combine multiple queries in a panel when you need to compare related met
 | Pie chart | Proportions |
 | Table | Detailed results |
 | Text | Notes and context |
+| Image | Photos, diagrams, and plans |
 
 Use clear titles and units that match the data. Adjust colors, legends, decimals, and thresholds to make values easier to read. Display thresholds affect panel appearance; create an alert rule separately if you also want notifications.
 
 Bar and area charts include zero in their automatic range. Set Min/Max to focus on a narrower range; drawing remains inside the plot. Dense bar charts reduce time labels to keep them readable.
 
 Give charts enough space for labels and legends. Wide tables scroll within their panels. For a large number of series, filter the data or increase the panel size.
+
+## Image panels
+
+Choose **Image** in the visualization selector. Image panels display saved content and do not run queries.
+
+- Choose **Image URL** and paste a direct HTTP or HTTPS image link.
+- Choose **Upload image** to select or drop a PNG, JPEG, WebP, or GIF file (up to 512 KB and 16 million pixels). Uploaded images are saved with the dashboard and included in its JSON export. Use a URL for larger images.
+- Add **Alternative text** to describe the image.
+- **Fit inside panel** shows the whole image. **Fill panel** fills the available space and may crop its edges. Resize the panel to change the viewing area.
+
+Apply the panel and save the dashboard. A linked image must remain available to the people viewing the dashboard; if it cannot load, the panel shows a clear replacement message. Uploaded images remain available without the original file. Dashboard access also controls access to the embedded image in its configuration/export. Keep private credentials out of image URLs.
 
 ## Color thresholds
 
@@ -38,6 +50,22 @@ Choose **Colors and thresholds → By thresholds** to change colors based on the
 For example, use green as the base, yellow starting at 60, and red starting at 80. Values below 60 stay green; values from 60 become yellow; values from 80 become red. To highlight low values instead, use red as the base and a green threshold at the minimum acceptable value.
 
 Absolute mode uses the metric's actual value. Percentage mode uses its position within the configured Min/Max range. Fixed color ignores thresholds. Chart colors use the selected calculation for each series, rather than changing individual line segments.
+
+## Value mappings
+
+Use **Value mappings → Add mapping** to show a label instead of a reading:
+
+- **Value** matches one number, status text, or boolean. For example, show `Offline` for `0`.
+- **Range** matches numbers between From and To, including both limits. Leave a limit empty for an open-ended range.
+- **Null** labels a missing value in the returned results, such as `Unavailable`.
+
+Set the display text and optionally enable **Custom color**. The first matching rule wins; use the arrows to change the order. Unmatched readings keep their usual formatting. Leaving display text untouched keeps the original value; clearing an existing label hides its text.
+
+Mappings change the display, not the original readings or alert conditions. Metric values use the mapping color unless their color display is disabled. For tables, select **Colored text** or **Colored background** to show mapping colors. Graph shapes and gauge fill continue to use their normal colors and numeric values. Long gauge labels appear below the gauge so they remain readable.
+
+In **Field settings**, select a field and enable **Override value mappings** to give it its own rules. An empty override disables panel mappings for that field; turn the override off to inherit them again. **Reset field** restores inherited settings.
+
+A null reading is different from an empty result: an empty query still shows **No data**. With **Latest value**, a returned null remains missing; **Latest non-null value** skips missing readings (including when imported from Grafana); other numeric calculations ignore missing readings.
 
 ## Customize the display
 

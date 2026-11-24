@@ -33,11 +33,11 @@ sh docker/compose.sh up -d --wait
 
 The built-in listener uses HTTP. Domains and TLS are handled by infrastructure outside the application. Preserve the correct request host and scheme so OAuth callbacks and cookies match the browser address.
 
-## Sensor sources and Telegram
+## Sensor sources and Email
 
 InfluxDB is not bundled. Add existing sources through Configuration after signing in. For InfluxDB running on the Docker host, use `http://host.docker.internal:8086`; the Linux host-gateway mapping is included. LAN addresses work if reachable from the container. Check the InfluxDB listener and host firewall.
 
-The alert scheduler always runs while the application is running. Pause is configured per rule. Google/Microsoft remain disabled until enabled and configured. Telegram destinations are added through the UI, not through global environment variables. See the [environment reference](../configuration/environment.md).
+The alert scheduler always runs while the application is running. Pause is configured per rule. Google/Microsoft remain disabled until enabled and configured. SMTP accounts are added through the UI, not through global environment variables. See the [environment reference](../configuration/environment.md).
 
 ## Image, runtime, and volume
 

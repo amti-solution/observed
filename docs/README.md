@@ -19,7 +19,7 @@ Observed is a dashboard and monitoring application for visualizing metrics, conf
 - [PM2: managed Bun process](installation/pm2.md)
 - [Environment reference](configuration/environment.md)
 - [Configuration: InfluxDB](configuration/data-sources.md)
-- [Configuration: Telegram](configuration/telegram.md)
+- [Configuration: Email](configuration/email.md)
 
 ## User guides
 

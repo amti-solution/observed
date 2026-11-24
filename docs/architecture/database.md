@@ -8,13 +8,12 @@ PostgreSQL stores application state in the `observe` schema. Sensor time-series 
 | --- | --- |
 | `schema_migrations` | Applied migration versions |
 | `data_sources` | InfluxDB connections and encrypted credentials |
-| `telegram_destinations` | Chat IDs and encrypted bot tokens |
+| `smtp_accounts` | SMTP connection, sender, and encrypted password settings |
 | `dashboard_folders` | Unique folder names with normalized-name constraints |
 | `dashboards` | Metadata, JSONB definition, revision, `created_by` |
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
-| `alert_rules` | JSONB configuration/runtime, enabled state, next evaluation, creator |
-| `alert_rule_destinations` | Multiple Telegram destinations per alert |
+| `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation, creator |
 | `users` | Account identity, role, enabled state, optional password hash, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
@@ -31,7 +30,7 @@ DDL sources: [resource schema](../../server/platform/database/workspace-schema.t
 
 ## Relationships and deletion
 
-Dashboards/alerts have nullable creator references. Deleting a user sets creator references to null rather than deleting monitoring configuration. Referenced sources/destinations cannot be deleted. Grants and dashboard versions cascade with their resources according to foreign keys.
+Dashboards/alerts have nullable creator references. Deleting a user sets creator references to null rather than deleting monitoring configuration. Referenced sources/SMTP accounts cannot be deleted. Grants and dashboard versions cascade with their resources according to foreign keys.
 
 `alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Read access remains permission-filtered. Read receipts reference users and events with cascading deletion.
 
@@ -49,11 +48,15 @@ Each instance has a main pool of up to 12 connections and a lock pool of up to f
 
 [PostgresDatabase.ready](../../server/platform/database/database.ts) runs automatic migrations through one initialization promise per process. Migrations use a transaction and schema advisory lock so simultaneous instances do not change the schema concurrently. Failure rolls back and permits a later initialization retry.
 
-Legacy normalization and numbered migrations are implementation details, not manual installation instructions. Never delete setup or schema_migrations markers to repair sign-in. There is no automatic schema rollback CLI.
+The relational schema and numbered migrations run automatically; there is no document-table compatibility layer. Never delete setup or schema_migrations markers to repair sign-in. There is no automatic schema rollback CLI.
 
 For a new migration, use a new version, appropriate idempotent SQL, guarded one-time backfills, and tests against fresh and previous-version databases. Do not reinterpret historical data by editing old migrations without a transition. Back up before upgrading; downgrading the application binary does not undo its schema changes.
 
 Migration 10 adds `users.realtime_alert_toasts BOOLEAN NOT NULL DEFAULT true`. This is a per-user presentation preference, not notification authorization. Updating it does not revoke sessions or modify alert grants.
+
+Migration 11 replaces the removed delivery channel with SMTP accounts. It clears the old channel configuration and delivery tracking, drops its retired tables, and preserves rules, users, permissions, dashboards, sources, and in-app events. Existing rules remain in-app-only until an SMTP account and recipients are selected. The migration is guarded and runs once. See [email-delivery.ts](../../server/platform/database/migrations/email-delivery.ts).
+
+Migration 12 repairs the intermediate development `smtp_accounts` table that contained retired-channel columns. It adds the SMTP connection/sender columns and constraints, removes obsolete columns, discards unusable account records, and unlinks only their alert email settings. Working SMTP accounts, alert rules, and in-app state are preserved. See [smtp-account-schema.ts](../../server/platform/database/migrations/smtp-account-schema.ts).
 
 ## Retention and backup
 

@@ -18,8 +18,9 @@ This is repository context, not an instruction to implement every idea mentioned
 | Dashboard/header/kiosk | `app/features/dashboards`, shared dashboard/layout utilities |
 | Drag/resize/rows | DashboardGrid, DashboardPanelGrid, useDashboardSections, shared layout utilities |
 | Queries/No data | `app/features/queries`, `server/features/queries`, DataSourceService |
+| Value mappings/images | `shared/domain/panel*`, `app/features/panels`, visualization helpers, Grafana appearance adapters |
 | JSON import | DashboardImportDialog, useDashboardImport, dashboard-json-importer, import-appearance |
-| Alerts/Telegram | `server/features/alerts`, `server/features/telegram`, `app/features/alerts` |
+| Alerts/Email | `server/features/alerts`, `server/features/email`, `app/features/alerts` |
 | Inbox/toasts/SSE | `app/features/notifications`, `server/features/notifications`, notification migrations |
 | Users/auth/OAuth/profile | `app/features/auth`, `server/features/auth`, authorization middleware |
 | Resource access | `shared/domain/permissions.ts`, PermissionService, permission repository, collection handlers |
@@ -48,7 +49,7 @@ This is repository context, not an instruction to implement every idea mentioned
 
 Inspect status/diffs first. Search and read relevant source; do not infer behavior from class names or old audit reports. Make the smallest complete change, including service/UI/schema/docs as needed. Do not rewrite unrelated domains for a copy edit.
 
-Do not read or print `.env` to find example credentials. Do not run integration/live browser/container tests against production databases. Simulations that create real rules or send Telegram require test sources/destinations or explicit user instructions. Do not push/deploy/reset/drop data without authorization.
+Do not read or print `.env` to find example credentials. Do not run integration/live browser/container tests against production databases. Simulations that create real rules or send email require test sources and email recipients or explicit user instructions. Do not push/deploy/reset/drop data without authorization.
 
 Run appropriate lint/type/unit and targeted checks. Report actual passes, skips, failures, and unverified limits. Reproduce bugs using representative fixtures without copying confidential data.
 

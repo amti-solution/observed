@@ -8,7 +8,7 @@ Observed helps you bring metrics together, build custom dashboards, and stay inf
 - **Organize dashboards** with folders, tags, filters, and collapsible sections.
 - **Explore changes over time** using time ranges, refresh controls, and dashboard variables.
 - **Monitor conditions** with alert rules and review their activity.
-- **Stay informed** through in-app notifications and optional Telegram messages.
+- **Stay informed** through in-app notifications and optional email messages.
 - **Control access** with user roles and permissions for dashboards and alerts.
 - **Reuse dashboards** through JSON import and export.
 

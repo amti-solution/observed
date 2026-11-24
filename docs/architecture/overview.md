@@ -10,7 +10,7 @@ flowchart LR
   Services --> PG[(PostgreSQL: configuration and accounts)]
   Services --> Influx[(InfluxDB: sensor metrics)]
   Scheduler[Alert scheduler] --> Services
-  Services --> Telegram[Telegram Bot API]
+  Services --> SMTP[SMTP server]
   PG --> Stream[Notification SSE]
   Stream --> Browser
 ```
@@ -42,9 +42,9 @@ Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shar
 
 ## Dependency injection
 
-[createWorkspace](../../server/bootstrap/workspace.ts) composes the database, repositories, vault, InfluxClient, Telegram gateway, clock, and services. `getWorkspace()` retains one container per process. Several internal modules retain `Workspace*` identifiers; these are code identifiers, not a user-facing product concept.
+[createWorkspace](../../server/bootstrap/workspace.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getWorkspace()` retains one container per process. Several internal modules retain `Workspace*` identifiers; these are code identifiers, not a user-facing product concept.
 
-Application services use constructor-injected ports from [ports.ts](../../server/domain/ports.ts). AlertService, for example, receives repositories, source access, Telegram access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
+Application services use constructor-injected ports from [ports.ts](../../server/domain/ports.ts). AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
 
 ## Panel query flow
 
@@ -60,11 +60,11 @@ All authenticated users can query every source. Dashboard permission is not a so
 
 ## Alerts and notifications
 
-The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required Telegram messages. Evaluation state and in-app notification events are committed atomically through the repository. Telegram delivery state is tracked per destination; external delivery is not part of the SQL transaction.
+The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required Email messages. Evaluation state and in-app notification events are committed atomically through the repository. email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
 
 Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The client resumes with a cursor and falls back to polling. There is no process-local-only pub/sub source of truth.
 
-The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or Telegram delivery.
+The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
 
 ## Dependency boundaries
 
