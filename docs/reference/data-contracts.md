@@ -15,7 +15,7 @@ All example IDs and sensor names are placeholders. Replace `dataSourceId` with a
 
 Required dashboard fields: `name`, `description`, `range`, `refresh`, `panels`. Required panel fields: `id`, `title`, `type`, `span`, `dataSourceId`, `query`; `additionalQueries` defaults to empty. `dataSourceId` may be null for draft/text panels, but data queries need a valid source.
 
-Geometry uses `x`, `y`, `height`, `span`, and `columns` (12 or 24). Rows use `sections` containing UUID, title, y, collapsed; panels reference `sectionId`. Array order is not a replacement for layout coordinates. Updates include the current revision to detect concurrent edits.
+Geometry uses `x`, `y`, `height`, `span`, and `columns` (12 or 24). Rows use `sections` containing UUID, title, y, collapsed, and optional `width` (`full`, `half`, `third`, `two-thirds`, `quarter`, `three-quarters`). Omitted widths display as full. Width determines the desktop container proportion. Each row renders its panels within its own 12/24-column grid. Stored panel `y` coordinates include the serialized row offset; layout operations translate them to local coordinates for rendering. Mobile stacking does not persist geometry changes. Panels reference `sectionId`. Array order is not a replacement for layout coordinates. Updates include the current revision to detect concurrent edits.
 
 | Limit | Value |
 | --- | --- |
@@ -32,7 +32,15 @@ Geometry uses `x`, `y`, `height`, `span`, and `columns` (12 or 24). Rows use `se
 | Color thresholds | Up to 10 |
 | Palette | 1–30 six-digit hex colors |
 
-`PanelOptions` covers units, decimals, min/max, fixed/palette/threshold colors, reducers, legend placement/list/table/calculations, tooltip, line width/fill/interpolation/stacking, axes, field ordering/renaming/visibility/units, field appearance, stat modes, table header/cell modes/alignment, and text. See [panel.ts](../../shared/domain/panel.ts) for exact types. An advanced JSON option does not imply a separate editor control exists.
+`PanelOptions` covers units, decimals, min/max, fixed/palette/threshold colors, reducers, legend placement/list/table/calculations, tooltip, line width/fill/interpolation/stacking, axes, field ordering/renaming/visibility/units, field appearance, stat modes, table header/cell modes/alignment, and text. See [panel.ts](../../shared/domain/panel.ts) for exact types. The editor exposes standard, threshold, palette, chart/legend/tooltip, metric, table, field, query alias, and panel size controls. Apply validates the panel schema, numeric ranges, and field min/max relationships, then sorts thresholds by ascending value. Threshold comparisons use inclusive lower bounds. Percentage thresholds default to a 0–1 range for ratio units and 0–100 otherwise; explicit min/max overrides that range. Chart threshold colors use the selected series reducer, not per-point color segments.
+
+## Import source mapping
+
+Native definitions and wrapped native definitions are validated before conversion. Invalid native files report schema paths instead of a Grafana format error. The default source replaces missing/foreign references on panels and variables; existing local references remain intact. Data source variable choices/current values are rebuilt from local sources. Native layout and panel options are retained.
+
+Query variables support optional `dataSourceVariable`: a variable name binds their query source, `null` selects a fixed `dataSourceId`, and omission preserves legacy single-source-variable inference. Explicit bindings support multiple source variables without selecting one by accident. The import mapper infers bindings where an exported query source matches one source variable's selection. Source checks identify offending panels/variables before query evaluation or persistence. Dependency indexing includes a source variable's saved selection as well as static references, so its selected source cannot be deleted while referenced. Dropdown choices alone do not lock unrelated sources.
+
+Preview performs conversion/mapping without executing metric queries. Check and import resolve variables and run panel queries; failed/unconfigured panels block import, while empty results remain reviewable. Client check results are bound to a draft fingerprint and stale responses cannot replace a newer JSON preview.
 
 ## QueryRequest and QueryResponse
 

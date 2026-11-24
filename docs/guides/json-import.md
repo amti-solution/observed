@@ -6,13 +6,17 @@ Use JSON files to reuse or move dashboard configurations.
 
 1. Open **Dashboards → New dashboard → Import JSON**.
 2. Upload a file or paste its contents.
-3. Choose the data source and review any warnings.
-4. Run the available data checks and fix reported issues.
+3. Choose a default data source for references that do not exist in this installation, then preview the dashboard. Existing local connections are retained.
+4. Review **Variable sources** and **Panel sources**. Choose a local source or a source variable for each connection. Run **Test dashboard queries** and fix reported issues.
 5. Create the dashboard and review its values, units, legends, tables, and layout.
 
 Observed accepts its own dashboard files and supported parts of classic Grafana dashboard files. Some features may need manual adjustment. Importing by a catalog ID or URL is not supported.
 
 You need a configured data source before importing. A dashboard file does not include connection credentials, and connections may need to be reassigned when moving between installations.
+
+Preview does not run metric queries or save a dashboard. Query checks run when you test the dashboard or import it. Invalid mappings and failed queries identify the panel or variable that needs attention. Empty results are shown separately from query failures.
+
+Source variables control the panels and query variables linked to them. You can choose a fixed source for a query variable when it should use a different connection. Changing a mapping or query clears the previous check result so it cannot be mistaken for a check of the new settings.
 
 ## Check the result
 

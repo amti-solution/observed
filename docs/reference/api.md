@@ -81,8 +81,8 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `DELETE /api/observe/dashboard-folders/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/dashboard-folders/[id].delete.ts) |
 | `GET /api/observe/dashboard-folders` | Signed-in, filtered list | Folders relevant to visible resources | [handler](../../server/api/observe/dashboard-folders/index.get.ts) |
 | `POST /api/observe/dashboard-folders` | Admin | {name}; create a folder | [handler](../../server/api/observe/dashboard-folders/index.post.ts) |
-| `POST /api/observe/dashboard-imports/check` | Create dashboard | dashboardSchema; diagnose draft variables/panels before import | [handler](../../server/api/observe/dashboard-imports/check.post.ts) |
-| `POST /api/observe/dashboard-imports/preview` | Create dashboard | {document: JSON, dataSourceId: UUID or null}; convert/preview without saving | [handler](../../server/api/observe/dashboard-imports/preview.post.ts) |
+| `POST /api/observe/dashboard-imports/check` | Create dashboard | dashboardSchema; validate source references; resolve variables and diagnose draft panels before import | [handler](../../server/api/observe/dashboard-imports/check.post.ts) |
+| `POST /api/observe/dashboard-imports/preview` | Create dashboard | {document: JSON, dataSourceId: UUID or null}; validate/convert/map local panel and variable sources without queries or saving | [handler](../../server/api/observe/dashboard-imports/preview.post.ts) |
 | `POST /api/observe/dashboards/:id/diagnostics` | View dashboard | Diagnose saved queries/variables; no body | [handler](../../server/api/observe/dashboards/[id]/diagnostics.post.ts) |
 | `POST /api/observe/dashboards/:id/restore-import` | Edit dashboard | {dataSourceId: UUID or null, restorePanelOptions?: boolean}; repair an imported dashboard | [handler](../../server/api/observe/dashboards/[id]/restore-import.post.ts) |
 | `GET /api/observe/dashboards/:id/versions` | View dashboard | Previous version snapshots | [handler](../../server/api/observe/dashboards/[id]/versions.get.ts) |
