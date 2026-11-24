@@ -1,3 +1,4 @@
+import { panelUsesQueries } from '#shared/domain/panel'
 import type { DashboardDiagnostic, DashboardDefinition, PanelDiagnostic } from '#shared/domain/dashboard'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
 import type { VariableResolution, VariableResolutionInput } from '#shared/domain/variable'
@@ -17,7 +18,7 @@ export class DashboardDiagnostics {
     })
     const panels: PanelDiagnostic[] = []
     const inspect = async (panel: DashboardDefinition['panels'][number]): Promise<PanelDiagnostic> => {
-      if (panel.type === 'text') return { id: panel.id, title: panel.title, status: 'ready', rows: 0 }
+      if (!panelUsesQueries(panel.type)) return { id: panel.id, title: panel.title, status: 'ready', rows: 0 }
       const dataSourceId = panelDataSourceId(panel, variables.values)
       if (!dataSourceId) return { id: panel.id, title: panel.title, status: 'unconfigured', rows: 0, message: 'Select an InfluxDB data source.' }
       const queries = [panel.query, ...panel.additionalQueries].filter(query => query.trim())

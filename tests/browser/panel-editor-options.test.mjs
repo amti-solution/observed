@@ -1,11 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
 
-async function fixture(browser, definition) {
+async function fixture(browser, definition, readings = [40, 70, 90]) {
   let saved = structuredClone(definition)
   const context = await browser.newContext({ viewport: { width: 1600, height: 1100 } })
   const issues = []
@@ -18,7 +19,7 @@ async function fixture(browser, definition) {
       if (route.request().method() === 'PUT') saved = { ...saved, ...route.request().postDataJSON(), revision: saved.revision + 1 }
       return route.fulfill({ json: saved })
     }
-    if (path === 'queries') return route.fulfill({ json: { columns: ['_time', 'value', 'device'], rows: [40, 70, 90].map((value, index) => ({ _time: new Date(Date.now() - (2 - index) * 60000).toISOString(), value, device: 'A' })), duration: 1, truncated: false } })
+    if (path === 'queries') return route.fulfill({ json: { columns: ['_time', 'value', 'device'], rows: readings.map((value, index) => ({ _time: new Date(Date.now() - (2 - index) * 60000).toISOString(), value, device: 'A' })), duration: 1, truncated: false } })
     if (path === 'variables/resolve') return route.fulfill({ json: { variables: [], values: {}, selections: {}, errors: {} } })
     if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: {"items":[],"events":[],"unread":0,"cursor":"0"}\n\n' })
     if (path === 'notifications') return route.fulfill({ json: { items: [], events: [], unread: 0, cursor: '0' } })
@@ -213,6 +214,176 @@ test('chart appearance controls and query names persist and discard does not cha
     await discarded.waitFor({ state: 'hidden' })
     assert.equal(view.saved().panels[0].title, state.dashboard.panels[0].title)
     assert.equal(await page.getByText('Unsaved', { exact: true }).count(), 0)
+    assert.deepEqual(view.issues, [])
+  } finally { await browser.close() }
+})
+
+test('value mappings preview null, validate ranges and persist editor and field settings', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch(launchOptions)
+  try {
+    const dashboard = structuredClone(state.dashboard)
+    dashboard.panels[0].type = 'stat'
+    const view = await fixture(browser, dashboard, [0, 8, null])
+    const { page } = view
+    const editor = await openEditor(page)
+    await editor.getByRole('button', { name: 'Add mapping', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Null', exact: true }).click()
+    await editor.getByRole('textbox', { name: 'Mapping text 1', exact: true }).fill('Sensor offline')
+    await editor.getByRole('switch', { name: 'Custom color', exact: true }).click()
+    const metric = editor.locator('.query-visualization').getByText('Sensor offline', { exact: true })
+    await metric.waitFor()
+    assert.equal(await metric.evaluate(element => getComputedStyle(element).color), 'rgb(115, 191, 105)')
+    await editor.getByRole('button', { name: 'Add mapping', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Range', exact: true }).click()
+    await editor.getByRole('spinbutton', { name: 'From', exact: true }).fill('10')
+    await editor.getByRole('spinbutton', { name: 'To', exact: true }).fill('1')
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await page.getByText(/upper bound must be greater/).first().waitFor()
+    assert.equal(await editor.isVisible(), true)
+    await editor.getByRole('spinbutton', { name: 'From', exact: true }).fill('1')
+    await editor.getByRole('spinbutton', { name: 'To', exact: true }).fill('10')
+    await editor.getByRole('textbox', { name: 'Mapping text 2', exact: true }).fill('Normal')
+    await editor.getByRole('button', { name: 'Move mapping up 2', exact: true }).click()
+    assert.equal(await editor.getByRole('textbox', { name: 'Mapping text 1', exact: true }).inputValue(), 'Normal')
+    await editor.getByRole('button', { name: 'Add mapping', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Value', exact: true }).click()
+    await editor.getByRole('textbox', { name: 'Mapping value 3', exact: true }).fill('0')
+    await editor.getByRole('textbox', { name: 'Mapping text 3', exact: true }).fill('Off')
+    await choose(page, editor.getByRole('combobox', { name: 'Calculation', exact: true }), 'Latest non-null value')
+    await editor.locator('.query-visualization').getByText('Normal', { exact: true }).waitFor()
+    await choose(page, editor.getByRole('combobox', { name: 'Calculation', exact: true }), 'Latest value')
+    await metric.waitFor()
+    await editor.getByRole('button', { name: 'Add mapping', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Null', exact: true }).click()
+    await editor.getByRole('button', { name: 'Remove mapping 4', exact: true }).click()
+    assert.equal(await editor.getByRole('combobox', { name: 'Mapping type 4', exact: true }).count(), 0)
+    for (const width of [1600, 390]) {
+      await page.setViewportSize({ width, height: 1000 })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.screenshot({ path: `/tmp/observed-value-mappings-${width}.png`, fullPage: true })
+    }
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await editor.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Save dashboard', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
+    assert.deepEqual(view.saved().panels[0].options.valueMappings.map(item => item.type), ['range', 'null', 'value'])
+    await page.reload()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).click()
+    const reopened = await openEditor(page)
+    assert.equal(await reopened.getByRole('textbox', { name: 'Mapping text 2', exact: true }).inputValue(), 'Sensor offline')
+    await choose(page, reopened.getByRole('combobox', { name: 'Select visualization', exact: true }), 'Table')
+    await choose(page, reopened.getByRole('combobox', { name: 'Cell display', exact: true }), 'Colored text')
+    const cell = reopened.getByRole('cell', { name: 'Sensor offline', exact: true })
+    await cell.waitFor()
+    assert.equal(await cell.locator('span').evaluate(element => getComputedStyle(element).color), 'rgb(115, 191, 105)')
+    await reopened.getByRole('tab', { name: 'Field settings', exact: true }).click()
+    await choose(page, reopened.getByRole('button', { name: 'Field to customize', exact: true }), 'value')
+    await reopened.getByRole('switch', { name: 'Override value mappings', exact: true }).click()
+    await cell.waitFor({ state: 'hidden' })
+    await reopened.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await reopened.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Save dashboard', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
+    assert.deepEqual(view.saved().panels[0].options.fieldOptions.value.valueMappings, [])
+    assert.deepEqual(view.issues, [])
+  } finally { await browser.close() }
+})
+
+test('mapped long null labels fit gauges and bar gauges at desktop and mobile widths', { timeout: 60000 }, async () => {
+  const browser = await chromium.launch(launchOptions)
+  const label = 'Sensor unavailable until the next reading'
+  try {
+    for (const type of ['gauge', 'bargauge']) {
+      const definition = structuredClone(state.dashboard)
+      definition.panels[0].type = type
+      definition.panels[0].options.valueMappings = [{ type: 'null', text: label, color: '#ff0000' }]
+      const view = await fixture(browser, definition, [null])
+      for (const width of [1600, 390]) {
+        await view.page.setViewportSize({ width, height: 1000 })
+        const text = view.page.locator('.query-visualization').getByText(label, { exact: true })
+        await text.waitFor()
+        assert.equal(await text.evaluate(element => getComputedStyle(element).color), 'rgb(255, 0, 0)')
+        const bounds = await text.boundingBox()
+        assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width)
+        assert.equal(await view.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      }
+      assert.deepEqual(view.issues, [])
+      await view.page.context().close()
+    }
+  } finally { await browser.close() }
+})
+
+test('image visualization previews URLs and uploads, saves portable content and fits desktop/mobile', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch(launchOptions)
+  const png = readFileSync(new URL('../../public/icons/icon_192x192.png', import.meta.url))
+  try {
+    const definition = structuredClone(state.dashboard)
+    definition.panels[0].type = 'image'
+    definition.panels[0].query = ''
+    definition.panels[0].dataSourceId = null
+    const view = await fixture(browser, definition)
+    const { page } = view
+    await page.context().route('https://images.example.test/plan.png', route => route.fulfill({ contentType: 'image/png', body: png }))
+    let queryRequests = 0
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/observe/queries') queryRequests++
+    })
+    let editor = await openEditor(page)
+    assert.equal(await editor.getByRole('tab', { name: 'Queries', exact: true }).count(), 0)
+    await editor.getByRole('textbox', { name: 'Image URL', exact: true }).fill('https://images.example.test/plan.png')
+    await editor.getByRole('textbox', { name: 'Alternative text', exact: true }).fill('Example floor plan')
+    let image = editor.getByRole('img', { name: 'Example floor plan', exact: true })
+    await image.waitFor()
+    await page.waitForFunction(() => document.querySelector('[aria-label="Image panel"] img')?.naturalWidth > 0)
+    assert.equal(await image.evaluate(element => getComputedStyle(element).objectFit), 'contain')
+    await choose(page, editor.getByRole('combobox', { name: 'Image fit', exact: true }), 'Fill panel')
+    assert.equal(await image.evaluate(element => getComputedStyle(element).objectFit), 'cover')
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await editor.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Save dashboard', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
+    assert.equal(view.saved().panels[0].dataSourceId, null)
+    assert.equal(view.saved().panels[0].options.imageSource, 'https://images.example.test/plan.png')
+    await page.reload()
+    await page.getByRole('img', { name: 'Example floor plan', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).click()
+    editor = await openEditor(page)
+    await choose(page, editor.getByRole('combobox', { name: 'Image source', exact: true }), 'Upload image')
+    await editor.locator('input[type="file"]').setInputFiles({ name: 'floor-plan.png', mimeType: 'image/png', buffer: png })
+    image = editor.getByRole('img', { name: 'Example floor plan', exact: true })
+    await image.waitFor()
+    await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Image panel"] img')].some(image => image.src.startsWith('data:image/png;base64,')))
+    for (const width of [1600, 390]) {
+      await page.setViewportSize({ width, height: 1000 })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      const bounds = await image.boundingBox()
+      assert.ok(bounds.width > 0 && bounds.x >= 0 && bounds.x + bounds.width <= width)
+      await page.screenshot({ path: `/tmp/observed-image-panel-${width}.png`, fullPage: true })
+    }
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await editor.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Save dashboard', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
+    assert.equal(view.saved().panels[0].options.imageSource, 'data:image/png;base64,' + png.toString('base64'))
+    assert.deepEqual(view.saved().panels[0].additionalQueries, [])
+    await page.reload()
+    await page.getByRole('img', { name: 'Example floor plan', exact: true }).waitFor()
+    assert.equal(queryRequests, 0)
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).click()
+    editor = await openEditor(page)
+    await editor.getByRole('button', { name: 'Remove image', exact: true }).click()
+    await editor.getByRole('heading', { name: 'Choose an image', exact: true }).waitFor()
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await page.getByText('Enter an image URL or upload an image.', { exact: true }).waitFor()
+    assert.equal(await editor.isVisible(), true)
+    await choose(page, editor.getByRole('combobox', { name: 'Image source', exact: true }), 'Image URL')
+    await editor.getByRole('textbox', { name: 'Image URL', exact: true }).fill('javascript:invalid')
+    await choose(page, editor.getByRole('combobox', { name: 'Select visualization', exact: true }), 'Text')
+    await editor.getByRole('button', { name: 'Apply panel', exact: true }).click()
+    await editor.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Save dashboard', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit dashboard', exact: true }).waitFor()
+    assert.equal(view.saved().panels[0].options.imageSource, undefined)
     assert.deepEqual(view.issues, [])
   } finally { await browser.close() }
 })

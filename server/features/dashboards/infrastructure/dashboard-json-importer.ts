@@ -117,7 +117,6 @@ export class DashboardJsonImporter {
       const custom = object(object(object(item.fieldConfig).defaults).custom)
       if (type === 'line' && (custom.drawStyle === 'bars' || item.bars === true)) type = 'bar'
       else if (type === 'line' && options.fill > 0) type = 'area'
-      if (Array.isArray(object(object(item.fieldConfig).defaults).mappings) && (object(object(item.fieldConfig).defaults).mappings as unknown[]).length) notes.push('Value mappings require review.')
       for (const transformation of Array.isArray(item.transformations) ? item.transformations.map(object) : []) {
         const settings = object(transformation.options)
         if (transformation.id === 'organize') {

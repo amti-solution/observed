@@ -1,7 +1,8 @@
-import type { PanelOptions } from '#shared/domain/panel'
+import { defaultPanelOptions } from '#shared/domain/panel'
+import type { Panel, PanelOptions } from '#shared/domain/panel'
 
 export const calculationItems = [
-  { label: 'Latest value', value: 'last' }, { label: 'Average', value: 'mean' },
+  { label: 'Latest value', value: 'last' }, { label: 'Latest non-null value', value: 'lastNotNull' }, { label: 'Average', value: 'mean' },
   { label: 'Minimum', value: 'min' }, { label: 'Maximum', value: 'max' },
   { label: 'Total', value: 'sum' }, { label: 'Count', value: 'count' }
 ] satisfies { label: string, value: PanelOptions['reducer'] }[]
@@ -28,4 +29,11 @@ export function panelFieldNames(columns: string[], rows: Record<string, unknown>
 export function reindexQueryAliases(aliases: PanelOptions['queryAliases'], retainedIndices: number[]) {
   if (!aliases) return undefined
   return Object.fromEntries(retainedIndices.flatMap((original, index) => aliases[String(original)] === undefined ? [] : [[String(index), aliases[String(original)]!]]))
+}
+
+/** Persist only the settings used by the selected visualization. */
+export function optionsForVisualization(type: Panel['type'], options: PanelOptions): PanelOptions {
+  if (type === 'image') return { ...defaultPanelOptions(), imageSource: options.imageSource, imageAlt: options.imageAlt, imageFit: options.imageFit }
+  if (type === 'text') return { ...defaultPanelOptions(), text: options.text }
+  return { ...options, imageSource: undefined, imageAlt: undefined, imageFit: undefined }
 }

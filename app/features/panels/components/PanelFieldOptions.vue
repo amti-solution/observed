@@ -163,6 +163,16 @@ function reset() {
           </UFormField>
         </template>
       </div>
+      <USwitch
+        :model-value="field.valueMappings !== undefined"
+        label="Override value mappings"
+        size="sm"
+        @update:model-value="field.valueMappings = $event ? [] : undefined"
+      />
+      <PanelValueMappings
+        v-if="field.valueMappings !== undefined"
+        v-model="field.valueMappings"
+      />
       <div class="flex flex-wrap gap-space-lg">
         <USwitch
           v-model="field.hideViz"

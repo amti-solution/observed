@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { panelUsesQueries } from '#shared/domain/panel'
 import type { Panel } from '#shared/domain/panel'
 import type { PanelEditorInput } from '~/features/panels/composables/usePanelEditor'
 
@@ -39,8 +40,14 @@ const { draft, options, previewOptions, queries, effectiveSourceId, source, sour
       </header>
       <div class="grid min-h-none flex-fill overflow-y-auto bg-muted lg:grid-cols-editor lg:overflow-y-hidden">
         <div class="flex min-w-none flex-col lg:min-h-none lg:overflow-hidden">
-          <div class="shrink-none border-b border-default p-space-lg">
-            <div class="surface flex h-placeholder flex-col p-space-lg">
+          <div
+            class="border-b border-default p-space-lg"
+            :class="panelUsesQueries(draft.type) ? 'shrink-none' : 'flex min-h-placeholder flex-fill flex-col'"
+          >
+            <div
+              class="surface flex flex-col p-space-lg"
+              :class="panelUsesQueries(draft.type) ? 'h-placeholder' : 'min-h-none flex-fill'"
+            >
               <div class="mb-space-lg flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-highlighted">
                   {{ draft.title || 'New panel' }}
@@ -62,7 +69,10 @@ const { draft, options, previewOptions, queries, effectiveSourceId, source, sour
               </div>
             </div>
           </div>
-          <div class="flex min-h-placeholder flex-fill flex-col bg-default lg:min-h-none">
+          <div
+            v-if="panelUsesQueries(draft.type)"
+            class="flex min-h-placeholder flex-fill flex-col bg-default lg:min-h-none"
+          >
             <div class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default px-space-lg">
               <UTabs
                 v-model="tab"

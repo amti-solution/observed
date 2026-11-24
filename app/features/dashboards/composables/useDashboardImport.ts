@@ -1,3 +1,4 @@
+import { panelUsesQueries } from '#shared/domain/panel'
 import type { Ref } from 'vue'
 import type { DataSource } from '#shared/domain/data-source'
 import type { DashboardDefinition, DashboardDiagnostic } from '#shared/domain/dashboard'
@@ -69,7 +70,7 @@ export function useDashboardImport(sources: Ref<DataSource[]>, refresh: () => Pr
   }
   async function validate(dashboard: DashboardDefinition) {
     const issues = dashboardSourceIssues(dashboard, sources.value, true)
-    const missing = dashboard.panels.filter(panel => panel.type !== 'text' && !panel.query.trim())
+    const missing = dashboard.panels.filter(panel => panelUsesQueries(panel.type) && !panel.query.trim())
     if (issues.length) throw new Error(issues.slice(0, 6).join('\n'))
     if (missing.length) throw new Error(`Add a query for: ${missing.slice(0, 5).map(panel => '"' + panel.title + '"').join(', ')}.`)
     return apiRequest<DashboardDiagnostic>('dashboard-imports/check', { method: 'POST', body: dashboard })

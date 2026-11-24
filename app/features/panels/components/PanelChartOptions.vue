@@ -46,7 +46,7 @@ const options = defineModel<PanelOptions>({ required: true })
       >
         <USelect
           v-model="options.legendCalculations"
-          :items="['last', 'mean', 'min', 'max', 'sum', 'count']"
+          :items="['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']"
           multiple
           placeholder="Select calculations"
           class="w-full"

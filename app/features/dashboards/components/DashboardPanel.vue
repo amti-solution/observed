@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'
+import { panelUsesQueries } from '#shared/domain/panel'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
 
@@ -11,6 +12,7 @@ const inspector = ref(false)
 const { data: sources } = useDataSources()
 const effectiveSourceId = computed(() => panelDataSourceId(props.panel, props.variables))
 const configurationIssue = computed(() => {
+  if (!panelUsesQueries(props.panel.type)) return ''
   if (!effectiveSourceId.value) return 'Select a data source to connect this panel.'
   if (!queries.value.length) return 'This panel needs a supported InfluxDB query.'
   const source = sources.value.find(source => source.id === effectiveSourceId.value)
@@ -19,15 +21,17 @@ const configurationIssue = computed(() => {
 })
 const queries = computed(() => [props.panel.query, ...props.panel.additionalQueries].filter(query => query.trim()))
 const menu = computed(() => [
-  [...(canWrite.value ? [{ label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') }] : []), { label: 'Inspect data', icon: 'i-lucide-scan-search', onSelect: () => {
-    inspector.value = true
-  } }],
+  [...(canWrite.value ? [{ label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') }] : []), ...(panelUsesQueries(props.panel.type)
+    ? [{ label: 'Inspect data', icon: 'i-lucide-scan-search', onSelect: () => {
+        inspector.value = true
+      } }]
+    : [])],
   ...(props.editing && canWrite.value ? [[...(props.sections?.length ? [{ label: 'Move to row', icon: 'i-lucide-rows-3', children: [{ label: 'No row', disabled: !props.sectionId, onSelect: () => emit('move', null) }, ...props.sections.map(section => ({ label: section.title, disabled: section.id === props.sectionId, onSelect: () => emit('move', section.id) }))] }] : []), { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => emit('duplicate') }, { label: 'Remove', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('remove') }]] : [])
 ])
 
 function load() {
   const dataSourceId = effectiveSourceId.value
-  const inputs = configurationIssue.value || props.panel.type === 'text'
+  const inputs = configurationIssue.value || !panelUsesQueries(props.panel.type)
     ? []
     : queries.value.map(query => ({
         dataSourceId: dataSourceId!, range: props.range, from: props.from, to: props.to, variables: props.variables, query
@@ -73,7 +77,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
           class="mr-space-sm size-icon-xs animate-spin text-muted"
         />
         <UDropdownMenu
-          v-if="!kiosk"
+          v-if="!kiosk && (canWrite || panelUsesQueries(panel.type))"
           :items="menu"
           :content="{ align: 'end' }"
         >
@@ -95,7 +99,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         class="h-full min-h-compact"
       />
       <QueryVisualization
-        v-else-if="results.length || panel.type === 'text'"
+        v-else-if="results.length || !panelUsesQueries(panel.type)"
         :results="results"
         :type="panel.type"
         :options="panel.options"

@@ -1,6 +1,6 @@
 import { cloneValue } from '#shared/utils/clone'
-import { panelFieldNames, reindexQueryAliases } from '~/features/panels/utils/panel-options'
-import { defaultPanelOptions, panelSchema } from '#shared/domain/panel'
+import { optionsForVisualization, panelFieldNames, reindexQueryAliases } from '~/features/panels/utils/panel-options'
+import { defaultPanelOptions, panelSchema, panelUsesQueries } from '#shared/domain/panel'
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
@@ -63,7 +63,7 @@ export function usePanelEditor(props: PanelEditorInput, open: Ref<boolean>, onAp
 
   async function run() {
     error.value = ''
-    const inputs = draft.value.type === 'text' || !effectiveSourceId.value
+    const inputs = !panelUsesQueries(draft.value.type) || !effectiveSourceId.value
       ? []
       : queries.value.filter(query => query.trim()).map(query => ({
           dataSourceId: effectiveSourceId.value!, query, range: props.range, from: props.from, to: props.to, variables: props.variables
@@ -95,11 +95,12 @@ export function usePanelEditor(props: PanelEditorInput, open: Ref<boolean>, onAp
       error.value = 'Enter a panel title.'
       return
     }
-    if (options.value.min !== undefined && options.value.max !== undefined && options.value.min >= options.value.max) {
+    const staticPanel = !panelUsesQueries(draft.value.type)
+    if (!staticPanel && options.value.min !== undefined && options.value.max !== undefined && options.value.min >= options.value.max) {
       error.value = 'Maximum must be greater than minimum.'
       return
     }
-    for (const [name, field] of Object.entries(options.value.fieldOptions ?? {})) {
+    for (const [name, field] of Object.entries(staticPanel ? {} : options.value.fieldOptions ?? {})) {
       if (field.min !== undefined && field.max !== undefined && field.min >= field.max) {
         error.value = `Maximum must be greater than minimum for ${name}.`
         return
@@ -109,15 +110,20 @@ export function usePanelEditor(props: PanelEditorInput, open: Ref<boolean>, onAp
       error.value = `Panel width cannot exceed ${props.columns ?? 12} columns.`
       return
     }
-    if (new Set(options.value.thresholds.map(item => item.value)).size !== options.value.thresholds.length) {
+    if (!staticPanel && new Set(options.value.thresholds.map(item => item.value)).size !== options.value.thresholds.length) {
       error.value = 'Each threshold needs a unique starting value.'
       return
     }
-    const retained = activeQueryIndices.value
+    if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
+      error.value = 'Enter an image URL or upload an image.'
+      return
+    }
+    const appearance = optionsForVisualization(draft.value.type, options.value)
+    const retained = staticPanel ? [] : activeQueryIndices.value
     const statements = retained.map(index => queries.value[index]!)
     const validated = panelSchema.safeParse({
-      ...draft.value, query: statements[0] ?? '', additionalQueries: statements.slice(1),
-      options: { ...options.value, queryAliases: reindexQueryAliases(options.value.queryAliases, retained) }
+      ...draft.value, ...(staticPanel ? { dataSourceId: null, dataSourceVariable: undefined, queryLanguage: undefined } : {}), query: statements[0] ?? '', additionalQueries: statements.slice(1),
+      options: { ...appearance, queryAliases: reindexQueryAliases(options.value.queryAliases, retained) }
     })
     if (!validated.success) {
       error.value = validated.error.issues.map(issue => `${issue.path.join('.')} · ${issue.message}`).join(' · ')

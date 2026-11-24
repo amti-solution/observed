@@ -1,8 +1,9 @@
 import type { Cell, QueryResponse } from '#shared/domain/query'
+import { findValueMapping } from '#shared/utils/value-mappings'
 import type { PanelOptions } from '#shared/domain/panel'
 
 export const chartPalette = ['#356f9f', '#1c9b85', '#cb8d37', '#8169b4', '#c46786', '#289aac', '#718bcc', '#65b599']
-export interface TimeSeries { id?: string, label: string, field?: string, points: { x: number, y: number }[] }
+export interface TimeSeries { id?: string, label: string, field?: string, points: { x: number, y: number }[], samples?: { x: number, value: Cell }[] }
 
 export function transformResults(results: QueryResponse[], options: PanelOptions): QueryResponse[] {
   const hidden = new Set(options.hiddenFields)
@@ -20,26 +21,47 @@ export function transformResults(results: QueryResponse[], options: PanelOptions
   }))
 }
 
-export function toTimeSeries(results: QueryResponse[], displayName?: string, options?: PanelOptions): TimeSeries[] {
+function buildSeries(results: QueryResponse[], displayName?: string, options?: PanelOptions, includeValues = false): TimeSeries[] {
   const groups = new Map<string, TimeSeries>()
   results.forEach((result, queryIndex) => result.rows.forEach((row, index) => {
     const timestamp = row._time ?? row.time
     const x = typeof timestamp === 'string' ? Date.parse(timestamp) : index
     if (!Number.isFinite(x)) return
-    const tags = Object.entries(row).filter(([key, value]) => typeof value === 'string' && !['_time', 'time', '_field', '_measurement'].includes(key))
-    for (const [key, value] of Object.entries(row)) {
-      if (typeof value !== 'number' || !Number.isFinite(value) || ['_time', 'time'].includes(key)) continue
+    const metadata = new Set(['_time', 'time', '_field', '_measurement', 'result', 'table', '_start', '_stop'])
+    let entries = Object.entries(row).filter(([key, value]) => !metadata.has(key) && (includeValues ? value === null || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) : typeof value === 'number' && Number.isFinite(value)))
+    if (includeValues && '_value' in row) entries = [['_value', row._value!]]
+    else if (includeValues && !entries.length) entries = Object.entries(row).filter(([key, value]) => !metadata.has(key) && typeof value === 'string')
+    const valueKeys = new Set(entries.map(([key]) => key))
+    const tags = Object.entries(row).filter(([key, value]) => typeof value === 'string' && !metadata.has(key) && !valueKeys.has(key))
+    for (const [key, value] of entries) {
       const identity = [results.length > 1 ? String.fromCharCode(65 + queryIndex) : '', row._measurement, row._field ?? key, ...tags.map(([tag, value]) => `${tag}=${value}`)].filter(Boolean).join(' · ')
       const appearance = options ? fieldAppearance(String(row._field ?? key), options) : {}
       if (appearance.hideViz) continue
       const alias = options?.queryAliases?.[String(queryIndex)]?.replace(/\$tag_([A-Za-z_]\w*)|\[\[tag_([^\]]+)\]\]/g, (_match, first: string, second: string) => String(row[first || second] ?? '')).replaceAll('$measurement', String(row._measurement ?? '')).replaceAll('$col', String(row._field ?? key))
       const template = appearance.displayName || displayName || alias
       const label = template?.replace(/\$\{__field\.labels\.([^}]+)\}/g, (_match, name: string) => String(row[name] ?? '')).replaceAll('${__field.name}', String(row._field ?? key)) || identity
-      if (!groups.has(identity) && groups.size < 24) groups.set(identity, { id: identity, label, field: String(row._field ?? key), points: [] })
-      groups.get(identity)?.points.push({ x, y: value })
+      if (!groups.has(identity) && groups.size < 24) groups.set(identity, { id: identity, label, field: String(row._field ?? key), points: [], ...(includeValues ? { samples: [] } : {}) })
+      const series = groups.get(identity)
+      if (typeof value === 'number' && Number.isFinite(value)) series?.points.push({ x, y: value })
+      series?.samples?.push({ x, value })
     }
   }))
-  return [...groups.values()].map(series => ({ ...series, points: series.points.sort((a, b) => a.x - b.x) }))
+  return [...groups.values()].map(series => ({ ...series, points: series.points.sort((a, b) => a.x - b.x), ...(series.samples ? { samples: series.samples.sort((a, b) => a.x - b.x) } : {}) }))
+}
+
+export function toTimeSeries(results: QueryResponse[], displayName?: string, options?: PanelOptions) {
+  return buildSeries(results, displayName, options)
+}
+
+export function toValueSeries(results: QueryResponse[], options: PanelOptions) {
+  return buildSeries(results, options.displayName, options, true)
+}
+
+export function reduceDisplayValue(series: TimeSeries, reducer: PanelOptions['reducer']): Cell {
+  if (reducer === 'last' && series.samples) return series.samples.at(-1)?.value ?? null
+  if (reducer === 'lastNotNull' && series.samples) return series.samples.findLast(sample => sample.value !== null)?.value ?? null
+  if (reducer !== 'count' && !series.points.length) return null
+  return reduceValues(series, reducer)
 }
 
 export function reduceValues(series: TimeSeries, reducer: PanelOptions['reducer']) {
@@ -47,6 +69,7 @@ export function reduceValues(series: TimeSeries, reducer: PanelOptions['reducer'
   if (!values.length) return 0
   const reducers = {
     last: () => values.at(-1)!,
+    lastNotNull: () => values.at(-1)!,
     mean: () => values.reduce((sum, value) => sum + value / values.length, 0),
     min: () => Math.min(...values),
     max: () => Math.max(...values),
@@ -57,6 +80,8 @@ export function reduceValues(series: TimeSeries, reducer: PanelOptions['reducer'
 }
 
 export function formatMetric(value: Cell | undefined, options: PanelOptions) {
+  const mapping = findValueMapping(value, options.valueMappings)
+  if (mapping?.text !== undefined) return mapping.text
   if (typeof value !== 'number') return value === null || value === undefined ? 'No value' : String(value)
   const fixed = (number: number) => number.toLocaleString('en', { maximumFractionDigits: options.decimals })
   if (options.unit.startsWith('suffix:')) return fixed(value) + ' ' + options.unit.slice(7)
@@ -103,7 +128,10 @@ export function metricPercentage(value: number, options: PanelOptions) {
   return (value - min) / (max - min || 1) * 100
 }
 
-export function metricColor(value: number, options: PanelOptions) {
+export function metricColor(value: unknown, options: PanelOptions, useMappings = true) {
+  const mapping = useMappings ? findValueMapping(value, options.valueMappings) : undefined
+  if (mapping?.color) return mapping.color
+  if (typeof value !== 'number' || !Number.isFinite(value)) return options.color
   if (options.colorMode === 'fixed') return options.color
   const comparable = options.thresholdMode === 'percentage' ? metricPercentage(value, options) : value
   const threshold = [...options.thresholds].sort((a, b) => a.value - b.value).filter(item => comparable >= item.value).at(-1)
@@ -111,6 +139,8 @@ export function metricColor(value: number, options: PanelOptions) {
 }
 
 export function formatTableCell(key: string, value: unknown, options: PanelOptions) {
+  const mapping = findValueMapping(value, fieldMetricOptions(key, options).valueMappings)
+  if (mapping?.text !== undefined) return mapping.text
   if (typeof value === 'string' && /^(?:_time|time)$/i.test(key) && Number.isFinite(Date.parse(value))) return new Date(value).toLocaleString('en')
   if (typeof value !== 'number') return value === null || value === undefined ? '—' : String(value)
   return formatMetric(value, fieldMetricOptions(key, options))
@@ -138,13 +168,14 @@ export function fieldAppearance(field: string | undefined, options: PanelOptions
 }
 export function fieldMetricOptions(field: string | undefined, options: PanelOptions): PanelOptions {
   const appearance = fieldAppearance(field, options)
-  return { ...options, ...appearance, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit || (field ? options.fieldUnits?.[field] : undefined) || options.unit }
+  const defined = Object.fromEntries(Object.entries(appearance).filter(([, value]) => value !== undefined))
+  return { ...options, ...defined, valueMappings: appearance.valueMappings ?? options.valueMappings, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit || (field ? options.fieldUnits?.[field] : undefined) || options.unit }
 }
 export function seriesColor(item: TimeSeries, index: number, options: PanelOptions) {
   const override = fieldAppearance(item.field, options).color ?? options.fieldOptions?.[item.label]?.color
   if (override) return override
   if (options.colorMode === 'fixed') return options.color
-  if (options.colorMode === 'thresholds') return metricColor(reduceValues(item, options.reducer), options)
+  if (options.colorMode === 'thresholds') return metricColor(reduceValues(item, options.reducer), options, false)
   const palette = options.palette ?? chartPalette
   return options.palette ? palette[index % palette.length]! : index === 0 ? options.color : palette[index % palette.length]!
 }

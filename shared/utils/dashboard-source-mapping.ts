@@ -1,3 +1,4 @@
+import { panelUsesQueries } from '../domain/panel'
 import type { DashboardDefinition } from '../domain/dashboard'
 import type { DataSource } from '../domain/data-source'
 import { cloneValue } from './clone'
@@ -30,7 +31,8 @@ export function mapDashboardSources(input: DashboardDefinition, sources: DataSou
     }
   }
   for (const panel of dashboard.panels) {
-    panel.dataSourceId = panel.type === 'text' ? null : mapped(panel.dataSourceId, `Panel "${panel.title}"`)
+    if (!panelUsesQueries(panel.type)) panel.dataSourceVariable = undefined
+    panel.dataSourceId = !panelUsesQueries(panel.type) ? null : mapped(panel.dataSourceId, `Panel "${panel.title}"`)
   }
   return { dashboard, warnings: [...new Set(warnings)] }
 }
@@ -49,7 +51,8 @@ export function dashboardSourceIssues(dashboard: DashboardDefinition, sources: D
     } else if (required && !id) issues.push(`${owner}: select a data source.`)
   }
   for (const panel of dashboard.panels) {
-    check(panel.dataSourceId, panel.type === 'text' ? undefined : panel.dataSourceVariable, `Panel "${panel.title}"`, requireConfigured && panel.type !== 'text')
+    if (!panelUsesQueries(panel.type)) continue
+    check(panel.dataSourceId, panel.dataSourceVariable, `Panel "${panel.title}"`, requireConfigured && panelUsesQueries(panel.type))
   }
   for (const variable of dashboard.variables ?? []) {
     if (variable.type === 'datasource') {
@@ -66,7 +69,7 @@ export function dashboardSourceIssues(dashboard: DashboardDefinition, sources: D
 /** Persist only actual defaults/fallbacks as dependencies, not every choice in a source dropdown. */
 export function dashboardSourceIds(dashboard: DashboardDefinition): string[] {
   return [...new Set([
-    ...[...dashboard.panels, ...(dashboard.variables ?? [])].flatMap(item => item.dataSourceId ? [item.dataSourceId] : []),
+    ...[...dashboard.panels.filter(panel => panelUsesQueries(panel.type)), ...(dashboard.variables ?? [])].flatMap(item => item.dataSourceId ? [item.dataSourceId] : []),
     ...(dashboard.variables ?? []).flatMap(variable => variable.type === 'datasource' && variable.current ? [variable.current] : [])
   ])]
 }

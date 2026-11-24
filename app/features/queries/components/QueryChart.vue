@@ -18,7 +18,7 @@ const visibleColors = computed(() => visible.value.map(item => colors.value[prop
 const definition = computed(() => props.type === 'pie' ? undefined : buildChartDefinition(visible.value, props.type, props.options, props.hasTime, props.timeRange, size.value, visibleColors.value))
 const pieRows = computed(() => visible.value.map(item => ({ label: item.label, value: Math.max(0, reduceValues(item, props.options.reducer)) })))
 const rightLegend = computed(() => props.options.legendPlacement === 'right' && frameWidth.value >= 560)
-const calculationLabels = { last: 'Last', mean: 'Mean', min: 'Min', max: 'Max', sum: 'Total', count: 'Count' }
+const calculationLabels = { last: 'Last', lastNotNull: 'Last non-null', mean: 'Mean', min: 'Min', max: 'Max', sum: 'Total', count: 'Count' }
 function toggle(key: string) {
   hidden.value = hidden.value.includes(key) ? hidden.value.filter(item => item !== key) : [...hidden.value, key]
 }

@@ -2,8 +2,9 @@
 import type { TimeSeries } from '~/features/queries/utils/visualization'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
-import { defaultPanelOptions } from '#shared/domain/panel'
-import { fieldAppearance, fieldMetricOptions, formatMetric, formatTableCell, metricColor, metricPercentage, reduceValues, toTimeSeries, transformResults } from '~/features/queries/utils/visualization'
+import { findValueMapping } from '#shared/utils/value-mappings'
+import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
+import { fieldAppearance, fieldMetricOptions, formatMetric, formatTableCell, metricColor, metricPercentage, reduceDisplayValue, toValueSeries, toTimeSeries, transformResults } from '~/features/queries/utils/visualization'
 
 const props = withDefaults(defineProps<{ results: QueryResponse[], type: Panel['type'], options?: PanelOptions, compact?: boolean }>(), { compact: false })
 const configuration = computed(() => props.options ?? defaultPanelOptions())
@@ -22,7 +23,7 @@ const tableColumns = computed(() => columns.value.filter(key => !fieldAppearance
       const formatted = formatTableCell(key, value, configuration.value)
       const mode = appearance.cellMode ?? configuration.value.tableCellMode
       const settings = fieldMetricOptions(key, configuration.value)
-      const color = typeof value === 'number' ? metricColor(value, settings) : undefined
+      const color = typeof value === 'number' || findValueMapping(value, settings.valueMappings)?.color ? metricColor(value, settings) : undefined
       const percentage = typeof value === 'number' ? Math.max(0, Math.min(100, metricPercentage(value, settings))) : 0
       return h('span', { title: formatted, class: 'block rounded-sm px-space-xs', style: {
         color: mode === 'color-text' ? color : undefined,
@@ -33,11 +34,11 @@ const tableColumns = computed(() => columns.value.filter(key => !fieldAppearance
   }
 }))
 const series = computed(() => toTimeSeries(transformed.value, configuration.value.displayName, configuration.value))
-const statistics = computed(() => series.value.map(item => ({ ...item, value: reduceValues(item, configuration.value.reducer), settings: fieldMetricOptions(item.field, configuration.value) })))
+const statistics = computed(() => toValueSeries(transformed.value, configuration.value).map(item => ({ ...item, value: reduceDisplayValue(item, configuration.value.reducer), settings: fieldMetricOptions(item.field, configuration.value) })))
 const hasTime = computed(() => columns.value.includes('_time') || columns.value.includes('time'))
 const timeRange = computed(() => props.results.find(result => result.timeRange)?.timeRange)
-function gaugePercent(value: number, settings = configuration.value) {
-  return Math.max(0, Math.min(100, metricPercentage(value, settings)))
+function gaugePercent(value: unknown, settings = configuration.value) {
+  return Math.max(0, Math.min(100, metricPercentage(typeof value === 'number' ? value : (settings.min ?? 0), settings)))
 }
 function sparklinePoints(item: TimeSeries) {
   const values = item.points.map(point => point.y)
@@ -59,6 +60,12 @@ function sparklinePoints(item: TimeSeries) {
     >
       {{ configuration.text || 'Add text in the panel options.' }}
     </div>
+    <PanelImage
+      v-else-if="type === 'image'"
+      :source="configuration.imageSource"
+      :alt="configuration.imageAlt"
+      :fit="configuration.imageFit"
+    />
     <UEmpty
       v-else-if="!rows.length"
       icon="i-lucide-chart-no-axes-combined"
@@ -82,7 +89,7 @@ function sparklinePoints(item: TimeSeries) {
         />
       </div>
       <UEmpty
-        v-else-if="!series.length"
+        v-else-if="['stat', 'gauge', 'bargauge'].includes(type) ? !statistics.length : !series.length"
         title="No numeric fields"
         description="Use a table to inspect these results."
         icon="i-lucide-table-2"
@@ -116,7 +123,7 @@ function sparklinePoints(item: TimeSeries) {
           <p
             v-if="configuration.statTextMode !== 'name' && configuration.statTextMode !== 'none'"
             class="relative font-heading font-semibold leading-tight tracking-tight tabular-nums"
-            :class="compact ? (statistics.length === 1 ? 'metric-value whitespace-nowrap' : 'text-title whitespace-nowrap') : 'text-display'"
+            :class="compact ? (statistics.length === 1 ? 'metric-value break-words' : 'text-title break-words') : 'text-display'"
             :style="{ 'color': configuration.statColorMode === 'none' ? 'var(--ui-text-highlighted)' : metricColor(item.value, item.settings), '--metric-length': Math.max(1, formatMetric(item.value, item.settings).length) }"
           >
             {{ formatMetric(item.value, item.settings) }}
@@ -142,12 +149,15 @@ function sparklinePoints(item: TimeSeries) {
             <span
               class="truncate text-muted"
               :title="item.label"
-            >{{ item.label }}</span><span class="shrink-none font-medium text-highlighted">{{ formatMetric(item.value, item.settings) }}</span>
+            >{{ item.label }}</span><span
+              class="min-w-none break-words text-right font-medium"
+              :style="{ color: metricColor(item.value, item.settings) }"
+            >{{ formatMetric(item.value, item.settings) }}</span>
           </div>
           <div class="h-space-lg overflow-hidden rounded-sm bg-elevated">
             <div
               class="h-full rounded-sm"
-              :style="{ width: gaugePercent(item.value, item.settings) + '%', backgroundColor: metricColor(item.value, item.settings) }"
+              :style="{ width: gaugePercent(item.value, item.settings) + '%', backgroundColor: metricColor(item.value, item.settings, false) }"
             />
           </div>
         </div>
@@ -178,20 +188,28 @@ function sparklinePoints(item: TimeSeries) {
             <path
               d="M 20 100 A 80 80 0 0 1 180 100"
               fill="none"
-              :stroke="metricColor(item.value, item.settings)"
+              :stroke="metricColor(item.value, item.settings, false)"
               stroke-width="14"
               pathLength="100"
               :stroke-dasharray="gaugePercent(item.value, item.settings) + ' 100'"
             />
             <text
+              v-if="formatMetric(item.value, item.settings).length <= 18"
               x="100"
               y="100"
               text-anchor="middle"
-              fill="var(--ui-text-highlighted)"
+              :fill="metricColor(item.value, item.settings)"
               font-weight="600"
               :font-size="Math.min(25, 230 / Math.max(1, formatMetric(item.value, item.settings).length))"
             >{{ formatMetric(item.value, item.settings) }}</text>
           </svg>
+          <p
+            v-if="formatMetric(item.value, item.settings).length > 18"
+            class="break-words text-sm font-semibold"
+            :style="{ color: metricColor(item.value, item.settings) }"
+          >
+            {{ formatMetric(item.value, item.settings) }}
+          </p>
           <p
             class="truncate text-xs text-muted"
             :title="item.label"
@@ -225,7 +243,7 @@ function sparklinePoints(item: TimeSeries) {
     </p>
 
     <p
-      v-if="!compact && type !== 'text' && results.length"
+      v-if="!compact && panelUsesQueries(type) && results.length"
       class="mt-space-md shrink-none text-xs text-dimmed"
     >
       {{ rows.length.toLocaleString('en') }} rows · {{ results.reduce((sum, result) => sum + result.duration, 0) }} ms

@@ -1,10 +1,13 @@
 import { z } from 'zod'
 import { name, queryText } from './common'
 import { languages } from './data-source'
+import { panelImageSourceSchema } from './panel-image'
+import { valueMappingsSchema } from './value-mapping'
 
-export const visualizations = ['line', 'area', 'bar', 'stat', 'gauge', 'bargauge', 'pie', 'table', 'text'] as const
+export const visualizations = ['line', 'area', 'bar', 'stat', 'gauge', 'bargauge', 'pie', 'table', 'text', 'image'] as const
 
 export const fieldAppearanceSchema = z.object({
+  valueMappings: valueMappingsSchema.optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   unit: z.string().max(80).optional(), decimals: z.number().int().min(0).max(8).optional(),
   displayName: z.string().max(500).optional(), width: z.number().min(30).max(3000).optional(),
@@ -15,6 +18,7 @@ export const fieldAppearanceSchema = z.object({
 })
 
 export const panelOptionsSchema = z.object({
+  valueMappings: valueMappingsSchema.optional(),
   unit: z.string().trim().max(80).default('none'),
   decimals: z.number().int().min(0).max(8).default(2),
   min: z.number().finite().optional(),
@@ -23,7 +27,7 @@ export const panelOptionsSchema = z.object({
   legend: z.boolean().default(true),
   legendPlacement: z.enum(['bottom', 'right']).optional(),
   legendMode: z.enum(['list', 'table']).optional(),
-  legendCalculations: z.array(z.enum(['last', 'mean', 'min', 'max', 'sum', 'count'])).max(6).optional(),
+  legendCalculations: z.array(z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count'])).max(7).optional(),
   tooltipMode: z.enum(['single', 'multi']).optional(),
   legendWidth: z.number().min(100).max(600).optional(),
   colorMode: z.enum(['palette', 'fixed', 'thresholds']).optional(),
@@ -44,7 +48,7 @@ export const panelOptionsSchema = z.object({
   rightAxisLabel: z.string().max(120).optional(),
   fill: z.number().min(0).max(100).default(15),
   lineWidth: z.number().min(0).max(6).default(2),
-  reducer: z.enum(['last', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
+  reducer: z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
   thresholds: z.array(z.object({ value: z.number().finite(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).max(10).default([]),
   hiddenFields: z.array(z.string().max(200)).max(100).default([]),
   renameFields: z.record(z.string().max(200), z.string().max(200)).default({}),
@@ -52,6 +56,9 @@ export const panelOptionsSchema = z.object({
   fieldUnits: z.record(z.string().max(200), z.string().max(40)).default({}),
   rightAxisFields: z.array(z.string().max(200)).max(50).default([]),
   displayName: z.string().max(500).optional(),
+  imageSource: panelImageSourceSchema.optional(),
+  imageAlt: z.string().max(500).optional(),
+  imageFit: z.enum(['contain', 'cover']).optional(),
   text: z.string().max(10000).default('')
 })
 
@@ -86,9 +93,15 @@ export const visualizationCatalog = [
   { value: 'bargauge', label: 'Bar gauge', icon: 'i-lucide-chart-bar', description: 'Compare values within a range' },
   { value: 'pie', label: 'Pie chart', icon: 'i-lucide-chart-pie', description: 'Parts of a whole' },
   { value: 'table', label: 'Table', icon: 'i-lucide-table-2', description: 'Inspect individual values' },
+  { value: 'image', label: 'Image', icon: 'i-lucide-image', description: 'Photos, diagrams, and plans' },
   { value: 'text', label: 'Text', icon: 'i-lucide-type', description: 'Notes and context' }
 ] as const
 
 export function defaultPanelOptions(): PanelOptions {
   return panelOptionsSchema.parse({})
+}
+
+/** Static panels render saved content without querying a data source. */
+export function panelUsesQueries(type: Panel['type']) {
+  return type !== 'text' && type !== 'image'
 }

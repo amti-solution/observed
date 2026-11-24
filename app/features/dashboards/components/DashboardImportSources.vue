@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { panelUsesQueries } from '#shared/domain/panel'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Panel } from '#shared/domain/panel'
 import type { DashboardVariable } from '#shared/domain/variable'
@@ -79,7 +80,7 @@ function assign(value: Panel | DashboardVariable, selection: string) {
         Panel sources
       </h3>
       <div
-        v-for="panel in dashboard.panels.filter(item => item.type !== 'text')"
+        v-for="panel in dashboard.panels.filter(item => panelUsesQueries(item.type))"
         :key="panel.id"
         class="space-y-space-sm"
       >

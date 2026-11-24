@@ -169,7 +169,7 @@ test('Grafana appearance retains sections, tall panels, classic palette, legend 
   assert.deepEqual(panel.options?.palette, grafanaPalette)
   assert.equal(panel.options?.legendPlacement, 'right')
   assert.equal(panel.options?.legendMode, 'table')
-  assert.deepEqual(panel.options?.legendCalculations, ['last', 'mean', 'max'])
+  assert.deepEqual(panel.options?.legendCalculations, ['lastNotNull', 'mean', 'max'])
   assert.equal(panel.options?.legendWidth, 280)
   assert.equal(panel.options?.fieldOptions?.load?.color, '#8ab8ff')
   assert.equal(panel.options?.fieldOptions?.load?.unit, 'short')

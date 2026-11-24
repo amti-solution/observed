@@ -1,3 +1,4 @@
+import { grafanaValueMappings } from './grafana-value-mappings'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import type { PanelOptions } from '#shared/domain/panel'
 import { grafanaColor, grafanaPalette, grafanaUnit } from '#shared/utils/import-appearance'
@@ -8,7 +9,7 @@ export function object(value: unknown): Record<string, unknown> {
 export function string(value: unknown) {
   return typeof value === 'string' ? value : ''
 }
-export const grafanaCalculations: Record<string, PanelOptions['reducer']> = { lastNotNull: 'last', last: 'last', mean: 'mean', min: 'min', max: 'max', sum: 'sum', total: 'sum', count: 'count', current: 'last', avg: 'mean' }
+export const grafanaCalculations: Record<string, PanelOptions['reducer']> = { lastNotNull: 'lastNotNull', last: 'last', mean: 'mean', min: 'min', max: 'max', sum: 'sum', total: 'sum', count: 'count', current: 'last', avg: 'mean' }
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
@@ -16,6 +17,7 @@ export function grafanaAppearance(item: Record<string, unknown>, notes: string[]
   const options = defaultPanelOptions()
   options.fill = 0
   const fields = object(object(item.fieldConfig).defaults)
+  options.valueMappings = fields.mappings !== undefined ? grafanaValueMappings(fields.mappings, notes) : grafanaValueMappings([...(Array.isArray(item.valueMaps) ? item.valueMaps : []), ...(Array.isArray(item.rangeMaps) ? item.rangeMaps : [])], notes, true)
   const custom = object(fields.custom)
   const panel = object(item.options)
   const axisDefaults = Array.isArray(item.yaxes) ? item.yaxes.map(object) : []
@@ -79,6 +81,8 @@ export function grafanaAppearance(item: Record<string, unknown>, notes: string[]
     for (const property of Array.isArray(override.properties) ? override.properties.map(object) : []) {
       const value = property.value
       switch (property.id) {
+        case 'mappings': style.valueMappings = grafanaValueMappings(value, notes)
+          break
         case 'unit': style.unit = options.fieldUnits[name] = grafanaUnit(value)
           break
         case 'decimals': if (finite(value)) style.decimals = clamp(Math.round(value), 0, 8)

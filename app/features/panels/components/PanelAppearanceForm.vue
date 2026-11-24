@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Panel } from '#shared/domain/panel'
-import { visualizationCatalog } from '#shared/domain/panel'
+import { visualizationCatalog, panelUsesQueries } from '#shared/domain/panel'
 
 defineProps<{ columns: 12 | 24 }>()
 const draft = defineModel<Panel>({ required: true })
@@ -83,8 +83,13 @@ const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value
           />
         </div>
       </section>
-      <template v-if="draft.type !== 'text'">
+      <PanelImageOptions
+        v-if="draft.type === 'image'"
+        v-model="options"
+      />
+      <template v-if="panelUsesQueries(draft.type)">
         <PanelStandardOptions v-model="options" />
+        <PanelValueMappings v-model="options.valueMappings" />
         <PanelThresholdOptions
           v-model="options"
           :allow-palette="chart"
