@@ -1,6 +1,7 @@
 {
   "name": "observed",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "build": "nuxt build",

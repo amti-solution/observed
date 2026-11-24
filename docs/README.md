@@ -59,3 +59,7 @@ Observed is a dashboard and monitoring application for visualizing metrics, conf
 ## Maintaining documentation
 
 Update the relevant guides, contracts, and examples whenever behavior changes. Run `bun run docs:check` to validate local links, JSON examples against schemas, environment templates, and endpoint coverage. Regenerate the inventory with `bun run audit:architecture --inventory`. Test results apply to the revision and environment tested; they do not guarantee compatibility with every deployment or Grafana dashboard.
+
+## License and attribution
+
+Observed's original code and documentation are proprietary to AMTI. See the [license](../LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.md).

@@ -18,3 +18,7 @@ Open **http://localhost:3000/sign-in** and create the first administrator. Conne
 ## Documentation
 
 Read the **[complete documentation](docs/README.md)** for user, developer, and AI coding agent guides. See the **[Docker guide](docs/installation/docker.md)** for deployment, ports, backups, and recovery.
+
+## License
+
+Observed's original code and documentation are proprietary to AMTI. Use requires prior written permission. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
