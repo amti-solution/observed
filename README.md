@@ -21,4 +21,4 @@ Read the **[complete documentation](docs/README.md)** for user, developer, and A
 
 ## License
 
-Observed's original code and documentation are proprietary to AMTI. Use requires prior written permission. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Observed is proprietary software owned by AMTI. Use requires prior written permission from AMTI. See [LICENSE](LICENSE).

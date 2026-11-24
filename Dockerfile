@@ -25,7 +25,7 @@ ENV NODE_ENV=production \
     NITRO_PORT=3000 \
     TZ=UTC
 COPY --from=build --chown=bun:bun /app/.output ./.output
-COPY --from=build --chown=bun:bun /app/LICENSE /app/THIRD_PARTY_NOTICES.md ./
+COPY --from=build --chown=bun:bun /app/LICENSE ./
 COPY --chown=bun:bun docker/environment.mjs docker/preload.mjs docker/healthcheck.mjs ./docker/
 USER bun
 EXPOSE 3000
