@@ -104,7 +104,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
           await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
         })
       } else if (path === '/users') {
-        await inspectDialog(page, 'Add user', () => page.getByRole('button', { name: 'Add user', exact: true }).click())
+        await inspectDialog(page, 'Add user', () => page.locator('.content-toolbar').getByRole('button', { name: 'Add user', exact: true }).click())
       }
     }
     assert.deepEqual(issues, [])
