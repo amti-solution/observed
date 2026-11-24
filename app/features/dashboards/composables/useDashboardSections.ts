@@ -7,7 +7,7 @@ import { createUuid } from '~/core/utils/create-uuid'
 export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: Ref<boolean>) {
   const sectionOpen = ref(false)
   const sectionId = ref<string>()
-  const sectionForm = reactive({ title: '' })
+  const sectionForm = reactive<{ title: string, width: NonNullable<DashboardSection['width']> }>({ title: '', width: 'full' })
   const collapsedRows = ref<Record<string, boolean>>({})
   watch(editing, () => {
     collapsedRows.value = {}
@@ -21,16 +21,19 @@ export function useDashboardSections(draft: Ref<DashboardDefinition>, editing: R
     editing.value = true
     sectionId.value = section?.id
     sectionForm.title = section?.title ?? 'New row'
+    sectionForm.width = section?.width ?? 'full'
     sectionOpen.value = true
   }
   function saveSection() {
     draft.value = new DashboardLayout(draft.value).normalized()
     const section = draft.value.sections?.find(section => section.id === sectionId.value)
-    if (section) section.title = sectionForm.title.trim()
-    else {
+    if (section) {
+      section.title = sectionForm.title.trim()
+      section.width = sectionForm.width
+    } else {
       const y = Math.max(0, ...draft.value.panels.map(panel => (panel.y ?? 0) + (panel.height ?? 5)), ...draft.value.sections?.map(section => section.y + 1) ?? [])
       draft.value.sections ??= []
-      draft.value.sections.push({ id: createUuid(), title: sectionForm.title.trim(), y, collapsed: false })
+      draft.value.sections.push({ id: createUuid(), title: sectionForm.title.trim(), y, collapsed: false, width: sectionForm.width })
     }
     sectionOpen.value = false
   }

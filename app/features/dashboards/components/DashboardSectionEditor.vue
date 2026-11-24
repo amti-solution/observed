@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import { name } from '#shared/domain/common'
+import { rowWidths, rowWidthItems } from '#shared/domain/dashboard'
 
 const { sectionOpen, sectionId, sectionForm, saveSection } = useDashboardEditor()
-const schema = z.object({ title: name })
+const schema = z.object({ title: name, width: z.enum(rowWidths) })
 </script>
 
 <template>
   <UModal
     v-model:open="sectionOpen"
-    :title="sectionId ? 'Rename row' : 'Add row'"
+    :title="sectionId ? 'Edit row' : 'Add row'"
   >
     <template #body>
       <UForm
@@ -27,7 +28,20 @@ const schema = z.object({ title: name })
             v-model="sectionForm.title"
             class="w-full"
             autofocus
-            placeholder="Strain and displacement"
+            placeholder="Overview metrics"
+          />
+        </UFormField>
+        <UFormField
+          label="Row width"
+          name="width"
+          required
+        >
+          <USelect
+            v-model="sectionForm.width"
+            aria-label="Row width"
+            :items="rowWidthItems"
+            placeholder="Select row width"
+            class="w-full"
           />
         </UFormField>
         <div class="flex justify-end gap-space-sm">

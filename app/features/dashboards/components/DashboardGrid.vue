@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { rowWidthColumns } from '#shared/domain/dashboard'
 import type { DashboardSection } from '#shared/domain/dashboard'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
@@ -33,7 +34,7 @@ function title(section: DashboardSection) {
 function actions(section: DashboardSection) {
   const index = groups.value.filter(group => group.section).findIndex(group => group.section?.id === section.id)
   return [
-    [{ label: 'Add panel to row', icon: 'i-lucide-plus', onSelect: () => emit('add-panel', section.id) }, { label: 'Rename row', icon: 'i-lucide-pencil', onSelect: () => emit('edit-section', section) }],
+    [{ label: 'Add panel to row', icon: 'i-lucide-plus', onSelect: () => emit('add-panel', section.id) }, { label: 'Edit row', icon: 'i-lucide-pencil', onSelect: () => emit('edit-section', section) }],
     [{ label: 'Move row up', icon: 'i-lucide-arrow-up', disabled: index === 0, onSelect: () => emit('move-section', section, -1) }, { label: 'Move row down', icon: 'i-lucide-arrow-down', disabled: index === (props.sections?.length ?? 0) - 1, onSelect: () => emit('move-section', section, 1) }],
     [{ label: 'Remove row, keep panels', icon: 'i-lucide-list-minus', onSelect: () => emit('remove-section', section) }]
   ]
@@ -41,12 +42,16 @@ function actions(section: DashboardSection) {
 </script>
 
 <template>
-  <div class="flex min-w-none flex-col gap-space-md">
+  <div
+    data-row-layout
+    class="grid min-w-none items-start gap-space-md"
+  >
     <section
       v-for="group in groups"
       :key="group.section?.id ?? 'ungrouped'"
       :data-section-id="group.section?.id ?? 'ungrouped'"
       class="min-w-none"
+      :style="{ '--row-columns': rowWidthColumns[group.section?.width ?? 'full'] }"
     >
       <div
         v-if="group.section"

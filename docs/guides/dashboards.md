@@ -23,7 +23,7 @@ On mobile, panels are presented in one column for readability. This presentation
 
 ## Collapsible rows
 
-Rows group panels and collapse through their headings. In edit mode, row menus provide title, ordering, and removal controls. Move panels between rows or to **No row**. Removing a row keeps its panels in the dashboard.
+Rows group panels and collapse through their headings. In edit mode, row menus provide editing, ordering, and removal controls. Choose **Edit row → Row width** to use full width, half, a third, a quarter, or a complementary width. Set two consecutive rows to **Half width** to place them side by side on desktop. Rows keep their own panel layouts and collapse independently. On smaller screens, rows stack at full width without changing their saved desktop layout. Move panels between rows or to **No row**. Removing a row keeps its panels in the dashboard.
 
 Collapsing a row in view mode is temporary. Saving row configuration in edit mode determines its initial state on future visits.
 

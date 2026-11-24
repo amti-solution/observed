@@ -68,3 +68,20 @@ test('compact layout removes empty space and packs panels without overlaps, incl
   assert.equal(panels[1]!.y, 0)
   assert.equal(compacted.sections![1]!.y, 6)
 })
+
+test('row widths survive panel layout, reordering, moving, removal and schema round trips', () => {
+  const dashboard = fixture()
+  dashboard.sections![0]!.width = 'half'
+  dashboard.sections![1]!.width = 'half'
+  const normalized = new DashboardLayout(dashboard).normalized()
+  assert.deepEqual(normalized.sections!.map(section => section.width), ['half', 'half'])
+  assert.deepEqual(dashboardSchema.parse(normalized), normalized)
+  const moved = new DashboardLayout(normalized).withSectionMoved(normalized.sections![1]!.id, -1)
+  assert.equal(moved.sections![0]!.width, 'half')
+  assert.deepEqual(new DashboardLayout(moved).normalized(), moved)
+  const changed = new DashboardLayout(moved).withPanelMoved(moved.panels[0]!.id, moved.sections![1]!.id)
+  assert.ok(changed.sections!.every(section => section.width === 'half'))
+  const removed = new DashboardLayout(changed).withoutSection(changed.sections![0]!.id)
+  assert.equal(removed.sections![0]!.width, 'half')
+  assert.equal(dashboardSchema.safeParse({ ...dashboard, sections: [{ ...dashboard.sections![0], width: 'invalid' }] }).success, false)
+})

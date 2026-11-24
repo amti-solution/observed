@@ -20,7 +20,7 @@ onMounted(async () => {
   grid = GridStack.init({
     column: props.columns ?? 12, cellHeight: props.columns === 24 ? 38 : 65, margin: props.columns === 24 ? 4 : 6, mode: 'float', handle: '.panel-drag-handle',
     disableDrag: !props.editing, disableResize: !props.editing,
-    columnOpts: { columnMax: props.columns ?? 12, breakpoints: [{ w: 700, c: 1 }] },
+    columnOpts: { breakpointForWindow: true, columnMax: props.columns ?? 12, breakpoints: [{ w: 700, c: 1 }] },
     alwaysShowResizeHandle: false, resizable: { handles: 'se' }, acceptWidgets: false
   }, element.value) ?? undefined
   const updateEditing = () => {

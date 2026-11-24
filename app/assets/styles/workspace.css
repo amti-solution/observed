@@ -58,3 +58,10 @@
   .content-toolbar[data-inline] > :first-child { flex-basis: 100%; }
   .content-toolbar[data-inline] > .content-toolbar-actions { width: 100%; justify-content: flex-start; }
 }
+
+/* Row widths share a desktop track; each row retains its own panel coordinates. */
+[data-row-layout] { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  [data-row-layout] { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  [data-row-layout] > section { grid-column: span var(--row-columns, 12); }
+}

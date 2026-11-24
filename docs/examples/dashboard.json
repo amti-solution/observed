@@ -13,7 +13,8 @@
       "id": "33333333-3333-4333-8333-333333333333",
       "title": "Pier P2 sensors",
       "y": 0,
-      "collapsed": false
+      "collapsed": false,
+      "width": "full"
     }
   ],
   "panels": [
