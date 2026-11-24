@@ -11,7 +11,7 @@ const navigation = useAppNavigation()
     :toggle="false"
     :default-size="15"
     :collapsed-size="3.5"
-    :ui="{ root: 'font-heading group/sidebar min-h-none min-w-sidebar-rail max-w-sidebar bg-default lg:data-[collapsed=false]:min-w-sidebar', header: 'hidden', body: 'p-space-sm lg:overflow-hidden', content: 'max-w-sidebar border-e border-default', footer: 'border-t border-default p-space-sm pb-safe' }"
+    :ui="{ root: 'font-heading group/sidebar min-h-none min-w-sidebar-rail max-w-sidebar bg-default lg:data-[collapsed=false]:min-w-sidebar', header: 'hidden', body: 'px-space-sm py-space-sm lg:overflow-hidden', content: 'max-w-sidebar border-e border-default', footer: 'border-t border-default px-space-sm py-space-sm pb-safe' }"
   >
     <template #default="{ collapsed: isCollapsed }">
       <UNavigationMenu
@@ -25,7 +25,7 @@ const navigation = useAppNavigation()
     </template>
     <template #footer="{ collapsed: isCollapsed }">
       <div
-        class="grid justify-items-center gap-space-xs"
+        class="grid w-full justify-items-center gap-space-xs"
         :class="isCollapsed ? '' : 'grid-cols-pair'"
       >
         <UColorModeButton
