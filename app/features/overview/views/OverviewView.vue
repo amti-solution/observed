@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime, formatTime } from '~/core/utils/date-time'
+
 const { greeting, canViewDashboards, canViewAlerts, canCreateDashboard, canCreateAlert, sources, dashboardsStatus, dashboardsError, refreshDashboards, alertsStatus, alertsError, refreshAlerts, recent, active, attention, activity, activityLoading, sourceNames, alertState, summaries } = useOverview()
 const quickAccessItems = computed(() => [
   ...(canCreateDashboard.value ? [{ label: 'New dashboard', disabled: !sources.value.length, icon: 'i-lucide-panels-top-left', to: '/dashboards/new' }] : []),
@@ -243,9 +245,9 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
                 </div>
                 <time
                   :datetime="item.occurredAt"
-                  :title="new Date(item.occurredAt).toLocaleString('en')"
+                  :title="formatDateTime(item.occurredAt)"
                   class="shrink-none text-xs text-dimmed"
-                >{{ new Date(item.occurredAt).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' }) }}</time>
+                >{{ formatTime(item.occurredAt, { hour: '2-digit', minute: '2-digit' }) }}</time>
               </NuxtLink>
             </li>
           </ul>

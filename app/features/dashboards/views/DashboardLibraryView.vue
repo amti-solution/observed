@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDate } from '~/core/utils/date-time'
+
 import type { TableColumn } from '@nuxt/ui'
 import type { Dashboard } from '#shared/domain/dashboard'
 
@@ -117,7 +119,7 @@ useErrorToast(() => loadError.value || sourcesError.value || (!open.value && !re
           </div>
         </template>
         <template #updatedAt-cell="{ row }">
-          <span class="whitespace-nowrap">{{ new Date(row.original.updatedAt).toLocaleDateString('en') }}</span>
+          <span class="whitespace-nowrap">{{ formatDate(row.original.updatedAt) }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu

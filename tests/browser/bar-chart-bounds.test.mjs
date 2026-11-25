@@ -15,6 +15,7 @@ test('dense large-value bars stay inside the plot with readable ticks, explicit 
     const now = Date.now()
     await context.route('**/api/observe/**', (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       if (path === 'dashboards/' + dashboard.id) {
         if (custom) Object.assign(dashboard.panels[0].options, { min: 3_000_000, max: 3_200_000 })
         return route.fulfill({ json: dashboard })

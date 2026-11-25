@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { formatDateTime, getTimeZone } from '~/core/utils/date-time'
+
+import { parseZonedDateTime, zonedDateTimeInput } from '#shared/utils/time-zone'
 import { queryWindow } from '#shared/utils/query-interpolation'
 import { ranges } from '#shared/domain/query'
 import type { QueryRequest } from '#shared/domain/query'
@@ -11,19 +14,14 @@ const start = ref('')
 const stop = ref('')
 const error = ref('')
 const label = computed(() => from.value && to.value
-  ? new Date(from.value).toLocaleString('en') + ' — ' + new Date(to.value).toLocaleString('en')
+  ? formatDateTime(from.value) + ' — ' + formatDateTime(to.value)
   : ranges.find(item => item.value === range.value)?.label ?? 'Time range')
-function localDateTime(value: string) {
-  const date = new Date(value)
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-  return local.toISOString().slice(0, 19)
-}
 watch(open, (value) => {
   if (!value) return
   error.value = ''
   const window = queryWindow({ range: range.value, from: from.value, to: to.value })
-  start.value = localDateTime(window.start)
-  stop.value = localDateTime(window.stop)
+  start.value = zonedDateTimeInput(window.start, getTimeZone())
+  stop.value = zonedDateTimeInput(window.stop, getTimeZone())
 })
 function relative(value: QueryRequest['range']) {
   range.value = value
@@ -33,10 +31,10 @@ function relative(value: QueryRequest['range']) {
 }
 function absolute() {
   error.value = ''
-  const first = new Date(start.value).getTime()
-  const last = new Date(stop.value).getTime()
+  const first = parseZonedDateTime(start.value, getTimeZone())
+  const last = parseZonedDateTime(stop.value, getTimeZone())
   if (!Number.isFinite(first) || !Number.isFinite(last) || first >= last) {
-    error.value = 'Select a start time before the end time.'
+    error.value = 'Select valid times in the configured time zone, with the start before the end.'
     return
   }
   if (last - first > 366 * 86400_000) {
@@ -118,7 +116,7 @@ function absolute() {
             />
           </button>
           <p class="mt-space-xs border-t border-default px-space-md pt-space-sm text-xs text-dimmed">
-            Browser timezone · {{ Intl.DateTimeFormat('en').resolvedOptions().timeZone }}
+            Time zone · {{ getTimeZone() }}
           </p>
         </div>
       </div>

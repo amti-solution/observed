@@ -11,6 +11,7 @@ test('authentication controls fit all supported viewport sizes', async () => {
       const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } })
       await ctx.route('**/api/observe/**', (route) => {
         const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+        if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
         if (path === 'auth/session') return route.fulfill({ json: { user: null, canRefresh: false } })
         if (path === 'auth/config') return route.fulfill({ json: { setupRequired: scenario === 'setup', providers: scenario === 'providers' ? ['google', 'microsoft'] : [] } })
         return route.fulfill({ status: 401, json: { statusMessage: 'Authentication required' } })

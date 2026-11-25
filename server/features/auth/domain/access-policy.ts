@@ -1,7 +1,7 @@
 import type { Role } from '#shared/domain/auth'
 
 export function isPublicAuthRoute(path: string, method: string) {
-  return (method === 'GET' && (path === 'auth/config' || path === 'auth/session' || /^auth\/oauth\/(google|microsoft)(\/callback)?$/.test(path)))
+  return (method === 'GET' && (path === 'auth/config' || path === 'auth/time-zone' || path === 'auth/session' || /^auth\/oauth\/(google|microsoft)(\/callback)?$/.test(path)))
     || (method === 'POST' && ['auth/sign-in', 'auth/setup', 'auth/refresh', 'auth/sign-out'].includes(path))
 }
 

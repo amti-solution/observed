@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDate } from '~/core/utils/date-time'
+
 import type { Dashboard } from '#shared/domain/dashboard'
 
 defineProps<{ dashboard: Dashboard }>()
@@ -28,7 +30,7 @@ defineProps<{ dashboard: Dashboard }>()
     <time
       :datetime="dashboard.updatedAt"
       class="hidden shrink-none text-xs text-dimmed sm:block"
-    >{{ new Date(dashboard.updatedAt).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' }) }}</time>
+    >{{ formatDate(dashboard.updatedAt, { month: 'short', day: 'numeric', year: 'numeric' }) }}</time>
     <UIcon
       name="i-lucide-arrow-up-right"
       class="size-icon-sm shrink-none text-dimmed"

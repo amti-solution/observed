@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 import type { AuthSession } from '#shared/domain/auth'
 
 const props = defineProps<{ sessions: AuthSession[], busy?: boolean, loading?: boolean }>()
@@ -51,7 +53,7 @@ watch(() => props.sessions.length, (total) => {
             </p>
           </div>
           <template #details>
-            Started {{ new Date(session.createdAt).toLocaleString('en') }}
+            Started {{ formatDateTime(session.createdAt) }}
           </template>
           <template #actions>
             <UButton

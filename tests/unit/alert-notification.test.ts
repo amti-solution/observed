@@ -9,7 +9,7 @@ test('multipart firing and recovery email identify the alert, source, value, thr
   for (const state of ['firing', 'normal'] as const) {
     const message = formatAlertNotification(rule, { state, value: 0.625, time }, 'Sensor measurements')
     assert.match(message.subject, state === 'firing' ? /\[Observed\] Firing:/ : /\[Observed\] Recovered:/)
-    for (const detail of ['Source: Sensor measurements', 'Current value: 0.625', 'Threshold: > 0.5', '20 Nov 2026, 08:42:00 UTC+07:00', 'Severity: Warning', 'Check the tilt sensor.']) assert.ok(message.text.includes(detail))
+    for (const detail of ['Source: Sensor measurements', 'Current value: 0.625', 'Threshold: > 0.5', '20 Nov 2026, 01:42:00 UTC', 'Severity: Warning', 'Check the tilt sensor.']) assert.ok(message.text.includes(detail))
     assert.ok(message.html.includes('<!doctype html>'))
     assert.ok(message.html.includes('Sensor measurements'))
     assert.ok(message.html.includes(state === 'firing' ? 'Firing' : 'Recovered'))
@@ -30,7 +30,7 @@ test('all operators, null readings, omitted details and event timezone remain ex
   for (const [operator, symbol] of [['gt', '>'], ['gte', '≥'], ['lt', '<'], ['lte', '≤']] as const) {
     const message = formatAlertNotification({ name: 'Tilt', operator, threshold: 0 }, { state: 'normal', value: null, time: '2026-08-19T18:05:06Z' }, 'Measurements')
     assert.ok(message.text.includes(`Threshold: ${symbol} 0`))
-    assert.ok(message.text.includes('20 Aug 2026, 01:05:06 UTC+07:00'))
+    assert.ok(message.text.includes('19 Aug 2026, 18:05:06 UTC'))
     assert.ok(message.text.includes('Current value: —'))
     assert.ok(!message.text.includes('Severity:'))
     assert.ok(!message.html.includes('Details'))
@@ -51,4 +51,12 @@ test('example emails use the shared layout with a clear label instead of an inje
     assert.ok(!message.html.includes('<img'))
   }
   assert.ok(!live.html.includes('Example notification.'))
+})
+
+test('email firing and recovery use the configured display time zone', () => {
+  for (const state of ['firing', 'normal'] as const) {
+    const message = formatAlertNotification(rule, { state, value: 0.625, time }, 'Measurements', { timeZone: 'Asia/Jakarta' })
+    assert.ok(message.text.includes('20 Nov 2026, 08:42:00 Asia/Jakarta'))
+    assert.ok(message.html.includes('20 Nov 2026, 08:42:00 Asia/Jakarta'))
+  }
 })

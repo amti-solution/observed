@@ -12,6 +12,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
     let queries = 0
     await context.route('**/api/observe/**', async (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       if (path === 'auth/session') return route.fulfill({ json: { user: { id: crypto.randomUUID(), name: 'Engineer', role: 'admin', enabled: true }, canRefresh: false } })
       if (path === 'dashboards') return route.fulfill({ json: [dashboard] })
       if (path === 'dashboards/' + dashboard.id) {

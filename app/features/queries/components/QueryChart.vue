@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import type { TimeSeries } from '~/features/queries/utils/visualization'
@@ -71,7 +73,7 @@ onBeforeUnmount(() => observer?.disconnect())
               v-if="hasTime && points[0]"
               class="font-semibold text-highlighted"
             >
-              {{ new Date(Number(points[0].xValue)).toLocaleString('en') }}
+              {{ formatDateTime(Number(points[0].xValue)) }}
             </p>
             <div
               v-for="(point, index) in points.filter(point => !fieldAppearance(point.datum.field, options).hideTooltip)"

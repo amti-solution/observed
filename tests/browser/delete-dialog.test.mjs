@@ -14,6 +14,7 @@ test('all resource delete dialogs share a distinct compact confirmation layout',
     const user = { id: randomUUID(), name: 'Bridge engineer', email: 'engineer@example.test', role: 'editor', enabled: true }
     await context.route('**/api/observe/**', (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: {"items":[],"events":[],"unread":0,"cursor":"0"}\n\n' })
       const records = {
         'auth/session': { user: admin, canRefresh: false }, 'data-sources': [state.source], 'smtp-accounts/options': [state.first],

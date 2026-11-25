@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
@@ -124,7 +126,7 @@ useDataSourceRequirement(canWrite)
           <p
             v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
             class="mt-space-xs text-xs text-muted"
-            :title="'Muted until ' + new Date(row.original.muteUntil).toLocaleString('en')"
+            :title="'Muted until ' + formatDateTime(row.original.muteUntil)"
           >
             Notifications muted
           </p>
@@ -146,9 +148,9 @@ useDataSourceRequirement(canWrite)
             </div>
             <time
               :datetime="row.original.evaluation.time"
-              :title="new Date(row.original.evaluation.time).toLocaleString('en')"
+              :title="formatDateTime(row.original.evaluation.time)"
               class="mt-space-xs block text-xs text-muted"
-            >{{ new Date(row.original.evaluation.time).toLocaleString('en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</time>
+            >{{ formatDateTime(row.original.evaluation.time, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</time>
           </template>
           <span
             v-else

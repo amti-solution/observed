@@ -11,6 +11,7 @@ async function home(browser, options = {}) {
   const user = { id: randomUUID(), name: configuration.name ?? 'Jordan Engineer', email: 'home@example.test', enabled: true, realtimeAlertToasts: false, role: configuration.role, ...(configuration.permissions ? { permissions: configuration.permissions } : {}) }
   await context.route('**/api/observe/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
     if (configuration.failed && ['dashboards', 'alert-rules'].includes(path)) return route.fulfill({ status: 503, json: { statusMessage: 'Temporarily unavailable' } })
     const notification = { items: configuration.events ?? [], events: [], unread: 0, cursor: '0' }
     if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(notification) + '\n\n' })

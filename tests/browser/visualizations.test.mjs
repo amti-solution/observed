@@ -14,7 +14,9 @@ test('workspace pages, nine visualizations and panel editor fit their containers
     let sourceRequests = 0
     original.panels = types.map((type, index) => ({ ...original.panels[0], id: crypto.randomUUID(), title: ['Host CPU usage', 'Host memory usage', 'Incoming requests', 'Resource allocation', 'CPU utilization', 'Memory utilization', 'Storage pools', 'Host metrics', 'Operations notes'][index], type, x: index % 3 * 8, y: Math.floor(index / 3) * 8, span: 8, height: 8, options, query: 'fixture_' + type, additionalQueries: [] }))
     await context.route('**/api/observe/**', async (route) => {
-      const path = new URL(route.request().url()).pathname.replace('/api/observe/', ''), body = route.request().postDataJSON()
+      const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
+      const body = route.request().postDataJSON()
       if (path === 'auth/session') return route.fulfill({ json: { user: { id: '32bb0196-d9cd-4cfa-9b78-7d09c21f0fdc', name: 'Admin', email: 'admin@example.test', role: 'admin', enabled: true, hasPassword: true, createdAt: new Date().toISOString(), lastSignInAt: null }, canRefresh: false } })
       if (path === 'data-sources') {
         sourceRequests++

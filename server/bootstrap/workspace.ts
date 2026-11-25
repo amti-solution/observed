@@ -35,7 +35,7 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
   const diagnostics = new DashboardDiagnostics(input => dataSources.query(input), input => variables.resolve(input))
   const dashboards = new DashboardService(repository, dataSources, new DashboardJsonImporter(), variables, diagnostics)
   const notifications = new NotificationService(new PostgresNotificationRepository(database))
-  const alerts = new AlertService(repository, dataSources, email, new SystemClock())
+  const alerts = new AlertService(repository, dataSources, email, new SystemClock(), configuration.timeZone)
   const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = new PostgresAuthenticationRepository(database)
   const auth = new AuthService(authenticationRepository, new ScryptPasswordHasher(), new JwtAccessTokens(configuration.secretKey), configuration.allowOAuthSignup, permissions)

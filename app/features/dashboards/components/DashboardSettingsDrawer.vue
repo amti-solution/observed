@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 import type { DashboardVariable } from '#shared/domain/variable'
 
 const { data: sources } = useDataSources()
@@ -222,7 +224,7 @@ useErrorToast(() => settings.value ? error.value || settingsError.value : '')
               <p class="text-sm font-medium">
                 Version {{ version.snapshot.revision || 1 }}
               </p><p class="mt-space-xs text-xs text-muted">
-                {{ new Date(version.updatedAt).toLocaleString('en') }}
+                {{ formatDateTime(version.updatedAt) }}
               </p>
             </div>
             <UButton

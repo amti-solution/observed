@@ -12,6 +12,7 @@ async function fixture(browser, definition, readings = [40, 70, 90]) {
   const issues = []
   await context.route('**/api/observe/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+    if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
     if (path === 'auth/session') return route.fulfill({ json: { user: { id: randomUUID(), name: 'Editor', email: 'editor@example.test', role: 'admin', enabled: true }, canRefresh: false } })
     if (path === 'data-sources') return route.fulfill({ json: [state.source] })
     if (path === 'dashboards') return route.fulfill({ json: [saved] })

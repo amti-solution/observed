@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 const { historyOpen, editing } = useAlertRules()
 </script>
 
@@ -19,7 +21,7 @@ const { historyOpen, editing } = useAlertRules()
       >
         <div>
           <p class="text-xs text-muted">
-            {{ new Date(evaluation.time).toLocaleString('en') }}
+            {{ formatDateTime(evaluation.time) }}
           </p><p
             v-if="evaluation.value !== null"
             class="mt-space-xs text-sm text-highlighted"

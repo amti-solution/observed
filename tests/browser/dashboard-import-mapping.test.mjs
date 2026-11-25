@@ -15,6 +15,7 @@ test('import errors identify variables and panels, mapping edits invalidate diag
     let phase = 'variable-error', writes = 0
     await context.route('**/api/observe/**', (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: {"items":[],"events":[],"unread":0,"cursor":"0"}\n\n' })
       if (path === 'dashboard-imports/preview') return route.fulfill({ json: { dashboard: definition, warnings: [] } })
       if (path === 'dashboard-imports/check') {

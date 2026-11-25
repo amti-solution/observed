@@ -30,6 +30,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
     let signedIn = false
     await context.route('**/api/observe/**', (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       if (path === 'auth/session') return route.fulfill({ json: { user: signedIn ? { id: state.source.id, name: 'Engineer', email: 'engineer@example.test', role: 'admin', enabled: true, hasPassword: true } : null, canRefresh: false } })
       if (path === 'auth/config') return route.fulfill({ json: { setupRequired: false, providers: [] } })
       if ((path === 'smtp-accounts' || path === 'smtp-accounts/options')) return route.fulfill({ json: [state.first] })
@@ -118,6 +119,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
       await context.route('**/api/observe/**', (route) => {
         const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+        if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
         if (path === 'auth/session') return route.fulfill({ json: { user: null, canRefresh: false } })
         if (path === 'auth/config') return route.fulfill({ json: { setupRequired: scenario === 'setup', providers: ['google', 'microsoft'] } })
         return route.fulfill({ status: 401, json: { statusMessage: 'Email or password is incorrect' } })

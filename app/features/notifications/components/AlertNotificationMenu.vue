@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 const { snapshot, loading, busy, markRead } = useAlertNotifications()
 const open = ref(false)
 const operators = { gt: '>', gte: '≥', lt: '<', lte: '≤' }
@@ -95,7 +97,7 @@ const number = (value: number | null) => value === null ? '—' : new Intl.Numbe
                 <time
                   :datetime="item.occurredAt"
                   class="block text-xs text-dimmed"
-                >{{ new Date(item.occurredAt).toLocaleString('en') }}</time>
+                >{{ formatDateTime(item.occurredAt) }}</time>
                 <UButton
                   v-if="!item.readAt"
                   label="Mark as read"

@@ -5,8 +5,6 @@ import type { EmailMessage } from '~~/server/domain/ports'
 
 const operators = { gt: '>', gte: '≥', lt: '<', lte: '≤' } as const
 const numbers = new Intl.NumberFormat('en', { maximumSignificantDigits: 6 })
-const dates = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' })
-const times = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
 const singleLine = (value: string) => value.replace(/\s+/g, ' ').trim()
 
 /** Multipart email content. User-controlled values are never inserted as raw HTML or headers. */
@@ -14,7 +12,7 @@ export function formatAlertNotification(
   rule: Pick<AlertRuleInput, 'name' | 'summary' | 'severity' | 'operator' | 'threshold'>,
   evaluation: Pick<AlertEvaluation, 'state' | 'value' | 'time'>,
   sourceName: string,
-  options: { example?: boolean } = {}
+  options: { example?: boolean, timeZone?: string } = {}
 ): EmailMessage {
   const firing = evaluation.state === 'firing'
   const status = firing ? 'Firing' : 'Recovered'
@@ -23,7 +21,11 @@ export function formatAlertNotification(
   const value = evaluation.value === null ? '—' : numbers.format(evaluation.value)
   const threshold = `${operators[rule.operator]} ${numbers.format(rule.threshold)}`
   const source = singleLine(sourceName)
-  const eventTime = dates.format(new Date(evaluation.time)) + ', ' + times.format(new Date(evaluation.time)) + ' UTC+07:00'
+  const timeZone = options.timeZone ?? 'UTC'
+  const date = new Date(evaluation.time)
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone, day: '2-digit', month: 'short', year: 'numeric' }).format(date)
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(date)
+  const eventTime = `${day}, ${time} ${timeZone}`
   const severity = rule.severity ? rule.severity[0]!.toUpperCase() + rule.severity.slice(1) : undefined
   const summary = rule.summary?.trim() || undefined
   const rows = [['Alert', title], ['Source', source], ['Current value', value], ['Threshold', threshold], ['Event time', eventTime], ...(severity ? [['Severity', severity]] : [])]

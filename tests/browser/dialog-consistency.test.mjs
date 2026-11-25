@@ -12,6 +12,7 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
     const admin = { id: crypto.randomUUID(), name: 'Engineer', email: 'engineer@example.test', role: 'admin', enabled: true, hasPassword: true }
     await context.route('**/api/observe/**', async (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       const records = {
         'auth/session': { user: admin, canRefresh: false },
         'auth/providers': [], 'auth/sessions': [],
@@ -119,6 +120,7 @@ test('empty SMTP account and user lists open their creation forms on desktop and
     const context = await browser.newContext()
     await context.route('**/api/observe/**', (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+      if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'UTC' } })
       const notifications = { items: [], events: [], unread: 0, cursor: '0' }
       if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(notifications) + '\n\n' })
       const records = { 'auth/session': { user: { id: crypto.randomUUID(), name: 'Administrator', email: 'admin@example.test', role: 'admin', enabled: true }, canRefresh: false }, 'notifications': notifications }

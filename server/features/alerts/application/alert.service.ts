@@ -7,7 +7,7 @@ import { evaluateThreshold } from '~~/server/features/alerts/application/evaluat
 import { deliverAlertEmails } from './alert-email-delivery'
 
 export class AlertService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly email: EmailAccess, private readonly clock: Clock) {}
+  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly email: EmailAccess, private readonly clock: Clock, private readonly timeZone = 'UTC') {}
 
   get(id: string) { return this.repository.get('alertRules', id) }
 
@@ -69,7 +69,7 @@ export class AlertService {
         }
         if (rule.smtpAccountId && rule.emailRecipients?.length) {
           const source = (await this.dataSources.listSources()).find(source => source.id === rule.dataSourceId)
-          const delivery = await deliverAlertEmails(rule, evaluation, source?.name ?? rule.dataSourceId, this.email)
+          const delivery = await deliverAlertEmails(rule, evaluation, source?.name ?? rule.dataSourceId, this.email, this.timeZone)
           notifiedRecipients = delivery.notifiedRecipients
           if (delivery.deliveryError) evaluation.deliveryError = delivery.deliveryError
         } else notifiedRecipients = []

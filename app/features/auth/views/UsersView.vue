@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/core/utils/date-time'
+
 import type { TableColumn } from '@nuxt/ui'
 import type { AuthUser } from '#shared/domain/auth'
 import { userInputSchema } from '#shared/domain/auth'
@@ -79,7 +81,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
           />
         </template>
         <template #lastSignInAt-cell="{ row }">
-          <span class="whitespace-nowrap text-xs text-muted">{{ row.original.lastSignInAt ? new Date(row.original.lastSignInAt).toLocaleString('en') : 'Never' }}</span>
+          <span class="whitespace-nowrap text-xs text-muted">{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : 'Never' }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu

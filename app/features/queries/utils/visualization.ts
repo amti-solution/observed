@@ -1,3 +1,4 @@
+import { formatDateTime, formatTime } from '~/core/utils/date-time'
 import type { Cell, QueryResponse } from '#shared/domain/query'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import type { PanelOptions } from '#shared/domain/panel'
@@ -96,7 +97,7 @@ export function formatMetric(value: Cell | undefined, options: PanelOptions) {
   if (['dateTimeAsIso', 'dateTimeAsUS', 'dateTimeAsSystem', 'dateTimeAsIsoNoDate'].includes(options.unit)) {
     const date = new Date(value)
     if (!Number.isFinite(date.getTime())) return fixed(value)
-    return options.unit === 'dateTimeAsIso' ? date.toISOString() : options.unit === 'dateTimeAsIsoNoDate' ? date.toLocaleTimeString('en') : date.toLocaleString('en')
+    return options.unit === 'dateTimeAsIso' ? date.toISOString() : options.unit === 'dateTimeAsIsoNoDate' ? formatTime(date) : formatDateTime(date)
   }
   if (options.unit === 'short') {
     const scale = value === 0 ? 0 : Math.max(0, Math.min(4, Math.floor(Math.log10(Math.abs(value)) / 3)))
@@ -141,7 +142,7 @@ export function metricColor(value: unknown, options: PanelOptions, useMappings =
 export function formatTableCell(key: string, value: unknown, options: PanelOptions) {
   const mapping = findValueMapping(value, fieldMetricOptions(key, options).valueMappings)
   if (mapping?.text !== undefined) return mapping.text
-  if (typeof value === 'string' && /^(?:_time|time)$/i.test(key) && Number.isFinite(Date.parse(value))) return new Date(value).toLocaleString('en')
+  if (typeof value === 'string' && /^(?:_time|time)$/i.test(key) && Number.isFinite(Date.parse(value))) return formatDateTime(value)
   if (typeof value !== 'number') return value === null || value === undefined ? '—' : String(value)
   return formatMetric(value, fieldMetricOptions(key, options))
 }

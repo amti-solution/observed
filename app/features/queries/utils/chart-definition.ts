@@ -1,3 +1,4 @@
+import { formatDateTime } from '~/core/utils/date-time'
 import { areaY, barY, defineChart, group, lineY } from '@tanstack/charts'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleBand } from '@tanstack/charts/scales/band'
@@ -61,7 +62,7 @@ export function buildChartDefinition(series: TimeSeries[], type: 'line' | 'area'
       x: {
         scale: type === 'bar' ? scaleBand<number>().domain(xValues).padding(0.2) : scaleLinear().domain(bounds ? [bounds.min, bounds.max] : [0, 1]),
         nice: false,
-        axis: small ? false : { tickLabels, ticks: { ...(type === 'bar' ? { values: bandTicks } : { count: tickCount }), format: (value: number) => hasTime ? new Date(value).toLocaleString('en', bounds && bounds.max - bounds.min >= 86400_000 ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : String(value) } }
+        axis: small ? false : { tickLabels, ticks: { ...(type === 'bar' ? { values: bandTicks } : { count: tickCount }), format: (value: number) => hasTime ? formatDateTime(value, bounds && bounds.max - bounds.min >= 86400_000 ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : String(value) } }
       },
       y: { scale: scaleLinear().domain(numericDomain(primaryRows, settings, type === 'bar' || type === 'area')), nice: settings.max === undefined, grid: true, axis: { tickLabels, label: small ? undefined : settings.axisLabel, ticks: { count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))), format: (value: number) => formatMetric(value, settings) } } },
       secondary: { channel: 'y', side: 'right', scale: scaleLinear().domain(numericDomain(secondaryRows, secondarySettings, type === 'bar' || type === 'area')), nice: true, axis: secondaryRows.length && !small ? { tickLabels, label: settings.rightAxisLabel, ticks: { count: 4, format: (value: number) => formatMetric(value, secondarySettings) } } : false }
