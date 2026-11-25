@@ -25,3 +25,9 @@ Update Zod schemas, services, repositories/migrations, clients, and UI as one co
 Run the relevant [checks](testing.md). Update affected user guides, API/environment references, and examples. Regenerate the inventory after source changes. Inspect the diff for secrets, generated builds, backups, production credentials in fixtures, and unrelated files.
 
 Separate commits by logical change, such as domain/API, UI, tests, and documentation. Describe the resulting behavior. Do not invent test results or report skipped checks as passed. Push/deploy only when authorized by the task owner.
+
+## Dependency installation
+
+The project installs the official Nuxt Icon package without a local dependency patch. Keep `bun.lock` committed and verify dependency changes with `bun install --frozen-lockfile` and `bun run build` in a clean checkout. The Dockerfile uses the same lockfile without requiring a patches directory.
+
+Nuxt Icon 2.6.3 may emit `NDT_DEP_0005` during preparation and build because its DevTools tab uses the deprecated `addCustomTab` API. Nuxt DevTools v4 retains a compatibility shim; this warning does not fail installation or the production build. Track the [upstream migration](https://nuxt.com/modules/devtools/module-migration#ndt_dep_0005) when updating the dependency rather than modifying installed packages or suppressing warnings.
