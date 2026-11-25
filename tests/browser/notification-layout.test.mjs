@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 
-test('compact inbox groups values, preserves read actions and fits long notifications on mobile', async () => {
+test('classic inbox preserves notification content and read actions without mobile overflow', async () => {
   const browser = await chromium.launch(launchOptions)
   try {
     for (const width of [1440, 390, 320]) {
@@ -32,15 +32,14 @@ test('compact inbox groups values, preserves read actions and fits long notifica
       const panel = page.getByRole('region', { name: 'Alert notifications' })
       await panel.getByText('Deck displacement', { exact: true }).waitFor()
       assert.equal(await panel.locator('li').count(), 2)
-      assert.equal(await panel.getByText('Current value', { exact: true }).count(), 2)
+      assert.equal(await panel.getByText('Current 0.018583', { exact: true }).count(), 1)
+      assert.equal(await panel.locator('dl, [data-slot=badge]').count(), 0)
       const bounds = await panel.evaluate(element => ({ width: element.clientWidth, scroll: element.scrollWidth, right: element.getBoundingClientRect().right }))
       assert.ok(bounds.scroll <= bounds.width + 1 && bounds.right <= width, JSON.stringify(bounds))
       const first = panel.getByRole('listitem').first()
-      const values = await first.locator('dl > div').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
-      assert.equal(values[0], values[1])
       await page.screenshot({ path: '/tmp/observed-inbox-layout-' + width + '.png' })
       await first.getByRole('button', { name: 'Mark as read', exact: true }).click()
-      await first.getByText('Read', { exact: true }).waitFor()
+      await first.getByRole('button', { name: 'Mark as read', exact: true }).waitFor({ state: 'hidden' })
       await panel.getByRole('button', { name: 'Mark all read', exact: true }).click()
       await panel.getByRole('button', { name: 'Mark as read', exact: true }).waitFor({ state: 'hidden' })
       assert.deepEqual(errors, [])
