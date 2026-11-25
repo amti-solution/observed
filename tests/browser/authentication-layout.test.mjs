@@ -24,6 +24,17 @@ test('authentication controls fit all supported viewport sizes', async () => {
       await page.goto(baseUrl + '/sign-in', { waitUntil: 'load' })
       await page.getByRole('heading', { name: scenario === 'setup' ? 'Set up Observed' : 'Welcome back.', exact: true }).waitFor()
       await page.evaluate(() => document.fonts.ready)
+      if (scenario === 'local') {
+        await page.locator('[data-signal]').evaluateAll(elements => Promise.all(elements.flatMap(element => element.getAnimations().map(animation => animation.finished))))
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 })
+          await page.screenshot({ path: '/tmp/observed-auth-redesign-' + width + '.png' })
+        }
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        const signals = await page.locator('[data-signal]').evaluateAll(elements => elements.map(element => ({ animation: getComputedStyle(element).animationName, offset: getComputedStyle(element).strokeDashoffset })))
+        assert.ok(signals.length > 0 && signals.every(signal => signal.animation === 'none' && signal.offset === '0px'))
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+      }
       for (const [width, height] of viewports) {
         await page.setViewportSize({ width, height })
         await page.waitForTimeout(70)

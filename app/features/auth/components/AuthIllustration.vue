@@ -1,121 +1,197 @@
 <template>
   <svg
     class="auth-illustration"
-    viewBox="0 0 520 300"
+    viewBox="0 0 640 340"
     fill="none"
     aria-hidden="true"
     focusable="false"
   >
+    <defs>
+      <linearGradient
+        id="auth-structure-surface"
+        x1="100"
+        y1="60"
+        x2="520"
+        y2="310"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop
+          stop-color="currentColor"
+          stop-opacity="0.08"
+        />
+        <stop
+          offset="1"
+          stop-color="currentColor"
+          stop-opacity="0.01"
+        />
+      </linearGradient>
+    </defs>
     <g
       class="auth-diagram-soft"
       stroke="currentColor"
+      stroke-width="1"
     >
-      <circle
-        cx="260"
-        cy="150"
-        r="113"
-      />
-      <circle
-        cx="260"
-        cy="150"
-        r="85"
-        stroke-dasharray="4 8"
-      />
-      <ellipse
-        cx="260"
-        cy="150"
-        rx="180"
-        ry="62"
-        transform="rotate(-25 260 150)"
-      />
-      <ellipse
-        cx="260"
-        cy="150"
-        rx="180"
-        ry="62"
-        transform="rotate(25 260 150)"
-      />
-      <path d="M40 150h440M260 16v268" />
+      <path d="M20 252 320 80 620 252 320 332Z M80 286 380 114 M140 320 440 148 M200 320 500 148 M260 320 560 148 M80 218 380 390 M140 184 440 356 M200 150 500 322 M260 116 560 288" />
     </g>
     <g
-      class="auth-diagram-node"
+      stroke="currentColor"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path
+        d="m116 230 145-84 268 153-145 84Z"
+        transform="translate(0 -58)"
+        fill="url(#auth-structure-surface)"
+        stroke-opacity="0.16"
+      />
+      <g
+        class="auth-diagram-node"
+        stroke-width="1.5"
+      >
+        <path d="M128 214 390 63 530 144 268 295Z M128 214v15l140 81 262-151v-15 M268 295v15" />
+        <path d="M196 175v-85l43-25v85 M411 204V119l43-25v85 M196 90l43 25 M196 131l43 25 M411 119l43 25 M411 160l43 25" />
+        <path
+          d="M128 214 196 90 268 295 M239 65l72 205 M342 252l69-133 72 126 M454 94l76 50"
+          stroke-opacity="0.5"
+        />
+        <path
+          d="m144 205 140 81 M181 184l140 81 M218 162l140 81 M255 141l140 81 M292 120l140 81 M329 99l140 81 M366 78l140 81"
+          stroke-opacity="0.2"
+        />
+        <path
+          d="M196 217v57l18 10 25-14v-27 M411 248v45l18 10 25-14v-65 M214 227v57 M429 238v65"
+          stroke-opacity="0.35"
+        />
+      </g>
+      <g
+        stroke-opacity="0.35"
+        stroke-dasharray="3 5"
+      >
+        <path d="M196 90V36H88 M342 252v60h162 M454 144h104V80" />
+      </g>
+      <g>
+        <circle
+          data-sensor="strain"
+          cx="196"
+          cy="90"
+          r="10"
+          fill="currentColor"
+          fill-opacity="0.08"
+          stroke-opacity="0.2"
+        />
+        <circle
+          cx="196"
+          cy="90"
+          r="4"
+          fill="currentColor"
+        />
+        <circle
+          cx="342"
+          cy="252"
+          r="10"
+          fill="currentColor"
+          fill-opacity="0.08"
+          stroke-opacity="0.2"
+        />
+        <circle
+          cx="342"
+          cy="252"
+          r="4"
+          fill="currentColor"
+        />
+        <circle
+          cx="454"
+          cy="144"
+          r="10"
+          fill="currentColor"
+          fill-opacity="0.08"
+          stroke-opacity="0.2"
+        />
+        <circle
+          cx="454"
+          cy="144"
+          r="4"
+          fill="currentColor"
+        />
+      </g>
+    </g>
+    <g
+      data-graph="strain"
       stroke="currentColor"
     >
-      <circle
-        cx="260"
-        cy="150"
-        r="52"
-      />
       <rect
-        x="229"
-        y="127"
-        width="62"
-        height="46"
-        rx="7"
+        x="26"
+        y="95"
+        width="142"
+        height="68"
+        rx="8"
+        fill="var(--ui-bg)"
+        stroke-opacity="0.15"
       />
       <path
-        d="m237 153 11-9 9 15 12-24 14 12"
-        stroke-width="2"
+        d="M38 145h118M38 127h118M38 109h118"
+        stroke-opacity="0.06"
+      />
+      <path
+        d="m38 144 12-2 12 3 12-12 12 5 12-18 12 8 12-16 12 8 12-14 10 5v40H38Z"
+        fill="currentColor"
+        fill-opacity="0.05"
+        stroke="none"
+      />
+      <path
+        data-signal="trend"
+        d="m38 144 12-2 12 3 12-12 12 5 12-18 12 8 12-16 12 8 12-14 10 5"
+        stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
-      <path d="M249 181h22M260 174v7" />
       <circle
-        cx="108"
-        cy="188"
-        r="5"
+        cx="156"
+        cy="111"
+        r="3"
         fill="currentColor"
+        stroke="none"
       />
-      <circle
-        cx="407"
-        cy="105"
-        r="5"
-        fill="currentColor"
+    </g>
+    <g
+      data-graph="vibration"
+      stroke="currentColor"
+    >
+      <rect
+        x="458"
+        y="207"
+        width="156"
+        height="67"
+        rx="8"
+        fill="var(--ui-bg)"
+        stroke-opacity="0.15"
       />
-      <circle
-        cx="300"
-        cy="255"
-        r="5"
-        fill="currentColor"
+      <path
+        d="M470 240h132"
+        stroke-opacity="0.12"
+        stroke-dasharray="2 4"
+      />
+      <path
+        data-signal="wave"
+        d="m470 240 10-1 6 4 6-9 6 14 6-24 6 34 6-41 6 48 6-42 6 29 6-19 6 12 6-8 6 5 6-3 6 2h14"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
     </g>
     <g class="auth-diagram-label">
-      <rect
-        x="24"
-        y="150"
-        width="112"
-        height="32"
-        rx="6"
-      />
       <text
-        x="80"
-        y="170"
-        text-anchor="middle"
-      >Strain &amp; tilt</text>
-      <rect
-        x="376"
-        y="65"
-        width="118"
-        height="32"
-        rx="6"
-      />
+        x="88"
+        y="24"
+      >STRAIN</text>
       <text
-        x="435"
-        y="85"
-        text-anchor="middle"
-      >Vibration</text>
-      <rect
-        x="319"
-        y="244"
-        width="118"
-        height="32"
-        rx="6"
-      />
+        x="520"
+        y="68"
+      >VIBRATION</text>
       <text
-        x="378"
-        y="264"
-        text-anchor="middle"
-      >Sensor trends</text>
+        x="512"
+        y="316"
+      >DISPLACEMENT</text>
     </g>
   </svg>
 </template>

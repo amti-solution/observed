@@ -19,17 +19,32 @@
           Structural Health Monitoring
         </p>
         <h2 class="auth-headline">
-          Understand your<br><span class="text-primary">structures.</span>
+          Monitor structures.<br><span class="text-primary">Track sensor data.</span>
         </h2>
         <p class="auth-story-description">
-          Custom sensor dashboards for buildings, bridges,<br>and the structures you care for.
+          Track sensor readings across your buildings, bridges, and structures.<br>Explore trends and get notified when thresholds are reached.
         </p>
         <AuthIllustration />
       </div>
       <ul class="auth-features">
-        <li><UIcon name="i-lucide-activity" />Sensor metrics</li>
-        <li><UIcon name="i-lucide-layout-dashboard" />Custom dashboards</li>
-        <li><UIcon name="i-lucide-bell" />Realtime alerts</li>
+        <li>
+          <UIcon
+            name="i-lucide-radio"
+            class="size-icon-sm text-primary"
+          /><span>Sensor data</span>
+        </li>
+        <li>
+          <UIcon
+            name="i-lucide-chart-no-axes-combined"
+            class="size-icon-sm text-primary"
+          /><span>Visual trends</span>
+        </li>
+        <li>
+          <UIcon
+            name="i-lucide-bell"
+            class="size-icon-sm text-primary"
+          /><span>Threshold alerts</span>
+        </li>
       </ul>
     </aside>
     <section
