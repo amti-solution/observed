@@ -34,7 +34,7 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 82,
+      "lines": 93,
       "reachable": null
     },
     {
@@ -229,12 +229,12 @@
     },
     {
       "path": "app/features/auth/components/AuthIllustration.vue",
-      "lines": 121,
+      "lines": 197,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthLayout.vue",
-      "lines": 44,
+      "lines": 59,
       "reachable": true
     },
     {
