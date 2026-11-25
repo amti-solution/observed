@@ -64,49 +64,89 @@ const number = (value: number | null) => value === null ? '—' : new Intl.Numbe
             <li
               v-for="item in snapshot.items"
               :key="item.id"
-              class="flex items-start gap-space-md p-space-lg"
-              :class="!item.readAt ? 'bg-primary/5' : undefined"
+              class="flex items-start gap-space-md bg-default px-space-lg py-space-md"
             >
-              <UIcon
-                :name="item.state === 'firing' ? 'i-lucide-bell-ring' : 'i-lucide-circle-check'"
-                class="mt-space-xs size-icon-md shrink-none"
-                :class="item.state === 'firing' ? 'text-error' : 'text-success'"
-              />
-              <div class="min-w-none flex-fill space-y-space-xs">
-                <p
-                  class="text-xs font-medium"
-                  :class="item.state === 'firing' ? 'text-error' : 'text-success'"
-                >
-                  {{ item.state === 'firing' ? 'Firing' : 'Recovered' }}
-                </p>
-                <p class="text-sm font-semibold break-words text-highlighted">
-                  {{ item.alertName }}
-                </p>
-                <p class="text-xs break-words text-muted">
-                  {{ item.sourceName }}
-                </p>
-                <p class="text-xs text-default">
-                  Current {{ number(item.value) }} · Threshold {{ operators[item.operator] }} {{ number(item.threshold) }}
-                </p>
+              <span
+                class="flex size-control-sm shrink-none items-center justify-center rounded-full"
+                :class="item.state === 'firing' ? 'bg-error/10 text-error' : 'bg-success/10 text-success'"
+              >
+                <UIcon
+                  :name="item.state === 'firing' ? 'i-lucide-bell-ring' : 'i-lucide-check'"
+                  class="size-icon-sm"
+                />
+              </span>
+              <div class="min-w-none flex-fill space-y-space-sm">
+                <div class="flex items-start justify-between gap-space-sm">
+                  <div class="min-w-none flex-fill">
+                    <p class="text-sm font-semibold break-words text-highlighted">
+                      {{ item.alertName }}
+                    </p>
+                    <p
+                      class="mt-space-xxs truncate text-xs text-muted"
+                      :title="item.sourceName"
+                    >
+                      {{ item.sourceName }}
+                    </p>
+                  </div>
+                  <UBadge
+                    :label="item.state === 'firing' ? 'Firing' : 'Recovered'"
+                    :color="item.state === 'firing' ? 'error' : 'success'"
+                    variant="subtle"
+                    size="sm"
+                    class="shrink-none"
+                  />
+                </div>
+                <dl class="grid grid-cols-pair gap-space-md rounded-md bg-muted px-space-md py-space-sm">
+                  <div class="min-w-none">
+                    <dt class="text-xs text-muted">
+                      Current value
+                    </dt>
+                    <dd class="mt-space-xxs text-sm font-medium break-words text-highlighted tabular-nums">
+                      {{ number(item.value) }}
+                    </dd>
+                  </div>
+                  <div class="min-w-none">
+                    <dt class="text-xs text-muted">
+                      Threshold
+                    </dt>
+                    <dd class="mt-space-xxs text-sm font-medium break-words text-highlighted tabular-nums">
+                      {{ operators[item.operator] }} {{ number(item.threshold) }}
+                    </dd>
+                  </div>
+                </dl>
                 <p
                   v-if="item.summary"
-                  class="text-xs break-words text-muted"
+                  class="line-clamp-summary text-xs break-words text-muted"
+                  :title="item.summary"
                 >
                   {{ item.summary }}
                 </p>
-                <time
-                  :datetime="item.occurredAt"
-                  class="block text-xs text-dimmed"
-                >{{ formatDateTime(item.occurredAt) }}</time>
-                <UButton
-                  v-if="!item.readAt"
-                  label="Mark as read"
-                  size="xs"
-                  color="neutral"
-                  variant="link"
-                  :disabled="busy"
-                  @click="markRead(item)"
-                />
+                <div class="flex items-center justify-between gap-space-sm">
+                  <time
+                    :datetime="item.occurredAt"
+                    :title="formatDateTime(item.occurredAt)"
+                    class="min-w-none text-xs text-dimmed"
+                  >{{ formatDateTime(item.occurredAt, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</time>
+                  <UTooltip
+                    v-if="!item.readAt"
+                    text="Mark as read"
+                  >
+                    <UButton
+                      icon="i-lucide-check-check"
+                      aria-label="Mark as read"
+                      size="xs"
+                      color="neutral"
+                      variant="ghost"
+                      :disabled="busy"
+                      square
+                      @click="markRead(item)"
+                    />
+                  </UTooltip>
+                  <span
+                    v-else
+                    class="text-xs text-dimmed"
+                  >Read</span>
+                </div>
               </div>
             </li>
           </ul>

@@ -1,0 +1,50 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { baseUrl, launchOptions } from './environment.mjs'
+
+test('compact inbox groups values, preserves read actions and fits long notifications on mobile', async () => {
+  const browser = await chromium.launch(launchOptions)
+  try {
+    for (const width of [1440, 390, 320]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
+      const items = ['recovered', 'firing'].map((state, index) => ({ id: crypto.randomUUID(), sequence: String(index + 1), alertRuleId: crypto.randomUUID(), alertName: index ? 'Long sensor alert name for bridge expansion joint monitoring' : 'Deck displacement', sourceName: 'Building sensors / a long measurement source', state, value: index ? null : 0.018583, threshold: 0.03, operator: 'gt', summary: 'A longer operator summary that should wrap cleanly and remain compact in the notification list. '.repeat(4), occurredAt: '2026-11-25T03:00:43Z', readAt: null }))
+      const snapshot = () => ({ items, events: [], unread: items.filter(item => !item.readAt).length, cursor: '2' })
+      await context.route('**/api/observe/**', (route) => {
+        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+        if (path === 'auth/time-zone') return route.fulfill({ json: { timeZone: 'Asia/Jakarta' } })
+        if (path === 'auth/session') return route.fulfill({ json: { user: { id: crypto.randomUUID(), name: 'Engineer', email: 'engineer@example.test', role: 'admin', enabled: true, realtimeAlertToasts: false }, canRefresh: false } })
+        if (path === 'notifications/read') {
+          const { id } = route.request().postDataJSON()
+          items.forEach((item) => {
+            if (!id || item.id === id) item.readAt = new Date().toISOString()
+          })
+          return route.fulfill({ json: {} })
+        }
+        if (path === 'notifications') return route.fulfill({ json: snapshot() })
+        if (path === 'notifications/stream') return route.fulfill({ contentType: 'text/event-stream', body: 'event: notifications\ndata: ' + JSON.stringify(snapshot()) + '\n\n' })
+        return route.fulfill({ json: [] })
+      })
+      const page = await context.newPage(), errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.goto(baseUrl + '/profile')
+      await page.getByRole('button', { name: 'Notifications', exact: true }).click()
+      const panel = page.getByRole('region', { name: 'Alert notifications' })
+      await panel.getByText('Deck displacement', { exact: true }).waitFor()
+      assert.equal(await panel.locator('li').count(), 2)
+      assert.equal(await panel.getByText('Current value', { exact: true }).count(), 2)
+      const bounds = await panel.evaluate(element => ({ width: element.clientWidth, scroll: element.scrollWidth, right: element.getBoundingClientRect().right }))
+      assert.ok(bounds.scroll <= bounds.width + 1 && bounds.right <= width, JSON.stringify(bounds))
+      const first = panel.getByRole('listitem').first()
+      const values = await first.locator('dl > div').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
+      assert.equal(values[0], values[1])
+      await page.screenshot({ path: '/tmp/observed-inbox-layout-' + width + '.png' })
+      await first.getByRole('button', { name: 'Mark as read', exact: true }).click()
+      await first.getByText('Read', { exact: true }).waitFor()
+      await panel.getByRole('button', { name: 'Mark all read', exact: true }).click()
+      await panel.getByRole('button', { name: 'Mark as read', exact: true }).waitFor({ state: 'hidden' })
+      assert.deepEqual(errors, [])
+      await context.close()
+    }
+  } finally { await browser.close() }
+})
