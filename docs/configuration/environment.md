@@ -1,12 +1,13 @@
 # Environment reference
 
-Server environment is read by [configuration.ts](../../server/bootstrap/configuration.ts), authentication modules, and container startup scripts. Never expose these settings in frontend payloads. `OBSERVE_` is the technical configuration prefix retained for the Observed product.
+Server environment is read by [configuration.ts](../../server/bootstrap/configuration.ts), authentication modules, and container startup scripts. Never expose credentials in frontend payloads. The configured display time zone is public. `OBSERVE_` is the technical configuration prefix retained for the Observed product.
 
 ## Application
 
 | Variable | Default/behavior | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | Required | Application database URL using `postgresql://` or `postgres://` |
+| `OBSERVE_TIMEZONE` | `UTC` when omitted or empty | IANA display time zone shared by dashboards, date inputs, history, notifications, and alert emails, for example `Asia/Jakarta` |
 | `OBSERVE_SECRET_KEY` | Required | Base64 decoding to exactly 32 bytes; credential encryption and JWT signing-key derivation |
 | `OBSERVE_GOOGLE_ENABLED` | Only `true` enables it | Show and enable Google sign-in |
 | `OBSERVE_GOOGLE_CLIENT_ID` | Empty | Google client ID |
@@ -55,3 +56,9 @@ For example, set `PORT=4000` in `.env`, then restart the direct Bun process or r
 ## Requests and alert evaluation
 
 Domains/TLS are handled outside the application. Every request origin is accepted. Forwarded host, protocol, and client-address headers are trusted for OAuth callbacks, cookie attributes, and authentication throttling; no origin or proxy allowlist or environment configuration is provided. The alert scheduler always runs while the server is alive. Enable/pause is configured per rule in Alerts.
+
+## Display time zone
+
+Set `OBSERVE_TIMEZONE=Asia/Jakarta` for WIB or leave it unset for UTC. Use an IANA identifier such as `Asia/Makassar`, `Asia/Jayapura`, or `Europe/London`. Invalid identifiers are rejected with a configuration error. Restart the server (recreate the app container for Docker) and reload open browsers after changing it. This setting is read at runtime, so an image rebuild is unnecessary.
+
+All users see the same configured zone, regardless of browser or container time zone. Absolute dashboard range inputs use this zone and convert to UTC for queries. Nonexistent local times during daylight saving transitions are rejected; repeated times use the earlier occurrence. Relative ranges and alert evaluation intervals retain their elapsed durations. Stored timestamps remain absolute instants; the setting does not reinterpret existing data. The explicit ISO timestamp panel unit continues to show UTC ISO timestamps.

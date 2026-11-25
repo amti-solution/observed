@@ -114,3 +114,5 @@ OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
 ## Choosing checks
 
 Simple copy/style changes need lint, documentation checks, and relevant visual inspection. Contract changes need typecheck/unit tests. Permissions/persistence need integration and direct requests. Stream/layout lifecycle changes need the relevant browser checks. External email tests require explicitly authorized test recipients. Avoid tests that merely mirror implementation without checking meaningful behavior.
+
+Time zone regression coverage includes unset/blank UTC defaults, invalid IANA identifiers, date rollover, fractional offsets, daylight saving gaps and repeated times, frontend formatting, and firing/recovery email dates. A browser fixture runs with an America/Los_Angeles device zone and Asia/Jakarta application zone to verify absolute query boundaries and reopening the range picker against the built application. No real notifications are sent by these tests.

@@ -44,3 +44,5 @@ Auto chooses a refresh interval based on the selected time range. The panel time
 ## Kiosk
 
 Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication and resource access; it is not a public link.
+
+Dashboard times and absolute range inputs use the application time zone configured by the administrator, defaulting to UTC. The time range picker displays the active zone.

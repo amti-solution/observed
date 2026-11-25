@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 261,
+  "runtimeModules": 266,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -178,6 +178,11 @@
       "reachable": true
     },
     {
+      "path": "app/core/utils/date-time.ts",
+      "lines": 20,
+      "reachable": true
+    },
+    {
       "path": "app/core/utils/downloads.ts",
       "lines": 20,
       "reachable": true
@@ -189,7 +194,7 @@
     },
     {
       "path": "app/features/alerts/components/AlertHistoryDrawer.vue",
-      "lines": 43,
+      "lines": 45,
       "reachable": true
     },
     {
@@ -214,7 +219,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 202,
+      "lines": 204,
       "reachable": true
     },
     {
@@ -239,7 +244,7 @@
     },
     {
       "path": "app/features/auth/components/ProfileSessions.vue",
-      "lines": 90,
+      "lines": 92,
       "reachable": true
     },
     {
@@ -284,7 +289,7 @@
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 180,
+      "lines": 182,
       "reachable": true
     },
     {
@@ -369,7 +374,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 279,
+      "lines": 281,
       "reachable": true
     },
     {
@@ -439,12 +444,12 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 220,
+      "lines": 222,
       "reachable": true
     },
     {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
-      "lines": 115,
+      "lines": 117,
       "reachable": true
     },
     {
@@ -459,7 +464,7 @@
     },
     {
       "path": "app/features/overview/components/OverviewDashboardLink.vue",
-      "lines": 37,
+      "lines": 39,
       "reachable": true
     },
     {
@@ -469,7 +474,7 @@
     },
     {
       "path": "app/features/overview/views/OverviewView.vue",
-      "lines": 262,
+      "lines": 264,
       "reachable": true
     },
     {
@@ -554,7 +559,7 @@
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 176,
+      "lines": 178,
       "reachable": true
     },
     {
@@ -579,7 +584,7 @@
     },
     {
       "path": "app/features/queries/components/TimeRangePicker.vue",
-      "lines": 127,
+      "lines": 125,
       "reachable": true
     },
     {
@@ -604,12 +609,12 @@
     },
     {
       "path": "app/features/queries/utils/chart-definition.ts",
-      "lines": 71,
+      "lines": 72,
       "reachable": true
     },
     {
       "path": "app/features/queries/utils/visualization.ts",
-      "lines": 181,
+      "lines": 182,
       "reachable": true
     },
     {
@@ -665,6 +670,11 @@
     {
       "path": "app/plugins/alert-notifications.client.ts",
       "lines": 52,
+      "reachable": true
+    },
+    {
+      "path": "app/plugins/time-zone.client.ts",
+      "lines": 6,
       "reachable": true
     },
     {
@@ -780,6 +790,11 @@
     {
       "path": "server/api/observe/auth/sign-out.post.ts",
       "lines": 16,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/time-zone.get.ts",
+      "lines": 6,
       "reachable": true
     },
     {
@@ -959,7 +974,12 @@
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 13,
+      "lines": 14,
+      "reachable": true
+    },
+    {
+      "path": "server/bootstrap/time-zone.ts",
+      "lines": 5,
       "reachable": true
     },
     {
@@ -1009,7 +1029,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 36,
+      "lines": 38,
       "reachable": true
     },
     {
@@ -1345,6 +1365,11 @@
     {
       "path": "shared/utils/query-interpolation.ts",
       "lines": 125,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/time-zone.ts",
+      "lines": 28,
       "reachable": true
     },
     {
