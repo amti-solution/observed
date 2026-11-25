@@ -4,7 +4,7 @@ Notifications keep you informed when an alert fires or recovers. They follow the
 
 ## Open your inbox
 
-Choose the bell in the header to see recent notifications. Each item shows the alert, source, relevant values, and event time. Use the double-check button to mark an item as read, or choose **Mark all read**. Each compact item groups the alert name and status, shows the current value and threshold side by side, and keeps the source, summary, and time below. Hover over the time to see the complete timestamp.
+Choose the bell in the header to see recent notifications. Each item shows the alert, source, relevant values, and event time. Choose **Mark as read** for an individual item, or **Mark all read**. Items retain a simple text layout with a status icon, alert name, source, current value, threshold, summary, and complete timestamp. The time and read action share a row when space allows and wrap on small screens.
 
 Read status is personal to your account. The unread count can be larger than the recent list. An empty inbox means there are no available notifications yet; you may also need access to the relevant alert rules.
 

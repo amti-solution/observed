@@ -449,7 +449,7 @@
     },
     {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
-      "lines": 157,
+      "lines": 121,
       "reachable": true
     },
     {
