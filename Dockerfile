@@ -3,7 +3,6 @@ ARG BUN_VERSION=1.4.4
 FROM oven/bun:${BUN_VERSION}-slim AS dependencies
 WORKDIR /app
 COPY package.json bun.lock ./
-COPY patches ./patches
 # Nuxt's project preparation runs after the application source is available.
 RUN bun install --frozen-lockfile --ignore-scripts
 

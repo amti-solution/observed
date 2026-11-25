@@ -44,8 +44,5 @@
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.13"
   },
-  "packageManager": "bun@1.4.4",
-  "patchedDependencies": {
-    "@nuxt/icon@2.6.3": "patches/@nuxt%2Ficon@2.6.3.patch"
-  }
+  "packageManager": "bun@1.4.4"
 }
