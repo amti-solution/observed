@@ -34,3 +34,9 @@ Changing the sender account restarts email delivery tracking for that rule. Remo
 Delivery errors appear in alert evaluation history and do not prevent in-app events from being saved. SMTP acceptance means the receiving server accepted the message, not that it reached the inbox. Spam filtering, provider restrictions, and downstream rejection are outside Observed's control. Delivery is not exactly-once if the process stops after SMTP acceptance but before delivery state is saved.
 
 If mail is missing, check the account's connection test, sender restrictions, recipient spelling, spam folder, provider limits, outbound network access, enabled/mute state, and the alert's delivery error. Use controlled test data and test inboxes when validating notifications.
+
+## Logo and delivery footer
+
+Firing and recovery emails display the AMTI logo in the card header using the configured public image URL. A compact footer below the card identifies the individual recipient: “Sent to recipient@example.com by Observed.” It also states that the message is an automated alert notification and asks recipients not to reply. Each recipient receives a separate message with their own address; retries and recovery keep the same delivery rules. The plain-text version includes the same footer.
+
+The logo is the email's only remote asset. Email clients may block remote images; the logo has AMTI alternative text and alert details remain available without loading it. No external fonts or scripts are required.

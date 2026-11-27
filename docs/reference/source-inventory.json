@@ -1004,12 +1004,12 @@
     },
     {
       "path": "server/features/alerts/application/alert-email-delivery.ts",
-      "lines": 27,
+      "lines": 26,
       "reachable": true
     },
     {
       "path": "server/features/alerts/application/alert-email-template.ts",
-      "lines": 93,
+      "lines": 100,
       "reachable": true
     },
     {
@@ -1029,7 +1029,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 38,
+      "lines": 40,
       "reachable": true
     },
     {
@@ -1254,7 +1254,7 @@
     },
     {
       "path": "shared/config/product.ts",
-      "lines": 16,
+      "lines": 17,
       "reachable": true
     },
     {

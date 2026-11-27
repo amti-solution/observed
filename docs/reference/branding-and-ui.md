@@ -37,9 +37,9 @@ In view mode the panel menu is revealed on card hover, keyboard focus, or while 
 
 ## Alert emails
 
-Email uses a shared, self-contained [template](../../server/features/alerts/application/alert-email-template.ts) for firing, recovery, and examples. Keep the white background, Observed blue, compact typography, and consistent spacing. Status labels use the application's red/green palette and remain understandable without color. Current value and threshold have equal visual weight; metadata aligns beneath them without a border on every row. Summary is optional. Omit decorative banners, shadows, oversized headings, and boilerplate footers.
+Email uses a shared [template](../../server/features/alerts/application/alert-email-template.ts) for firing, recovery, and examples. Keep the white background, Observed blue, compact typography, and consistent spacing. Status labels use the application's red/green palette and remain understandable without color. Current value and threshold have equal visual weight; metadata aligns beneath them without a border on every row. Summary is optional. Use the AMTI logo in the header and a compact recipient/automated-message footer below the card. Omit decorative banners, shadows, and oversized headings.
 
-Use inline styles and layout tables because email clients cannot run Nuxt UI or load the application's CSS. Font stacks start with Inter/Manrope and include Arial/Helvetica fallbacks; the email does not request external fonts, images, or scripts. The template fits narrow email panes and wraps long titles, sources, and values. Browser previews verify layout, but do not establish pixel-identical rendering in every email client.
+Use inline styles and layout tables because email clients cannot run Nuxt UI or load the application's CSS. Font stacks start with Inter/Manrope and include Arial/Helvetica fallbacks; the email requests only the configured AMTI logo image, with alternative text when blocked, and does not request external fonts or scripts. The template fits narrow email panes and wraps long titles, sources, and values. Browser previews verify layout, but do not establish pixel-identical rendering in every email client.
 
 ## Authentication introduction panel
 

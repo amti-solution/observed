@@ -60,7 +60,7 @@ The request-policy test makes direct HTTP calls with foreign, null, and missing 
 
 Import regression coverage uses foreign source IDs on panels and query variables, multiple local sources, explicit variable bindings, named failures, stale diagnostic invalidation, and native JSON validation. Dense bar tests use large readings and explicit bounds to check plot clipping and readable time labels.
 
-Email template browser coverage renders synthetic firing/recovery/example, minimal, and long-content messages offline at 320, 360, and 640 px. It checks shared geometry/typography, wrapping, optional sections, and the absence of external requests. The SMTP unit capture server separately checks multipart HTML/text delivery without forwarding mail.
+Email template browser coverage renders synthetic firing/recovery/example, minimal, and long-content messages offline at 320, 360, and 640 px. It checks shared geometry/typography, wrapping, optional sections, the logo URL and blocked-image fallback, and the placement of the personalized delivery footer outside the card. Only the logo request is permitted; tests intercept it locally. The SMTP unit capture server separately checks multipart HTML/text delivery without forwarding mail.
 
 Image panel coverage checks URL/base64/signature/size validation, native JSON round trips, source-free diagnostics, URL preview, upload persistence, and desktop/mobile fit without metric queries.
 
