@@ -40,3 +40,20 @@ test('authenticated SSE decodes chunked unicode frames and cancels cleanly on si
   assert.equal(updates.length, 1)
   assert.equal(updates[0]?.cursor, '4')
 })
+
+test('notification JSON fallback initializes the inbox when a response is not a readable stream', async () => {
+  const controller = new AbortController(), updates: NotificationUpdate[] = []
+  const paths: string[] = []
+  const api = new WorkspaceApi(async <T>(path: string) => {
+    paths.push(path)
+    if (path.includes('/stream')) return undefined as T
+    return { items: [], unread: 0, cursor: '12', events: [] } as T
+  }, async () => {}, async () => {})
+  const stream = new NotificationStream(api, (update) => {
+    updates.push(update)
+    controller.abort()
+  })
+  await stream.run(controller.signal)
+  assert.equal(updates[0]?.cursor, '12')
+  assert.deepEqual(paths, ['/api/observe/notifications/stream', '/api/observe/notifications'])
+})

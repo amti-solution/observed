@@ -18,7 +18,7 @@ export class NotificationStream {
       const suffix = () => this.cursor === undefined ? '' : '?after=' + encodeURIComponent(this.cursor)
       try {
         const stream = await this.api.request<ReadableStream<Uint8Array>>('notifications/stream' + suffix(), { responseType: 'stream', signal })
-        if (!stream || typeof stream.getReader !== 'function') return
+        if (!stream || typeof stream.getReader !== 'function') throw new Error('Notification streaming is unavailable')
         reader = stream.getReader()
         const decoder = new TextDecoder()
         let buffer = ''
@@ -26,6 +26,7 @@ export class NotificationStream {
           const { value, done } = await reader.read()
           if (done) break
           buffer = (buffer + decoder.decode(value, { stream: true })).replaceAll('\r\n', '\n')
+          if (buffer.length > 2 * 1024 * 1024) throw new Error('Notification frame exceeded the response limit')
           let boundary: number
           while ((boundary = buffer.indexOf('\n\n')) !== -1) {
             const frame = buffer.slice(0, boundary)
