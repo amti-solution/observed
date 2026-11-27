@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { launchOptions } from './environment.mjs'
@@ -8,7 +9,7 @@ const examples = JSON.parse(execFileSync('bun', ['--tsconfig-override', '.nuxt/t
   import { formatAlertNotification } from './server/features/alerts/application/format-alert-notification';
   const rule = { name: 'Sensor tilt above threshold', summary: 'Check the latest readings and sensor connection.\nReview the alert history before taking action.', severity: 'warning', operator: 'gt', threshold: 0.5 };
   const time = '2026-11-24T03:30:00.000Z';
-  const build = (input, state, value, example = false, source = 'Bridge sensors') => formatAlertNotification(input, { state, value, time }, source, { example });
+  const build = (input, state, value, example = false, source = 'Bridge sensors') => formatAlertNotification(input, { state, value, time }, source, { example, recipient: 'johndoe@example.com' });
   console.log(JSON.stringify({
     firing: build(rule, 'firing', 0.75), recovered: build(rule, 'normal', 0.25), example: build(rule, 'firing', 0.75, true),
     minimal: build({ name: 'Displacement', operator: 'lte', threshold: 0.000001 }, 'normal', null),
@@ -16,10 +17,12 @@ const examples = JSON.parse(execFileSync('bun', ['--tsconfig-override', '.nuxt/t
   }));
 `], { encoding: 'utf8' }))
 
-test('alert email layouts stay consistent, readable and self-contained on desktop and mobile', { timeout: 60000 }, async () => {
+test('alert email layouts stay consistent, readable with a logo and recipient footer on desktop and mobile', { timeout: 60000 }, async () => {
   const browser = await chromium.launch(launchOptions)
   try {
+    const logo = 'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
     const context = await browser.newContext({ offline: true })
+    await context.route(logo, route => route.fulfill({ contentType: 'image/png', body: readFileSync('public/logo-full.png') }))
     const page = await context.newPage()
     const errors = [], requests = []
     page.on('pageerror', error => errors.push(error.message))
@@ -30,9 +33,14 @@ test('alert email layouts stay consistent, readable and self-contained on deskto
       for (const [name, example] of Object.entries(examples)) {
         await page.setContent(example.html)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name + ' horizontal overflow')
-        assert.equal(await page.locator('script, img, link, iframe').count(), 0)
+        assert.equal(await page.locator('script, link, iframe').count(), 0)
+        assert.equal(await page.getByRole('img', { name: 'AMTI', exact: true }).count(), 1)
+        const footer = page.locator('[data-email-section="footer"]')
+        assert.ok((await footer.innerText()).includes('Sent to johndoe@example.com by Observed.'))
         assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1)
         const frame = await page.locator('[data-email-section="frame"]').boundingBox()
+        const footerBounds = await footer.boundingBox()
+        assert.ok(footerBounds.y >= frame.y + frame.height - 1, 'Footer must be outside the card')
         assert.ok(frame.x >= 0 && frame.x + frame.width <= width)
         const values = page.locator('[data-email-section="metrics"] td')
         const left = await values.nth(0).boundingBox(), right = await values.nth(1).boundingBox()
@@ -41,9 +49,9 @@ test('alert email layouts stay consistent, readable and self-contained on deskto
         assert.ok(left.x < right.x)
         if (name === 'firing' || name === 'recovered') {
           geometry[name] = { x: frame.x, width: frame.width, heading: await page.getByRole('heading', { level: 1 }).evaluate(element => ({ fontSize: getComputedStyle(element).fontSize, fontWeight: getComputedStyle(element).fontWeight })), metricHeight: left.height }
-          await page.locator('[data-email-section="frame"]').screenshot({ path: `/tmp/observed-email-${name}-${width}.png` })
+          await page.screenshot({ path: `/tmp/observed-email-${name}-${width}.png` })
         }
-        if (name === 'example') await page.getByText('Example notification. Synthetic data; no action required.', { exact: true }).waitFor()
+        if (name === 'example') assert.equal(await page.getByText('Example notification. Synthetic data; no action required.', { exact: true }).count(), 0)
         if (name === 'minimal') assert.equal(await page.locator('[data-email-section="summary"]').count(), 0)
         if (name === 'long') {
           const metadata = page.getByRole('table', { name: 'Alert details', exact: true })
@@ -53,6 +61,12 @@ test('alert email layouts stay consistent, readable and self-contained on deskto
       assert.deepEqual(geometry.firing, geometry.recovered, 'Status must not change the layout or typography')
     }
     assert.deepEqual(errors, [])
-    assert.deepEqual(requests, [])
+    assert.ok(requests.length > 0 && requests.every(url => url === logo))
+    const blocked = await browser.newContext({ offline: true, viewport: { width: 320, height: 1000 } })
+    const fallback = await blocked.newPage()
+    await fallback.setContent(examples.firing.html)
+    assert.equal(await fallback.getByRole('img', { name: 'AMTI', exact: true }).evaluate(image => image.naturalWidth), 0)
+    assert.equal(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    assert.ok((await fallback.locator('[data-email-section="footer"]').innerText()).includes('Sent to johndoe@example.com by Observed.'))
   } finally { await browser.close() }
 })

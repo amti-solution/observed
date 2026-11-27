@@ -204,6 +204,15 @@ test('production forms save sources, SMTP accounts, imports and multi-recipient 
     await api('alert-rules/' + rule.id + '/evaluate', 'POST')
     assert.equal(messages.length, 4)
     assert.ok(messages.slice(2).every(message => /Subject: \[Observed\] Recovered:/.test(message.body)))
+    for (const message of messages) {
+      const decoded = message.body.replace(/=\r?\n/g, '').replace(/=3D/g, '=')
+      const recipient = message.recipients[0]
+      const other = recipient === 'engineer@example.test' ? 'owner@example.test' : 'engineer@example.test'
+      assert.ok(decoded.includes(`Sent to ${recipient} by Observed.`))
+      assert.ok(!decoded.includes(other), 'Another recipient must not appear in the message')
+      assert.ok(decoded.includes('https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'))
+      assert.ok(decoded.includes('Please do not reply to this email.'))
+    }
     cleanup.push('alert-rules/' + rule.id)
     await page.reload()
     await page.getByText(alertName, { exact: true }).waitFor()

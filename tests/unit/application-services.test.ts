@@ -47,6 +47,9 @@ test('alert delivery retries individual recipients and emits recovery only after
   const sources: DataSourceAccess = { listSources: async () => [{ id: sourceId, name: 'Production InfluxDB', url: 'http://influx.example.test', queryLanguage: 'flux', organization: 'test', database: 'metrics', hasSecret: true }], validateSources: async () => {}, query: async () => response() }
   const email: EmailAccess = { list: async () => [{ id: accountId, name: 'Operations' }], send: async (id, recipient, message) => {
     assert.equal(id, accountId)
+    assert.ok(message.text.includes(`Sent to ${recipient} by Observed.`))
+    assert.ok(message.html.includes(`Sent to ${recipient} by Observed.`))
+    assert.ok(!message.html.includes(recipient === first ? second : first), 'Each footer must show only its own recipient')
     assert.ok(message.text.includes('Source: Production InfluxDB'))
     assert.ok(message.text.includes('Threshold: > 80'))
     deliveries.push(recipient + ':' + (message.subject.includes('Firing:') ? 'firing' : 'recovery'))

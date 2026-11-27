@@ -1,4 +1,4 @@
-/** Email clients need self-contained inline styles rather than the application's CSS utilities. */
+/** Email clients need inline styles; the product logo is the only external asset. */
 const theme = {
   font: 'Inter, Arial, Helvetica, sans-serif',
   headingFont: 'Manrope, Inter, Arial, Helvetica, sans-serif',
@@ -13,7 +13,8 @@ const theme = {
 
 export interface AlertEmailView {
   brand: string
-  brandColor: string
+  logoUrl: string
+  recipient?: string
   status: keyof typeof theme.status
   title: string
   description: string
@@ -44,6 +45,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
     <th scope="row" width="104" style="padding:4px ${theme.spacing.md}px 4px 0;vertical-align:top;text-align:left;${text}color:${theme.muted};font-weight:400;">${escapeHtml(name!)}</th>
     <td style="padding:4px 0;vertical-align:top;${text}${wrap}">${escapeHtml(value!)}</td>
   </tr>`).join('\n')
+  const delivery = view.recipient ? `Sent to ${view.recipient} by ${view.brand}.` : `Sent by ${view.brand}.`
   const preheader = `${view.example ? 'Example · ' : ''}${view.status}: ${view.title}. Current value: ${view.value}. Threshold: ${view.threshold}.`
 
   return `<!doctype html>
@@ -62,7 +64,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
         <tr><td style="padding:${theme.spacing.md}px ${theme.spacing.lg}px;border-bottom:1px solid ${theme.border};">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
             <tr>
-              <td style="${text}color:${escapeHtml(view.brandColor)};font-weight:600;">${escapeHtml(view.brand)}</td>
+              <td style="vertical-align:middle;${text}"><img src="${escapeHtml(view.logoUrl)}" alt="AMTI" width="120" height="49" style="display:block;width:120px;max-width:100%;height:auto;border:0;"></td>
               <td align="right" style="${text}"><span style="display:inline-block;padding:3px ${theme.spacing.sm}px;border:1px solid ${status.border};border-radius:6px;background:${status.background};color:${status.text};font-size:${theme.size.label}px;line-height:18px;font-weight:600;">${view.status}</span></td>
             </tr>
           </table>
@@ -83,7 +85,12 @@ export function renderAlertEmail(view: AlertEmailView): string {
             <p style="margin:0;${text}${wrap}">${escapeHtml(view.summary).replace(/\r\n|\r|\n/g, '<br>')}</p>
           </div>`
             : ''}
-          ${view.example ? `<p style="margin:${theme.spacing.lg}px 0 0;${label}">Example notification. Synthetic data; no action required.</p>` : ''}
+        </td></tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="footer" style="width:100%;max-width:560px;table-layout:fixed;border-collapse:collapse;">
+        <tr><td align="center" style="padding:${theme.spacing.md}px ${theme.spacing.sm}px 0;${label}${wrap}">
+          <p style="margin:0;">${escapeHtml(delivery)}</p>
+          <p style="margin:${theme.spacing.sm}px 0 0;">This is an automated alert notification. Please do not reply to this email.</p>
         </td></tr>
       </table>
     </td></tr>

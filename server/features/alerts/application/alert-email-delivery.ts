@@ -9,11 +9,10 @@ export async function deliverAlertEmails(rule: AlertRule, evaluation: AlertEvalu
   if (!rule.smtpAccountId || !recipients.length) return { notifiedRecipients: [] }
   const firing = evaluation.state === 'firing'
   const pending = recipients.filter(recipient => firing !== notified.has(recipient))
-  const message = formatAlertNotification(rule, evaluation, sourceName, { timeZone })
   let failed = 0
   for (let offset = 0; offset < pending.length; offset += 4) {
     const batch = pending.slice(offset, offset + 4)
-    const outcomes = await Promise.allSettled(batch.map(recipient => email.send(rule.smtpAccountId!, recipient, message)))
+    const outcomes = await Promise.allSettled(batch.map(recipient => email.send(rule.smtpAccountId!, recipient, formatAlertNotification(rule, evaluation, sourceName, { timeZone, recipient }))))
     outcomes.forEach((outcome, index) => {
       if (outcome.status === 'rejected') {
         failed++

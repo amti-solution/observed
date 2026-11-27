@@ -8,7 +8,8 @@ export const product = {
   themeColor: '#2D4E6F',
   language: 'en',
   locale: 'en_US',
-  logo: '/logo-full.png'
+  logo: '/logo-full.png',
+  emailLogo: 'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
 } as const
 
 export function productPageTitle(title: string) {

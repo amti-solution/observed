@@ -12,7 +12,7 @@ export function formatAlertNotification(
   rule: Pick<AlertRuleInput, 'name' | 'summary' | 'severity' | 'operator' | 'threshold'>,
   evaluation: Pick<AlertEvaluation, 'state' | 'value' | 'time'>,
   sourceName: string,
-  options: { example?: boolean, timeZone?: string } = {}
+  options: { example?: boolean, timeZone?: string, recipient?: string } = {}
 ): EmailMessage {
   const firing = evaluation.state === 'firing'
   const status = firing ? 'Firing' : 'Recovered'
@@ -30,9 +30,11 @@ export function formatAlertNotification(
   const summary = rule.summary?.trim() || undefined
   const rows = [['Alert', title], ['Source', source], ['Current value', value], ['Threshold', threshold], ['Event time', eventTime], ...(severity ? [['Severity', severity]] : [])]
   const example = options.example === true
+  const recipient = options.recipient ? singleLine(options.recipient) : undefined
+  const delivery = recipient ? `Sent to ${recipient} by ${product.name}.` : `Sent by ${product.name}.`
   return {
     subject: `[${product.name}] ${example ? '[TEST] ' : ''}${status}: ${title}`,
-    text: [`${status} · ${product.name}`, description, '', ...rows.map(([label, value]) => `${label}: ${value}`), ...(summary ? ['', 'Summary:', summary] : []), ...(example ? ['', 'Example notification. Synthetic data; no action required.'] : [])].join('\n'),
-    html: renderAlertEmail({ brand: product.name, brandColor: product.themeColor, status, title, description, value, threshold, source, eventTime, severity, summary, example })
+    text: [`${status} · ${product.name}`, description, '', ...rows.map(([label, value]) => `${label}: ${value}`), ...(summary ? ['', 'Summary:', summary] : []), '', delivery, 'This is an automated alert notification. Please do not reply to this email.'].join('\n'),
+    html: renderAlertEmail({ brand: product.name, logoUrl: product.emailLogo, recipient, status, title, description, value, threshold, source, eventTime, severity, summary, example })
   }
 }
