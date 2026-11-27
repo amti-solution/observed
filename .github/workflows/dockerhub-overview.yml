@@ -1,0 +1,32 @@
+name: Update Docker Hub Overview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/workflows/dockerhub-overview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dockerhub-overview
+  cancel-in-progress: false
+
+jobs:
+  overview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout customer documentation
+        uses: actions/checkout@v7
+      - name: Update Docker Hub Overview
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME || 'amtisolustion' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ vars.DOCKERHUB_NAMESPACE || 'amtisolustion' }}/${{ vars.DOCKERHUB_REPOSITORY || 'observed' }}
+          short-description: Custom dashboards, metric visualization, and alert notifications with Observed.
+          readme-filepath: ./README.md
+          enable-url-completion: true

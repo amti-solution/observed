@@ -181,3 +181,7 @@ The generator refuses to replace an existing archive. Choose an image tag that i
 ## Release build contents
 
 The image uses minified frontend/backend application bundles. The build disables source map generation and removes map artifacts/debug references from its output before the runtime stage copies it. Verification is automatic during image build. This limits debug information shipped to clients; it does not make JavaScript impossible to extract or inspect. See the [security guide](../security.md#release-output-and-code-visibility).
+
+## Docker Hub Overview
+
+The [Overview workflow](../../.github/workflows/dockerhub-overview.yml) synchronizes the customer README to the Docker Hub repository description when README changes are pushed to `main`, or when run manually. It updates documentation only; image publication still requires a release or manual tagged publish. The default repository is `amtisolustion/observed`, using the same Docker Hub username, namespace, repository variables, and `DOCKERHUB_TOKEN` secret. Description updates require the token permissions supported by Docker Hub's metadata API (the description action documents a read/write/delete PAT), and organization repositories require an administrator account. The README's relative links are expanded to GitHub URLs; private GitHub documentation remains restricted to authorized repository readers.
