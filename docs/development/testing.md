@@ -134,3 +134,5 @@ Docker Hub publication itself requires configured GitHub Actions variables/secre
 ## Release output checks
 
 `bun run build` minifies the application, prepares the output, and rejects source map artifacts or directives. `bun run verify:output` performs the verification again without changing files. Unit tests cover external/inline/compressed maps, dependency debug-comment cleanup, preserved executable code/license notices, and repeated preparation. Container tests inspect the final runtime image. Run `bun run test:production` after changing build/minification settings to exercise the actual output through browser, permission, query/editor, and firing/recovery notification flows against isolated databases and simulated services.
+
+Docker publish metadata tests execute the workflow validation script with stable and prerelease tags, verify separate GitHub job outputs, and reject malformed tags before publication.
