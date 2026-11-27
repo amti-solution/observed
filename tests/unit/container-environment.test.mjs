@@ -19,6 +19,10 @@ test('container setup encodes database credentials and supports an external data
   const external = { OBSERVE_SECRET_KEY: key(), DATABASE_URL: 'postgresql://existing.example.test/observed' }
   configureContainerEnvironment(external)
   assert.equal(external.DATABASE_URL, 'postgresql://existing.example.test/observed')
+  const fields = { OBSERVE_SECRET_KEY: key(), POSTGRES_HOST: 'db.example.test', POSTGRES_PORT: '5433', POSTGRES_DB: 'external', POSTGRES_USER: 'reader', POSTGRES_PASSWORD: 'test-only-password' }
+  configureContainerEnvironment(fields)
+  assert.equal(new URL(fields.DATABASE_URL).host, 'db.example.test:5433')
+  assert.equal(new URL(fields.DATABASE_URL).pathname, '/external')
 })
 
 test('container setup supports secret files, fails closed and never echoes secret values', () => {

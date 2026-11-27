@@ -17,6 +17,8 @@
     "test:browser": "node --test tests/browser/*.test.mjs",
     "test:production": "node tooling/testing/production.mjs",
     "docs:check": "bun tooling/docs/check.mjs",
+    "test:docker": "node --test --test-concurrency=1 tests/container/*.test.mjs",
+    "release:docker": "node tooling/release/docker-bundle.mjs",
     "verify:output": "node tooling/release/verify-output.mjs"
   },
   "dependencies": {
