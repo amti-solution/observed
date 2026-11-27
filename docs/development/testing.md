@@ -60,7 +60,7 @@ The request-policy test makes direct HTTP calls with foreign, null, and missing 
 
 Import regression coverage uses foreign source IDs on panels and query variables, multiple local sources, explicit variable bindings, named failures, stale diagnostic invalidation, and native JSON validation. Dense bar tests use large readings and explicit bounds to check plot clipping and readable time labels.
 
-Email template browser coverage renders synthetic firing/recovery/example, minimal, and long-content messages offline at 320, 360, and 640 px. It checks shared geometry/typography, wrapping, optional sections, the logo URL and blocked-image fallback, and the placement of the personalized delivery footer outside the card. Only the logo request is permitted; tests intercept it locally. The SMTP unit capture server separately checks multipart HTML/text delivery without forwarding mail.
+Email template browser coverage renders synthetic firing/recovery/example, minimal, and long-content messages offline at 320, 360, 640, 1024, and 1440 px. It checks the centered 640 px card, compact value/threshold grouping, shared geometry/typography, wrapping, optional sections, the logo URL and blocked-image fallback, and the placement of the personalized delivery footer outside the card. Only the logo request is permitted; tests intercept it locally. The SMTP unit capture server separately checks multipart HTML/text delivery without forwarding mail.
 
 Image panel coverage checks URL/base64/signature/size validation, native JSON round trips, source-free diagnostics, URL preview, upload persistence, and desktop/mobile fit without metric queries.
 
@@ -105,7 +105,7 @@ DOCKER_TEST_ENV_FILE=/tmp/observed-smoke.env \
 node --test tests/docker/runtime.test.mjs
 ```
 
-The test requires a local origin and a project name ending in `-smoke`. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
+The test requires a local origin and a project name ending in `-smoke`. Use a fixed host port for this suite; Docker assigns a new random port when a container published on port `0` is recreated. The runtime test explicitly loads both the application and PostgreSQL Compose files. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
 
 ```sh
 OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
@@ -136,3 +136,7 @@ Docker Hub publication itself requires configured GitHub Actions variables/secre
 `bun run build` minifies the application, prepares the output, and rejects source map artifacts or directives. `bun run verify:output` performs the verification again without changing files. Unit tests cover external/inline/compressed maps, dependency debug-comment cleanup, preserved executable code/license notices, and repeated preparation. Container tests inspect the final runtime image. Run `bun run test:production` after changing build/minification settings to exercise the actual output through browser, permission, query/editor, and firing/recovery notification flows against isolated databases and simulated services.
 
 Docker publish metadata tests execute the workflow validation script with stable and prerelease tags, verify separate GitHub job outputs, and reject malformed tags before publication.
+
+## Failure-path regressions
+
+Unit tests simulate failed transaction rollback and advisory unlock without opening a real database connection, checking that broken connections are destroyed and original application errors survive. Query-runner tests cover partial failure, stable aliases, request cancellation, and stale result suppression. Upstream tests cover malformed responses and interrupted bodies; notification tests cover JSON fallback when a readable stream is unavailable. Browser coverage verifies that a surviving query keeps its own legend on desktop and mobile. Dashboard tests reject duplicate identities and verify restore behavior for panels sharing a title.

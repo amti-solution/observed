@@ -50,3 +50,9 @@ Query variables may depend on other variables. The resolver handles dependencies
 Include All expands actual choices rather than inserting a raw SQL wildcard. Selections use `var-<name>` URL parameters alongside time state. Panels using a source variable store its name in `dataSourceVariable`; the selected value must be a valid source ID.
 
 Supported time macros include `$__interval`, `$__interval_ms`, `$__from`, `$__to`, `$__range`, `$__range_s`, `$__range_ms`, `${__from:date:iso}`, and `${__to:date:iso}`. Unknown macros do not imply full Grafana support. Alert rules do not automatically resolve dashboard variables; use self-contained alert queries or explicit values through the query contract.
+
+## Partial failures and upstream errors
+
+Panel queries run independently. When one fails, successful results retain their original query identity and display names; they are not reassigned to the failed query. Superseded or cancelled batches cannot replace newer results. Query builder tag selections reset when the measurement changes.
+
+An interrupted upstream body or malformed InfluxDB response is reported as a gateway failure with a useful connection or configuration message. Raw transport internals are not included in the application-owned message. Response-size limits, timeouts, and read-only query checks remain enforced.

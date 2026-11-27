@@ -43,7 +43,10 @@ for (const file of runtimeFiles) {
     if ((specifier.startsWith('~~/server/') || specifier.startsWith('~/') || specifier.startsWith('#shared/') || specifier.startsWith('.')) && !resolved && !specifier.includes('node_modules')) issues.push(file + ': unresolved import ' + specifier)
     if (file.startsWith('app/') && specifier.includes('server/')) issues.push(file + ': frontend imports backend')
     if (file.startsWith('shared/') && /(?:server|app)\//.test(specifier)) issues.push(file + ': shared contract imports an application layer')
-    if (file.includes('/application/') && /\/(?:infrastructure|platform)\//.test(specifier)) issues.push(file + ': application imports an adapter')
+    if (file.includes('/application/') && /\/(?:infrastructure|platform|bootstrap|http|api)\//.test(specifier)) issues.push(file + ': application imports an outer layer')
+    const serverDomain = file.startsWith('server/domain/') || /^server\/features\/[^/]+\/domain\//.test(file)
+    if (serverDomain && (/\/(?:application|infrastructure|platform|bootstrap|http|api)\//.test(specifier) || ['h3', 'pg', 'nodemailer', 'vue'].includes(specifier))) issues.push(file + ': server domain imports an outer layer')
+    if (file.startsWith('app/features/') && file.includes('/domain/') && /\/(?:components|composables|views)\//.test(specifier)) issues.push(file + ': frontend domain imports presentation')
     if (file.startsWith('server/api/') && /\/(?:infrastructure|platform)\//.test(specifier)) issues.push(file + ': HTTP controller imports an adapter')
   }
   const visit = (node) => {

@@ -34,12 +34,16 @@ Dashboards/alerts have nullable creator references. Deleting a user sets creator
 
 `alert_notifications.alert_rule_id` deliberately has no rule foreign key so historical snapshots survive rule deletion. Read access remains permission-filtered. Read receipts reference users and events with cascading deletion.
 
+## Persistence adapters
+
+[ResourceStore](../../server/domain/resource-repository.ts) defines CRUD and reference checks. [PostgresResourceStore](../../server/platform/database/repositories/resource-store.ts) implements these operations and transactional creator grants. Separate [dashboard](../../server/platform/database/repositories/dashboard.repository.ts) and [alert](../../server/platform/database/repositories/alert.repository.ts) adapters own revisions and atomic evaluation/event persistence. The [composition root](../../server/bootstrap/resources.ts) assembles them without compatibility wrappers or a second storage path. Shared stored entity types live in [resources.ts](../../server/domain/resources.ts).
+
 ## Transactions and concurrency
 
 - SQL uses parameters; resource table mappings are controlled by code, not user input.
 - Resource creation and the creator's Edit grant share a transaction.
 - Dashboard updates check revisions and atomically save previous-version snapshots.
-- Per-rule advisory locks prevent concurrent evaluations. A separate lock pool retains the connection throughout each operation.
+- Per-rule advisory locks prevent concurrent evaluations. A separate lock pool retains the connection throughout each operation. Connections are destroyed when advisory unlock or rollback fails, so uncertain session locks and failed transactions are never returned to the pool. A rollback failure does not replace the original application error.
 - Evaluation state and in-app events share a transaction. Event ordering prevents cursor replay from skipping late commits.
 
 Each instance has a main pool of up to 12 connections and a lock pool of up to four, with a five-second connection timeout. Account for replica count when sizing PostgreSQL capacity.

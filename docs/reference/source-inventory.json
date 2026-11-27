@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 266,
+  "runtimeModules": 274,
   "styleSheets": 6,
   "featureModules": [
     "alerts",
@@ -359,7 +359,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 145,
+      "lines": 149,
       "reachable": true
     },
     {
@@ -459,7 +459,7 @@
     },
     {
       "path": "app/features/notifications/utils/notification-stream.ts",
-      "lines": 59,
+      "lines": 60,
       "reachable": true
     },
     {
@@ -544,7 +544,7 @@
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 137,
+      "lines": 123,
       "reachable": true
     },
     {
@@ -554,7 +554,7 @@
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 39,
+      "lines": 47,
       "reachable": true
     },
     {
@@ -589,7 +589,7 @@
     },
     {
       "path": "app/features/queries/composables/useQueryBuilder.ts",
-      "lines": 99,
+      "lines": 101,
       "reachable": true
     },
     {
@@ -599,7 +599,12 @@
     },
     {
       "path": "app/features/queries/composables/useQueryRunner.ts",
-      "lines": 36,
+      "lines": 27,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/domain/query-result.ts",
+      "lines": 4,
       "reachable": true
     },
     {
@@ -613,8 +618,13 @@
       "reachable": true
     },
     {
+      "path": "app/features/queries/utils/query-runner.ts",
+      "lines": 39,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/utils/visualization.ts",
-      "lines": 182,
+      "lines": 189,
       "reachable": true
     },
     {
@@ -899,7 +909,7 @@
     },
     {
       "path": "server/api/observe/notifications/stream.get.ts",
-      "lines": 57,
+      "lines": 23,
       "reachable": true
     },
     {
@@ -978,6 +988,11 @@
       "reachable": true
     },
     {
+      "path": "server/bootstrap/resources.ts",
+      "lines": 26,
+      "reachable": true
+    },
+    {
       "path": "server/bootstrap/time-zone.ts",
       "lines": 5,
       "reachable": true
@@ -989,11 +1004,16 @@
     },
     {
       "path": "server/domain/ports.ts",
-      "lines": 39,
+      "lines": 20,
       "reachable": true
     },
     {
-      "path": "server/domain/workspace-entities.ts",
+      "path": "server/domain/resource-repository.ts",
+      "lines": 26,
+      "reachable": true
+    },
+    {
+      "path": "server/domain/resources.ts",
       "lines": 18,
       "reachable": true
     },
@@ -1009,7 +1029,7 @@
     },
     {
       "path": "server/features/alerts/application/alert-email-template.ts",
-      "lines": 100,
+      "lines": 102,
       "reachable": true
     },
     {
@@ -1019,7 +1039,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 106,
+      "lines": 107,
       "reachable": true
     },
     {
@@ -1074,7 +1094,7 @@
     },
     {
       "path": "server/features/dashboards/application/dashboard.service.ts",
-      "lines": 80,
+      "lines": 83,
       "reachable": true
     },
     {
@@ -1099,12 +1119,12 @@
     },
     {
       "path": "server/features/data-sources/application/data-source.service.ts",
-      "lines": 59,
+      "lines": 60,
       "reachable": true
     },
     {
       "path": "server/features/email/application/smtp-account.service.ts",
-      "lines": 41,
+      "lines": 42,
       "reachable": true
     },
     {
@@ -1159,12 +1179,17 @@
     },
     {
       "path": "server/features/queries/infrastructure/influx-client.ts",
-      "lines": 127,
+      "lines": 140,
       "reachable": true
     },
     {
       "path": "server/http/authentication.ts",
       "lines": 35,
+      "reachable": true
+    },
+    {
+      "path": "server/http/event-stream.ts",
+      "lines": 58,
       "reachable": true
     },
     {
@@ -1183,8 +1208,13 @@
       "reachable": true
     },
     {
+      "path": "server/platform/database/database-error.ts",
+      "lines": 12,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/database.ts",
-      "lines": 98,
+      "lines": 113,
       "reachable": true
     },
     {
@@ -1218,6 +1248,21 @@
       "reachable": true
     },
     {
+      "path": "server/platform/database/repositories/alert.repository.ts",
+      "lines": 33,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/repositories/dashboard.repository.ts",
+      "lines": 30,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/repositories/resource-store.ts",
+      "lines": 115,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/resource-mapping.ts",
       "lines": 49,
       "reachable": true
@@ -1228,13 +1273,8 @@
       "reachable": true
     },
     {
-      "path": "server/platform/database/workspace.repository.ts",
-      "lines": 153,
-      "reachable": true
-    },
-    {
       "path": "server/platform/http/remote-transport.ts",
-      "lines": 46,
+      "lines": 49,
       "reachable": true
     },
     {

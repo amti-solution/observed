@@ -33,7 +33,7 @@ Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs t
 | `server/http`, `server/middleware` | Principal context, request protection, error mapping |
 | `server/domain` | Repository/gateway ports and application models |
 | `server/features/<feature>` | Application services, feature-specific domain, infrastructure adapters |
-| `server/platform` | Database, credential vault, HTTP transport, clock |
+| `server/platform` | Database connections, focused persistence adapters, credential vault, HTTP transport, clock |
 | `server/bootstrap` | Configuration and dependency injection composition root |
 | `server/plugins` | Scheduler and shutdown lifecycle |
 | `tests`, `tooling`, `docker` | Verification, architecture rules, deployment |
@@ -44,7 +44,7 @@ Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shar
 
 [createWorkspace](../../server/bootstrap/workspace.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getWorkspace()` retains one container per process. Several internal modules retain `Workspace*` identifiers; these are code identifiers, not a user-facing product concept.
 
-Application services use constructor-injected ports from [ports.ts](../../server/domain/ports.ts). AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
+Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
 
 ## Panel query flow
 
@@ -54,7 +54,7 @@ Application services use constructor-injected ports from [ports.ts](../../server
 4. The controller validates the body with Zod and delegates to DataSourceService.
 5. The service loads configuration, decrypts credentials through the vault, and calls InfluxClient.
 6. The client interpolates values, applies time macros, requests the upstream API, parses CSV/JSON, and limits results.
-7. The UI builds chart series/tables from QueryResponse and applies visualization options.
+7. The UI builds chart series/tables from QueryResponse and applies visualization options. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
 
 All authenticated users can query every source. Dashboard permission is not a source ACL.
 
@@ -62,13 +62,13 @@ All authenticated users can query every source. Dashboard permission is not a so
 
 The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required Email messages. Evaluation state and in-app notification events are committed atomically through the repository. email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
 
-Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The client resumes with a cursor and falls back to polling. There is no process-local-only pub/sub source of truth.
+Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and permissions before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
 
 The per-user alert pop-up preference affects client toast presentation only. It does not stop streaming, inbox updates, server evaluation, or email delivery.
 
 ## Dependency boundaries
 
-Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
+Domain/shared code must not depend on Vue, HTTP controllers, or database drivers. Components do not execute SQL or decrypt secrets. Controllers do not duplicate business rules. The architecture audit rejects domain imports of framework/adapters and application imports of transport, bootstrap, and persistence layers. Follow the [extension guide](../development/extension-guide.md) and update the [inventory](../reference/source-inventory.json) when adding code.
 
 ## Application time zone
 

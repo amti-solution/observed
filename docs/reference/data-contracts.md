@@ -115,3 +115,7 @@ For email, omitting `token` preserves it; an empty string fails token validation
 ## Alert pop-up preference
 
 AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. `PUT auth/notification-preferences` accepts a strict object containing that property only and updates the principal's own account. False suppresses alert toasts, not streams/inbox or email. The endpoint does not change passwords, names, roles, grants, or sessions.
+
+## Dashboard identity and appearance validation
+
+Panel IDs must be unique within a dashboard, and row IDs must be unique within its rows. Maximum values must exceed minimum values in panel defaults and field overrides. Threshold starting values must be unique. These checks apply to both editor saves and JSON imports through the shared schemas. Restoring imported configuration matches repeated panel titles one at a time, preserving distinct saved panel IDs and explicit row membership when retaining the existing layout.
