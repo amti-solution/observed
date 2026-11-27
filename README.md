@@ -4,7 +4,7 @@ Observed is a dashboard and monitoring application for visualizing data and rece
 
 Run Observed using Docker Compose with PostgreSQL included, or use `docker run` with an existing PostgreSQL database.
 
-Docker image: **[amtisolustion/observed](https://hub.docker.com/r/amtisolustion/observed)**.
+Docker image: **[amtisolustion/observed](https://hub.docker.com/r/amtisolustion/observed)**. Available for **Linux AMD64 and ARM64**.
 
 ## Requirements
 
@@ -221,7 +221,37 @@ Instead of `DATABASE_URL`, you may supply `POSTGRES_HOST`, `POSTGRES_PORT`, `POS
 
 The external database must already exist, and its account must be allowed to create and update Observed's tables. Percent-encode special characters in URL passwords and follow your database provider's connection requirements.
 
-Google and Microsoft sign-in are optional and can be configured through environment variables. With Option B, add them to `.env`; with Option A, add the corresponding entries under `app.environment` in `compose.yaml`. See [all environment settings](docs/configuration/environment.md). Domains and HTTPS are configured through your external reverse proxy.
+### Optional Google and Microsoft sign-in
+
+After creating the first administrator, you can enable Google or Microsoft sign-in. Add the relevant variables to `observed.env` for `docker run`, or `.env` for Compose Option B:
+
+```dotenv
+OBSERVE_GOOGLE_ENABLED=false
+OBSERVE_GOOGLE_CLIENT_ID=
+OBSERVE_GOOGLE_CLIENT_SECRET=
+OBSERVE_MICROSOFT_ENABLED=false
+OBSERVE_MICROSOFT_CLIENT_ID=
+OBSERVE_MICROSOFT_CLIENT_SECRET=
+OBSERVE_MICROSOFT_TENANT_ID=
+OBSERVE_OAUTH_ALLOW_SIGNUP=false
+```
+
+Set a provider's `ENABLED` value to `true` after entering its client credentials. Microsoft also needs your specific tenant ID. Set `OBSERVE_OAUTH_ALLOW_SIGNUP=true` if new provider users may create Viewer accounts; otherwise users must link the provider from their existing account's Profile.
+
+For Compose Option A, add the variables under `app.environment` too, for example:
+
+```yaml
+      OBSERVE_GOOGLE_ENABLED: ${OBSERVE_GOOGLE_ENABLED:-false}
+      OBSERVE_GOOGLE_CLIENT_ID: ${OBSERVE_GOOGLE_CLIENT_ID:-}
+      OBSERVE_GOOGLE_CLIENT_SECRET: ${OBSERVE_GOOGLE_CLIENT_SECRET:-}
+```
+
+Register the matching callback URL with your provider:
+
+- Google: `https://YOUR_DOMAIN/api/observe/auth/oauth/google/callback`
+- Microsoft: `https://YOUR_DOMAIN/api/observe/auth/oauth/microsoft/callback`
+
+Domains and HTTPS are configured through your external reverse proxy. Forward the public host and protocol so callbacks match the address users open in their browser.
 
 ## First sign-in
 
@@ -245,10 +275,28 @@ For Compose, update `OBSERVE_IMAGE` in `.env`, then run `docker compose pull` an
 
 Do not change the application key or delete the PostgreSQL volume during an update. **`docker compose down --volumes` deletes the container database data.**
 
-## Documentation
+## Check your installation
 
-See the [user guides](docs/README.md), [Docker guide](docs/installation/docker.md), and [troubleshooting](docs/operations/troubleshooting.md) for more help.
+For Compose, run these commands from the folder containing `compose.yaml`:
+
+```sh
+docker compose ps
+docker compose logs --tail=100 -f app
+```
+
+For `docker run`:
+
+```sh
+docker ps --filter name=observed
+docker logs --tail=100 -f observed
+```
+
+If the application cannot connect to PostgreSQL, check the database address, credentials, and network access. Inside a container, `localhost` points to that container. Keep your existing database credentials and application key when recreating containers.
+
+## Support
+
+For installation assistance, contact [AMTI](https://amti.co.id/).
 
 ## License
 
-Observed is proprietary software owned by AMTI. Use requires prior written permission from AMTI. See [LICENSE](LICENSE).
+Observed is proprietary software owned by AMTI. Use requires prior written permission from AMTI. The license is included in the application image.
