@@ -6,14 +6,14 @@ PostgreSQL backups include source/SMTP settings, dashboards/versions, rules/eval
 
 Keep the `OBSERVE_SECRET_KEY` matching each backup. Without it, saved credentials cannot be decrypted. Protect dumps containing account hashes, sessions, and sensitive configuration even though source credentials are encrypted.
 
-## Docker
+## Container PostgreSQL
 
 ```sh
 sh docker/backup.sh
 sh docker/backup.sh backups/observed-before-update.dump
 ```
 
-The helper uses custom-format `pg_dump` without ownership/ACLs, private files, atomic publication after success, and refuses overwrite. Backups are Git-ignored. Copy them to separate storage according to your operational policy; a backup on the same disk is insufficient for host-loss recovery.
+The helper targets the `database` service from `compose.postgres.yaml`. Application-only deployments use the external database procedure below. The helper uses custom-format `pg_dump` without ownership/ACLs, private files, atomic publication after success, and refuses overwrite. Backups are Git-ignored. Copy them to separate storage according to your operational policy; a backup on the same disk is insufficient for host-loss recovery.
 
 The following restore replaces the target database contents. Confirm the stack/dump and matching key before running:
 

@@ -29,3 +29,9 @@ Parameterized SQL and Zod validation constrain inputs. InfluxQL has an additiona
 Supply the public host/scheme in forwarded headers, provide HTTPS through the deployment infrastructure, use least-privilege database/provider/SMTP credentials, and keep private backups. Never print secrets or export dashboards containing tokens inside queries. A non-root/read-only Docker runtime does not replace resource authorization or host security.
 
 Security changes need direct-request tests for roles, revoked grants, expired sessions, and stream reconnects. See the [access matrix](guides/users-and-permissions.md) and [testing guide](development/testing.md).
+
+## Release output and code visibility
+
+Production builds explicitly disable client and server source maps and enable Vite frontend and Nitro backend minification. `bun run build` then runs `tooling/release/prepare-output.mjs`, which removes any map files and trailing source-map debug comments copied with dependencies. It preserves executable code and license notices. The build fails if the subsequent output verification finds map artifacts or debug directives. `bun run verify:output` repeats the read-only check on an existing `.output` folder.
+
+The Docker runtime copies only the prepared `.output`, license, and startup/health scripts from the build stage. Container regression tests inspect the final image for source maps as well as checking application/database readiness. Minification reduces readability; it does not encrypt JavaScript or prevent extraction. Frontend assets remain accessible to the browser. Original repository source is maintained for development; source-level debugging of release stack traces is reduced because source maps are not distributed. Use the release commit and server logs when investigating production issues.

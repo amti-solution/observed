@@ -11,7 +11,7 @@ const issues = []
 function filesIn(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? filesIn(path.join(directory, entry.name)) : [path.join(directory, entry.name)])
 }
-const markdown = [path.join(root, 'README.md'), path.join(root, 'AGENTS.md'), ...filesIn(path.join(root, 'docs')).filter(file => file.endsWith('.md'))]
+const markdown = [path.join(root, 'README.md'), path.join(root, 'AGENTS.md'), path.join(root, 'docker/README.md'), ...filesIn(path.join(root, 'docs')).filter(file => file.endsWith('.md'))]
 for (const file of markdown) {
   const content = fs.readFileSync(file, 'utf8').replace(/```[^\n]*\n[\s\S]*?```/g, '')
   for (const match of content.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {

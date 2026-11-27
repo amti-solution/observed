@@ -116,3 +116,21 @@ OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
 Simple copy/style changes need lint, documentation checks, and relevant visual inspection. Contract changes need typecheck/unit tests. Permissions/persistence need integration and direct requests. Stream/layout lifecycle changes need the relevant browser checks. External email tests require explicitly authorized test recipients. Avoid tests that merely mirror implementation without checking meaningful behavior.
 
 Time zone regression coverage includes unset/blank UTC defaults, invalid IANA identifiers, date rollover, fractional offsets, daylight saving gaps and repeated times, frontend formatting, and firing/recovery email dates. A browser fixture runs with an America/Los_Angeles device zone and Asia/Jakarta application zone to verify absolute query boundaries and reopening the range picker against the built application. No real notifications are sent by these tests.
+
+## Container database modes
+
+```sh
+bun run test:docker
+```
+
+Requires Docker and Compose. The test builds the current image and creates uniquely named test projects, random credentials, and disposable databases for container PostgreSQL, an application-only stack using external PostgreSQL, and `docker run` with both `--env-file` and `-e`. It checks health, migration readiness, configured time zones, and the non-superuser application role, then removes its own containers, volumes, and test image. No existing database or real notification destinations are used. Set `DOCKER_TEST_IMAGE` to reuse an already built image; the test does not delete a supplied image. Compose configuration checks also verify that the external deployment requires no PostgreSQL administrator password or local build context.
+
+## Docker Hub distribution bundle
+
+The unit suite builds and extracts a client archive, verifies that its image is pinned, runs setup from the extracted package, rejects invalid image names and archive replacement, and checks that source/build files and local secrets are absent. Container-mode tests run the bundled Compose files and initialization script, so published-image installation is verified without a source checkout. `bun run release:docker NAMESPACE/observed:VERSION OUTPUT.tar.gz` only creates a local archive; it never logs in or pushes an image.
+
+Docker Hub publication itself requires configured GitHub Actions variables/secrets and a release tag. Local Docker testing verifies the host architecture; the publish workflow builds AMD64 and ARM64 images through Buildx/QEMU. Do not report registry publication or remote CI success without observing a completed run.
+
+## Release output checks
+
+`bun run build` minifies the application, prepares the output, and rejects source map artifacts or directives. `bun run verify:output` performs the verification again without changing files. Unit tests cover external/inline/compressed maps, dependency debug-comment cleanup, preserved executable code/license notices, and repeated preparation. Container tests inspect the final runtime image. Run `bun run test:production` after changing build/minification settings to exercise the actual output through browser, permission, query/editor, and firing/recovery notification flows against isolated databases and simulated services.

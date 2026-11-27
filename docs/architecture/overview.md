@@ -73,3 +73,7 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 ## Application time zone
 
 `server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone to the awaited client initialization plugin before views mount. Frontend formatting uses `app/core/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
+
+## Production build pipeline
+
+Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
