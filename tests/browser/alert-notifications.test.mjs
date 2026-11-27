@@ -57,8 +57,10 @@ test('live inbox pushes firing/recovery toasts, persists per-user reads and fits
     }
     await event('Deck strain', 'recovered')
     await page.getByText('Recovered · Deck strain', { exact: true }).waitFor({ timeout: 10000 })
+    const savedReads = page.waitForResponse(response => response.url().endsWith('/api/observe/notifications/read') && response.request().method() === 'POST')
     await inboxPanel.getByRole('button', { name: 'Mark all read', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('[aria-label="Alert notifications"] button')?.disabled)
+    assert.ok((await savedReads).ok())
+    await page.waitForFunction(() => document.querySelectorAll('[aria-label="Alert notifications"] li button').length === 0)
     assert.equal((await (await context.request.get(baseUrl + '/api/observe/notifications')).json()).unread, 0)
     await page.reload()
     await page.getByRole('button', { name: 'Notifications', exact: true }).click()
