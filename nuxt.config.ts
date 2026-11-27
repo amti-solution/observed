@@ -42,12 +42,16 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+  sourcemap: { server: false, client: false },
 
   compatibilityDate: '2026-06-30',
 
   nitro: {
-    preset: 'bun'
+    preset: 'bun',
+    minify: true,
+    sourceMap: false
   },
+  vite: { build: { minify: true, sourcemap: false } },
 
   eslint: {
     config: {

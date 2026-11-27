@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "nuxt build",
+    "build": "nuxt build && node tooling/release/prepare-output.mjs",
     "dev": "nuxt dev",
     "preview": "nuxt preview",
     "start": "bun .output/server/index.mjs",
@@ -16,7 +16,8 @@
     "audit:architecture": "node tooling/audit/architecture.mjs",
     "test:browser": "node --test tests/browser/*.test.mjs",
     "test:production": "node tooling/testing/production.mjs",
-    "docs:check": "bun tooling/docs/check.mjs"
+    "docs:check": "bun tooling/docs/check.mjs",
+    "verify:output": "node tooling/release/verify-output.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.147",
