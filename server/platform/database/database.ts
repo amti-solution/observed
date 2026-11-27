@@ -3,7 +3,7 @@ import { permissionsMigration } from './migrations/permissions'
 import pg from 'pg'
 import { notificationsMigration } from './migrations/notifications'
 import type { QueryResultRow } from 'pg'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { databaseFailure } from './database-error'
 import { authenticationMigration } from './migrations/authentication'
 import { workspaceSchema } from './workspace-schema'
 import { emailDeliveryMigration } from './migrations/email-delivery'
@@ -14,9 +14,9 @@ export class PostgresDatabase {
   private readonly lockPool: pg.Pool
   private initialization?: Promise<void>
 
-  constructor(connectionString: string) {
-    this.pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 5000, max: 12 })
-    this.lockPool = new pg.Pool({ connectionString, connectionTimeoutMillis: 5000, max: 4 })
+  constructor(connectionString: string, createPool: (options: pg.PoolConfig) => pg.Pool = options => new pg.Pool(options)) {
+    this.pool = createPool({ connectionString, connectionTimeoutMillis: 5000, max: 12 })
+    this.lockPool = createPool({ connectionString, connectionTimeoutMillis: 5000, max: 4 })
     for (const pool of [this.pool, this.lockPool]) pool.on('error', () => console.error('PostgreSQL connection failed'))
   }
 
@@ -48,50 +48,65 @@ export class PostgresDatabase {
     try {
       return await this.pool.query<T>(sql, parameters)
     } catch (error) {
-      throw this.failure(error)
+      throw databaseFailure(error)
     }
   }
 
   async transaction<T>(action: (client: pg.PoolClient) => Promise<T>, initialize = true): Promise<T> {
     if (initialize) await this.ready()
-    const client = await this.pool.connect().catch((error) => {
-      throw this.failure(error)
-    })
+    const client = await this.connect(this.pool)
+    let discard = false
     try {
       await client.query('BEGIN')
       const value = await action(client)
       await client.query('COMMIT')
       return value
     } catch (error) {
-      await client.query('ROLLBACK')
-      throw this.failure(error)
-    } finally { client.release() }
+      try {
+        await client.query('ROLLBACK')
+      } catch {
+        discard = true
+      }
+      throw databaseFailure(error)
+    } finally {
+      client.release(discard)
+    }
   }
 
   async withLock<T>(key: string, action: () => Promise<T>) {
     await this.ready()
-    const client = await this.lockPool.connect().catch((error) => {
-      throw this.failure(error)
-    })
+    const client = await this.connect(this.lockPool)
+    let discard = false
+    let locked = false
     try {
       const { rows } = await client.query('SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS locked', [key])
-      if (!rows[0].locked) return undefined
-      try {
-        return await action()
-      } finally {
-        await client.query('SELECT pg_advisory_unlock(hashtextextended($1,0))', [key])
+      locked = rows[0]?.locked === true
+      if (!locked) return undefined
+      return await action()
+    } catch (error) {
+      // A failed lock request may have reached PostgreSQL before the connection failed.
+      discard = !locked
+      throw databaseFailure(error)
+    } finally {
+      if (locked) {
+        try {
+          const { rows } = await client.query('SELECT pg_advisory_unlock(hashtextextended($1,0)) AS unlocked', [key])
+          discard = rows[0]?.unlocked !== true
+        } catch {
+          discard = true
+        }
       }
-    } finally { client.release() }
+      // Never return a connection with an uncertain session lock to the pool.
+      client.release(discard)
+    }
   }
 
-  private failure(error: unknown): Error {
-    const code = (error as { code?: string }).code
-    if (code === '42P01' || code === '42703') return new WorkspaceError({ statusCode: 503, statusMessage: 'Database schema is out of date. Restart the application to apply migrations.', cause: error })
-    if (code === '23505') return new WorkspaceError({ statusCode: 409, statusMessage: 'A record with this name or identity already exists' })
-    if (code === '23503' || code === '23001') return new WorkspaceError({ statusCode: 409, statusMessage: 'A referenced resource is missing or still in use. Reload and try again.' })
-    if (code === '23514' || code === '23502' || code === '22P02') return new WorkspaceError({ statusCode: 422, statusMessage: 'The record contains invalid values' })
-    if (error instanceof WorkspaceError) return error
-    return new WorkspaceError({ statusCode: 503, statusMessage: 'Database operation failed. Try again shortly.', cause: error })
+  private async connect(pool: pg.Pool) {
+    try {
+      return await pool.connect()
+    } catch (error) {
+      throw databaseFailure(error)
+    }
   }
 
   async close() { await Promise.all([this.pool.end(), this.lockPool.end()]) }
