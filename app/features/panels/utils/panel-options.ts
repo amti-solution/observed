@@ -37,3 +37,11 @@ export function optionsForVisualization(type: Panel['type'], options: PanelOptio
   if (type === 'text') return { ...defaultPanelOptions(), text: options.text }
   return { ...options, imageSource: undefined, imageAlt: undefined, imageFit: undefined }
 }
+
+/** User-facing validation hides schema paths while keeping field override context. */
+export function panelValidationMessage(issues: readonly { path: PropertyKey[], message: string }[]): string {
+  return issues.map((issue) => {
+    const field = issue.path[0] === 'options' && issue.path[1] === 'fieldOptions' ? issue.path[2] : undefined
+    return field === undefined ? issue.message : `${String(field)} · ${issue.message}`
+  }).join(' · ')
+}

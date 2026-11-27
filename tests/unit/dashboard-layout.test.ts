@@ -85,3 +85,11 @@ test('row widths survive panel layout, reordering, moving, removal and schema ro
   assert.equal(removed.sections![0]!.width, 'half')
   assert.equal(dashboardSchema.safeParse({ ...dashboard, sections: [{ ...dashboard.sections![0], width: 'invalid' }] }).success, false)
 })
+
+test('dashboard contracts reject duplicate panel and row identities', () => {
+  const id = randomUUID()
+  const panel = { id, title: 'Sensor', type: 'line', span: 6, dataSourceId: null, query: '', additionalQueries: [] }
+  const base = { name: 'Sensors', description: '', range: '1h', refresh: 0, panels: [] }
+  assert.equal(dashboardSchema.safeParse({ ...base, panels: [panel, { ...panel, title: 'Another sensor' }] }).success, false)
+  assert.equal(dashboardSchema.safeParse({ ...base, sections: [{ id, title: 'Row', y: 0 }, { id, title: 'Another row', y: 1 }] }).success, false)
+})

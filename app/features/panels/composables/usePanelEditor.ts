@@ -1,5 +1,5 @@
 import { cloneValue } from '#shared/utils/clone'
-import { optionsForVisualization, panelFieldNames, reindexQueryAliases } from '~/features/panels/utils/panel-options'
+import { optionsForVisualization, panelFieldNames, reindexQueryAliases, panelValidationMessage } from '~/features/panels/utils/panel-options'
 import { defaultPanelOptions, panelSchema, panelUsesQueries } from '#shared/domain/panel'
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'
 import type { Panel } from '#shared/domain/panel'
@@ -96,22 +96,8 @@ export function usePanelEditor(props: PanelEditorInput, open: Ref<boolean>, onAp
       return
     }
     const staticPanel = !panelUsesQueries(draft.value.type)
-    if (!staticPanel && options.value.min !== undefined && options.value.max !== undefined && options.value.min >= options.value.max) {
-      error.value = 'Maximum must be greater than minimum.'
-      return
-    }
-    for (const [name, field] of Object.entries(staticPanel ? {} : options.value.fieldOptions ?? {})) {
-      if (field.min !== undefined && field.max !== undefined && field.min >= field.max) {
-        error.value = `Maximum must be greater than minimum for ${name}.`
-        return
-      }
-    }
     if (draft.value.span > (props.columns ?? 12)) {
       error.value = `Panel width cannot exceed ${props.columns ?? 12} columns.`
-      return
-    }
-    if (!staticPanel && new Set(options.value.thresholds.map(item => item.value)).size !== options.value.thresholds.length) {
-      error.value = 'Each threshold needs a unique starting value.'
       return
     }
     if (draft.value.type === 'image' && !options.value.imageSource?.trim()) {
@@ -126,7 +112,7 @@ export function usePanelEditor(props: PanelEditorInput, open: Ref<boolean>, onAp
       options: { ...appearance, queryAliases: reindexQueryAliases(options.value.queryAliases, retained) }
     })
     if (!validated.success) {
-      error.value = validated.error.issues.map(issue => `${issue.path.join('.')} · ${issue.message}`).join(' · ')
+      error.value = panelValidationMessage(validated.error.issues)
       return
     }
     validated.data.options!.thresholds.sort((first, second) => first.value - second.value)

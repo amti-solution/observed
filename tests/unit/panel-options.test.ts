@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultPanelOptions } from '#shared/domain/panel'
+import { defaultPanelOptions, panelOptionsSchema } from '#shared/domain/panel'
 import { metricColor, seriesColor, transformResults, fieldMetricOptions } from '~~/app/features/queries/utils/visualization'
 import { stepCurve } from '~~/app/features/queries/utils/chart-curves'
 import { panelFieldNames, reindexQueryAliases } from '~~/app/features/panels/utils/panel-options'
@@ -57,4 +57,29 @@ test('bar and area domains include zero by default, honor explicit bounds and su
   const negative = rows.map(row => ({ ...row, top: -row.top, value: -row.value }))
   const domain = numericDomain(negative, options, true)
   assert.ok(domain[0] < 0 && domain[1] >= 0)
+})
+
+test('panel contracts reject invalid axis bounds, field overrides and ambiguous thresholds', () => {
+  assert.equal(panelOptionsSchema.safeParse({ min: 5, max: 5 }).success, false)
+  assert.equal(panelOptionsSchema.safeParse({ min: 10, max: 5 }).success, false)
+  assert.equal(panelOptionsSchema.safeParse({ min: 0, max: 1 }).success, true)
+  assert.equal(panelOptionsSchema.safeParse({ fieldOptions: { value: { min: 10, max: 5 } } }).success, false)
+  assert.equal(panelOptionsSchema.safeParse({ thresholds: [{ value: 10, color: '#008800' }, { value: 10, color: '#aa0000' }] }).success, false)
+})
+
+test('sensor field names do not resolve inherited object properties as appearance settings', () => {
+  const options = defaultPanelOptions()
+  const rows = [{ constructor: 42, toString: 10 }]
+  const transformed = transformResults([{ columns: ['constructor', 'toString'], rows, duration: 1, truncated: false }], options)
+  assert.deepEqual(transformed[0]?.columns, ['constructor', 'toString'])
+  assert.deepEqual(transformed[0]?.rows, rows)
+  assert.equal(fieldMetricOptions('constructor', options).unit, 'none')
+  assert.equal(fieldMetricOptions('toString', options).unit, 'none')
+})
+
+test('editor validation keeps messages readable while naming affected field overrides', async () => {
+  const { panelValidationMessage } = await import('~~/app/features/panels/utils/panel-options')
+  const message = 'Maximum must be greater than minimum.'
+  assert.equal(panelValidationMessage([{ path: ['options', 'max'], message }]), message)
+  assert.equal(panelValidationMessage([{ path: ['options', 'fieldOptions', 'tilt', 'max'], message }]), 'tilt · ' + message)
 })

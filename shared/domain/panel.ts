@@ -15,7 +15,7 @@ export const fieldAppearanceSchema = z.object({
   cellMode: z.enum(['auto', 'color-text', 'color-background', 'gauge']).optional(),
   hideLegend: z.boolean().optional(), hideTooltip: z.boolean().optional(), hideViz: z.boolean().optional(),
   min: z.number().finite().optional(), max: z.number().finite().optional()
-})
+}).refine(value => value.min === undefined || value.max === undefined || value.min < value.max, { path: ['max'], message: 'Maximum must be greater than minimum.' })
 
 export const panelOptionsSchema = z.object({
   valueMappings: valueMappingsSchema.optional(),
@@ -49,7 +49,7 @@ export const panelOptionsSchema = z.object({
   fill: z.number().min(0).max(100).default(15),
   lineWidth: z.number().min(0).max(6).default(2),
   reducer: z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
-  thresholds: z.array(z.object({ value: z.number().finite(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).max(10).default([]),
+  thresholds: z.array(z.object({ value: z.number().finite(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).max(10).refine(items => new Set(items.map(item => item.value)).size === items.length, 'Each threshold needs a unique starting value.').default([]),
   hiddenFields: z.array(z.string().max(200)).max(100).default([]),
   renameFields: z.record(z.string().max(200), z.string().max(200)).default({}),
   fieldOrder: z.array(z.string().max(200)).max(100).default([]),
@@ -60,7 +60,7 @@ export const panelOptionsSchema = z.object({
   imageAlt: z.string().max(500).optional(),
   imageFit: z.enum(['contain', 'cover']).optional(),
   text: z.string().max(10000).default('')
-})
+}).refine(value => value.min === undefined || value.max === undefined || value.min < value.max, { path: ['max'], message: 'Maximum must be greater than minimum.' })
 
 export const panelSchema = z.object({
   id: z.uuid(),
