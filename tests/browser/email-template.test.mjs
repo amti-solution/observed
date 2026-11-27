@@ -27,7 +27,7 @@ test('alert email layouts stay consistent, readable with a logo and recipient fo
     const errors = [], requests = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('request', request => requests.push(request.url()))
-    for (const width of [640, 360, 320]) {
+    for (const width of [1440, 1024, 640, 360, 320]) {
       await page.setViewportSize({ width, height: 1000 })
       const geometry = {}
       for (const [name, example] of Object.entries(examples)) {
@@ -42,11 +42,17 @@ test('alert email layouts stay consistent, readable with a logo and recipient fo
         const footerBounds = await footer.boundingBox()
         assert.ok(footerBounds.y >= frame.y + frame.height - 1, 'Footer must be outside the card')
         assert.ok(frame.x >= 0 && frame.x + frame.width <= width)
+        const expectedWidth = Math.min(640, width - 24)
+        assert.ok(Math.abs(frame.width - expectedWidth) < 1, 'Card grows up to its desktop width and fits narrow panes')
+        assert.ok(Math.abs(frame.x - (width - expectedWidth) / 2) < 1, 'Card stays centered')
+        assert.ok(Math.abs(footerBounds.width - frame.width) < 1, 'Footer follows the card width')
+        assert.ok(Math.abs(footerBounds.x - frame.x) < 1, 'Footer aligns with the card')
         const values = page.locator('[data-email-section="metrics"] td')
         const left = await values.nth(0).boundingBox(), right = await values.nth(1).boundingBox()
         assert.equal(left.y, right.y)
         assert.ok(Math.abs(left.width - right.width) < 1)
         assert.ok(left.x < right.x)
+        assert.ok(right.x - left.x <= 180, 'Threshold stays grouped with the current value')
         if (name === 'firing' || name === 'recovered') {
           geometry[name] = { x: frame.x, width: frame.width, heading: await page.getByRole('heading', { level: 1 }).evaluate(element => ({ fontSize: getComputedStyle(element).fontSize, fontWeight: getComputedStyle(element).fontWeight })), metricHeight: left.height }
           await page.screenshot({ path: `/tmp/observed-email-${name}-${width}.png` })

@@ -4,6 +4,8 @@ const theme = {
   headingFont: 'Manrope, Inter, Arial, Helvetica, sans-serif',
   text: '#171717', muted: '#737373', border: '#d6d6d6', surface: '#ffffff',
   spacing: { sm: 8, md: 16, lg: 24 },
+  cardMaxWidth: 640,
+  metricsMaxWidth: 360,
   size: { label: 12, body: 14, heading: 20, metric: 22 },
   status: {
     Firing: { text: '#AC0006', background: '#FCF0F0', border: '#FBD8D9' },
@@ -60,7 +62,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
   <div aria-hidden="true" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${theme.surface};">
     <tr><td align="center" style="padding:${theme.spacing.lg}px 12px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="frame" style="width:100%;max-width:560px;table-layout:fixed;border:1px solid ${theme.border};border-radius:8px;border-spacing:0;background:${theme.surface};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="frame" style="width:100%;max-width:${theme.cardMaxWidth}px;table-layout:fixed;border:1px solid ${theme.border};border-radius:8px;border-spacing:0;background:${theme.surface};">
         <tr><td style="padding:${theme.spacing.md}px ${theme.spacing.lg}px;border-bottom:1px solid ${theme.border};">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
             <tr>
@@ -72,7 +74,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
         <tr><td style="padding:${theme.spacing.lg}px;">
           <h1 style="margin:0 0 ${theme.spacing.sm}px;font-family:${theme.headingFont};font-size:${theme.size.heading}px;line-height:28px;font-weight:600;color:${theme.text};${wrap}">${escapeHtml(view.title)}</h1>
           <p style="margin:0 0 ${theme.spacing.lg}px;${text}color:${theme.muted};">${escapeHtml(view.description)}</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="metrics" style="table-layout:fixed;border-collapse:collapse;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="metrics" style="width:100%;max-width:${theme.metricsMaxWidth}px;table-layout:fixed;border-collapse:collapse;">
             <tr>
               <td width="50%" style="vertical-align:top;padding:0 ${theme.spacing.sm}px ${theme.spacing.lg}px 0;">${metric('Current value', view.value)}</td>
               <td width="50%" style="vertical-align:top;padding:0 0 ${theme.spacing.lg}px ${theme.spacing.sm}px;">${metric('Threshold', view.threshold)}</td>
@@ -87,7 +89,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
             : ''}
         </td></tr>
       </table>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="footer" style="width:100%;max-width:560px;table-layout:fixed;border-collapse:collapse;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="footer" style="width:100%;max-width:${theme.cardMaxWidth}px;table-layout:fixed;border-collapse:collapse;">
         <tr><td align="center" style="padding:${theme.spacing.md}px ${theme.spacing.sm}px 0;${label}${wrap}">
           <p style="margin:0;">${escapeHtml(delivery)}</p>
           <p style="margin:${theme.spacing.sm}px 0 0;">This is an automated alert notification. Please do not reply to this email.</p>

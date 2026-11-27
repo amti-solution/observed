@@ -25,7 +25,7 @@ Each recipient gets a separate email, so the other addresses are not disclosed. 
 
 ## Firing, recovery, and delivery
 
-Firing and recovery use the same compact layout: the status and alert name come first, followed by the current value and threshold side by side. Source, event time, severity, and an optional summary appear below. They contain both HTML and plain-text versions. Event times use `OBSERVE_TIMEZONE` (UTC by default) and include the zone identifier. Values use the query output; the alert name does not convert units.
+Firing and recovery use the same compact layout. The card and footer are centered at a maximum width of 640 px and shrink to fit narrower message panes, with a narrow outer gutter. Inside the card, the status and alert name come first, followed by the current value and threshold side by side. Source, event time, severity, and an optional summary appear below. They contain both HTML and plain-text versions. Event times use `OBSERVE_TIMEZONE` (UTC by default) and include the zone identifier. Values use the query output; the alert name does not convert units.
 
 Successful deliveries are tracked per recipient. Repeated evaluations do not resend the same firing event to successful recipients. Failed deliveries are retried while the corresponding firing/recovery state still applies. Recovery is sent only to recipients who received firing. Query errors and missing readings are not recovery events. Preview never sends email.
 
