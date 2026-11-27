@@ -1,30 +1,37 @@
 import { formatDateTime, formatTime } from '~/core/utils/date-time'
+import type { QueryResult } from '../domain/query-result'
 import type { Cell, QueryResponse } from '#shared/domain/query'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import type { PanelOptions } from '#shared/domain/panel'
+
+function dictionaryValue<T>(dictionary: Record<string, T> | undefined, key: string): T | undefined {
+  return dictionary && Object.hasOwn(dictionary, key) ? dictionary[key] : undefined
+}
 
 export const chartPalette = ['#356f9f', '#1c9b85', '#cb8d37', '#8169b4', '#c46786', '#289aac', '#718bcc', '#65b599']
 export interface TimeSeries { id?: string, label: string, field?: string, points: { x: number, y: number }[], samples?: { x: number, value: Cell }[] }
 
 export function transformResults(results: QueryResponse[], options: PanelOptions): QueryResponse[] {
   const hidden = new Set(options.hiddenFields)
-  const order = (options.fieldOrder ?? []).map(key => options.renameFields[key] || key)
+  const order = (options.fieldOrder ?? []).map(key => dictionaryValue(options.renameFields, key) || key)
   return results.map(result => ({
     ...result,
-    columns: result.columns.filter(column => !hidden.has(column)).map(column => options.renameFields[column] || column).sort((a, b) => {
+    columns: result.columns.filter(column => !hidden.has(column)).map(column => dictionaryValue(options.renameFields, column) || column).sort((a, b) => {
       const first = order.indexOf(a)
       const second = order.indexOf(b)
       return (first < 0 ? 1000 : first) - (second < 0 ? 1000 : second)
     }),
     rows: result.rows.map(row => Object.fromEntries(Object.entries(row)
       .filter(([key]) => !hidden.has(key))
-      .map(([key, value]) => [options.renameFields[key] || key, value])))
+      .map(([key, value]) => [dictionaryValue(options.renameFields, key) || key, value])))
   }))
 }
 
-function buildSeries(results: QueryResponse[], displayName?: string, options?: PanelOptions, includeValues = false): TimeSeries[] {
+function buildSeries(results: QueryResult[], displayName?: string, options?: PanelOptions, includeValues = false): TimeSeries[] {
   const groups = new Map<string, TimeSeries>()
-  results.forEach((result, queryIndex) => result.rows.forEach((row, index) => {
+  results.forEach((result, resultIndex) => result.rows.forEach((row, index) => {
+    const queryIndex = result.queryIndex ?? resultIndex
+    const queryCount = result.queryCount ?? results.length
     const timestamp = row._time ?? row.time
     const x = typeof timestamp === 'string' ? Date.parse(timestamp) : index
     if (!Number.isFinite(x)) return
@@ -35,7 +42,7 @@ function buildSeries(results: QueryResponse[], displayName?: string, options?: P
     const valueKeys = new Set(entries.map(([key]) => key))
     const tags = Object.entries(row).filter(([key, value]) => typeof value === 'string' && !metadata.has(key) && !valueKeys.has(key))
     for (const [key, value] of entries) {
-      const identity = [results.length > 1 ? String.fromCharCode(65 + queryIndex) : '', row._measurement, row._field ?? key, ...tags.map(([tag, value]) => `${tag}=${value}`)].filter(Boolean).join(' · ')
+      const identity = [queryCount > 1 ? String.fromCharCode(65 + queryIndex) : '', row._measurement, row._field ?? key, ...tags.map(([tag, value]) => `${tag}=${value}`)].filter(Boolean).join(' · ')
       const appearance = options ? fieldAppearance(String(row._field ?? key), options) : {}
       if (appearance.hideViz) continue
       const alias = options?.queryAliases?.[String(queryIndex)]?.replace(/\$tag_([A-Za-z_]\w*)|\[\[tag_([^\]]+)\]\]/g, (_match, first: string, second: string) => String(row[first || second] ?? '')).replaceAll('$measurement', String(row._measurement ?? '')).replaceAll('$col', String(row._field ?? key))
@@ -165,15 +172,15 @@ export function timeSeriesBounds(series: TimeSeries[], timeRange?: QueryResponse
 export function fieldAppearance(field: string | undefined, options: PanelOptions) {
   const name = field ?? ''
   const original = Object.entries(options.renameFields).find(([, renamed]) => renamed === name)?.[0]
-  return options.fieldOptions?.[name] ?? (original ? options.fieldOptions?.[original] : undefined) ?? {}
+  return dictionaryValue(options.fieldOptions, name) ?? (original ? dictionaryValue(options.fieldOptions, original) : undefined) ?? {}
 }
 export function fieldMetricOptions(field: string | undefined, options: PanelOptions): PanelOptions {
   const appearance = fieldAppearance(field, options)
   const defined = Object.fromEntries(Object.entries(appearance).filter(([, value]) => value !== undefined))
-  return { ...options, ...defined, valueMappings: appearance.valueMappings ?? options.valueMappings, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit || (field ? options.fieldUnits?.[field] : undefined) || options.unit }
+  return { ...options, ...defined, valueMappings: appearance.valueMappings ?? options.valueMappings, colorMode: appearance.color ? 'fixed' : options.colorMode, unit: appearance.unit || (field ? dictionaryValue(options.fieldUnits, field) : undefined) || options.unit }
 }
 export function seriesColor(item: TimeSeries, index: number, options: PanelOptions) {
-  const override = fieldAppearance(item.field, options).color ?? options.fieldOptions?.[item.label]?.color
+  const override = fieldAppearance(item.field, options).color ?? dictionaryValue(options.fieldOptions, item.label)?.color
   if (override) return override
   if (options.colorMode === 'fixed') return options.color
   if (options.colorMode === 'thresholds') return metricColor(reduceValues(item, options.reducer), options, false)

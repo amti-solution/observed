@@ -1,33 +1,24 @@
-import type { QueryRequest, QueryResponse } from '#shared/domain/query'
+import type { QueryRequest } from '#shared/domain/query'
+import type { QueryResult } from '../domain/query-result'
+import { QueryRunner } from '../utils/query-runner'
 
 export function useQueryRunner() {
-  const executeQuery = useQueryExecution()
-  const results = shallowRef<QueryResponse[]>([])
+  const runner = new QueryRunner(useQueryExecution())
+  const results = shallowRef<QueryResult[]>([])
   const failures = ref<string[]>([])
   const loading = ref(false)
-  let controller: AbortController | undefined
-  let generation = 0
 
   function cancel() {
-    generation++
-    controller?.abort()
+    runner.cancel()
     loading.value = false
   }
 
   async function run(inputs: QueryRequest[]) {
-    cancel()
-    if (!inputs.length) {
-      results.value = []
-      failures.value = []
-      return
-    }
-    const current = generation
-    controller = new AbortController()
-    loading.value = true
-    const responses = await Promise.allSettled(inputs.map(input => executeQuery(input, controller!.signal)))
-    if (current !== generation) return
-    results.value = responses.flatMap(response => response.status === 'fulfilled' ? [response.value] : [])
-    failures.value = responses.flatMap((response, index) => response.status === 'rejected' ? ['Query ' + String.fromCharCode(65 + index) + ' · ' + apiErrorMessage(response.reason)] : [])
+    loading.value = inputs.length > 0
+    const batch = await runner.run(inputs)
+    if (!batch) return
+    results.value = batch.results
+    failures.value = batch.failures
     loading.value = false
   }
 

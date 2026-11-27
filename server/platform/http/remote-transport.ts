@@ -24,6 +24,9 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
       result += decoder.decode(value, { stream: true })
     }
     result += decoder.decode()
+  } catch (error) {
+    if (error instanceof WorkspaceError) throw error
+    throw new WorkspaceError({ statusCode: 502, statusMessage: 'Remote response could not be read. The service disconnected or timed out.', cause: error })
   } finally {
     await reader.cancel().catch(() => {})
   }

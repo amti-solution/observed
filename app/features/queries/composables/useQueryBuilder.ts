@@ -38,6 +38,8 @@ export function useQueryBuilder(props: Readonly<{ source?: DataSource, range: Qu
     if (mode.value === 'builder' && props.source) void discover('measurement')
   })
   watch(measurement, () => {
+    tags.value = []
+    tagKeys.value = []
     field.value = ''
     fields.value = []
     if (measurement.value && props.source) void discover('field')

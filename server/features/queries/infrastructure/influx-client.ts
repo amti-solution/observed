@@ -28,6 +28,7 @@ function fluxRows(csv: string): Row[] {
     } else if (record[0]?.startsWith('#')) {
       continue
     } else if (!columns.length || (record[1] === 'result' && record[2] === 'table') || (record[1] === 'error' && record[2] === 'reference')) {
+      if (record[0] !== '' || !['result', 'error'].includes(record[1] ?? '') || !['table', 'reference'].includes(record[2] ?? '')) throw new Error('Invalid Flux CSV header')
       columns = record
       errorColumn = columns.indexOf('error')
     } else {
@@ -60,8 +61,9 @@ function influxqlRows(data: string): Row[] {
   if (failure) {
     throw new WorkspaceError({ statusCode: 502, statusMessage: 'InfluxQL execution error', data: { message: failure.slice(0, 1500) } })
   }
+  if (!Array.isArray(response.results)) throw new Error('Invalid InfluxQL result envelope')
   const rows: Row[] = []
-  for (const result of response.results ?? []) {
+  for (const result of response.results) {
     for (const series of result.series ?? []) {
       for (const values of series.values) {
         rows.push({ _measurement: series.name, ...series.tags, ...Object.fromEntries(series.columns.map((column, index) => [column, values[index] ?? null])) })
@@ -74,6 +76,15 @@ function influxqlRows(data: string): Row[] {
 
 export class InfluxClient {
   constructor(private readonly request = readRemote) {}
+
+  private decodeResponse(parseResponse: () => Row[]) {
+    try {
+      return parseResponse()
+    } catch (error) {
+      if (error instanceof WorkspaceError) throw error
+      throw new WorkspaceError({ statusCode: 502, statusMessage: 'InfluxDB returned an invalid response. Check the data source URL and query language.', cause: error })
+    }
+  }
 
   async query(source: DataSourceInput, input: Omit<QueryRequest, 'dataSourceId'>): Promise<QueryResponse> {
     const started = Date.now()
@@ -105,11 +116,12 @@ export class InfluxClient {
       const prelude = `option v = {timeRangeStart: time(v: "${start}"), timeRangeStop: time(v: "${stop}"), windowPeriod: ${interval}, defaultBucket: ${fluxString(source.database)}}`
       // Flux imports must precede option declarations.
       const query = statement.replace(/^((?:(?:\s|\/\/[^\n]*\n)*import\s+(?:\w+\s+)?"[^"\n]+"[ \t]*\r?\n)*)/, (_match, imports: string) => imports + prelude + '\n')
-      rows = fluxRows(await this.request(url, {
+      const response = await this.request(url, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json', 'Accept': 'application/csv' },
         body: JSON.stringify({ type: 'flux', query, dialect: { annotations: ['datatype', 'group', 'default'] } })
-      }))
+      })
+      rows = this.decodeResponse(() => fluxRows(response))
     } else {
       const query = statement
         .replace(/\$timeFilter|\$__timeFilter\(\)/g, `time >= '${start}' AND time <= '${stop}'`)
@@ -118,7 +130,8 @@ export class InfluxClient {
       url.pathname = `${url.pathname.replace(/\/$/, '')}/query`
       url.searchParams.set('db', source.database)
       url.searchParams.set('q', query)
-      rows = influxqlRows(await this.request(url, { headers }))
+      const response = await this.request(url, { headers })
+      rows = this.decodeResponse(() => influxqlRows(response))
     }
     const truncated = rows.length > rowLimit
     rows = rows.slice(0, rowLimit)

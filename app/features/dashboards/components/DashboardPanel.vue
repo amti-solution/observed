@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { panelDataSourceId } from '#shared/utils/dashboard-variables'
 import { panelUsesQueries } from '#shared/domain/panel'
+import { reindexQueryAliases } from '~/features/panels/utils/panel-options'
 import type { Panel } from '#shared/domain/panel'
 import type { QueryRequest } from '#shared/domain/query'
 
@@ -19,7 +20,10 @@ const configurationIssue = computed(() => {
   if (source && props.panel.queryLanguage && source.queryLanguage !== props.panel.queryLanguage) return `This panel uses ${props.panel.queryLanguage}. Select a compatible data source.`
   return ''
 })
-const queries = computed(() => [props.panel.query, ...props.panel.additionalQueries].filter(query => query.trim()))
+const statements = computed(() => [props.panel.query, ...props.panel.additionalQueries])
+const activeIndices = computed(() => statements.value.flatMap((query, index) => query.trim() ? [index] : []))
+const queries = computed(() => activeIndices.value.map(index => statements.value[index]!))
+const appearance = computed(() => props.panel.options ? { ...props.panel.options, queryAliases: reindexQueryAliases(props.panel.options.queryAliases, activeIndices.value) } : undefined)
 const menu = computed(() => [
   [...(canWrite.value ? [{ label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') }] : []), ...(panelUsesQueries(props.panel.type)
     ? [{ label: 'Inspect data', icon: 'i-lucide-scan-search', onSelect: () => {
@@ -102,7 +106,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         v-else-if="results.length || !panelUsesQueries(panel.type)"
         :results="results"
         :type="panel.type"
-        :options="panel.options"
+        :options="appearance"
         compact
       />
       <div
