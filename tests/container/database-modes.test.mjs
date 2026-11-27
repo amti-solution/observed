@@ -70,6 +70,7 @@ test('one Docker image supports bundled PostgreSQL, external PostgreSQL and dock
       assert.equal(internal.services.app.environment.DATABASE_URL, '')
       assert.equal(internal.services.app.environment.POSTGRES_HOST, 'database')
       assert.equal(internal.services.app.depends_on.database.condition, 'service_healthy')
+      assert.match(internal.services.database.healthcheck.test.join(' '), /pg_isready -h 127\.0\.0\.1/)
       const helper = JSON.parse(command('sh', [join(installation, 'docker/compose.sh'), '--external', 'config', '--format', 'json'], { env: { ...environment, OBSERVE_ENV_FILE: externalFile } }))
       assert.deepEqual(Object.keys(helper.services), ['app'])
       const local = JSON.parse(compose(internalFile, internalProject, ['compose.yaml', 'compose.postgres.yaml', 'compose.build.yaml'], 'config', '--format', 'json'))

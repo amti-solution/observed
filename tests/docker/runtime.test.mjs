@@ -16,7 +16,7 @@ const project = process.env.DOCKER_TEST_PROJECT
 test('Docker runtime supports auth, sensor queries, notifications, persistence, backups and readiness', { skip: !origin || !settings || !project, timeout: 180000 }, async (t) => {
   assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Use an isolated local Docker deployment')
   assert.ok(project.endsWith('-smoke'), 'Use a dedicated project ending in -smoke')
-  const compose = (args, input) => execFileSync('docker', ['compose', '--env-file', settings, '-p', project, ...args], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'] }).trim()
+  const compose = (args, input) => execFileSync('docker', ['compose', '--env-file', settings, '-p', project, '-f', 'compose.yaml', '-f', 'compose.postgres.yaml', ...args], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'] }).trim()
   const appId = compose(['ps', '-q', 'app'])
   const inspect = JSON.parse(execFileSync('docker', ['inspect', '--format', '{{json .HostConfig}}', appId], { encoding: 'utf8' }))
   assert.equal(inspect.ReadonlyRootfs, true)
