@@ -1,10 +1,11 @@
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { Resource, ResourceValues, StoredEntity, WorkspaceRepository } from '~~/server/domain/ports'
+import type { Resource, ResourceValues, StoredEntity } from '~~/server/domain/resources'
+import type { ResourceRepository } from '~~/server/domain/resource-repository'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 
-export class MemoryStore implements WorkspaceRepository {
+export class MemoryStore implements ResourceRepository {
   notifications: AlertNotificationInput[] = []
   private records = new Map<string, StoredEntity<unknown>>()
   async list<K extends Resource>(resource: K) { return [...this.records].filter(([key]) => key.startsWith(resource + ':')).map(([, record]) => record as StoredEntity<ResourceValues[K]>) }

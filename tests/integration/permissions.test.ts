@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
-import { PostgresWorkspaceRepository } from '~~/server/platform/database/workspace.repository'
+import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { PostgresPermissionRepository } from '~~/server/features/permissions/infrastructure/permission.repository'
 import { PostgresNotificationRepository } from '~~/server/features/notifications/infrastructure/notification.repository'
 import { defaultPermissions, canAccessResource, canDeleteResource } from '#shared/domain/permissions'
@@ -22,7 +22,7 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     const permissions = new PostgresPermissionRepository(database)
     assert.deepEqual((await permissions.get(editorId)).permissions, defaultPermissions())
     assert.equal((await permissions.get(adminId)).permissions.dashboards.scope, 'all')
-    const records = new PostgresWorkspaceRepository(database)
+    const records = createResourceRepository(database)
     const source = await records.create('dataSources', { name: 'Bridge sensors', url: 'http://influx.test', queryLanguage: 'flux', organization: 'sensors', database: 'bridge', username: '' })
     const dashboard = await records.create('dashboards', { name: 'Bridge', range: '1h', refresh: 0, description: '', panels: [] })
     const rule = await records.create('alertRules', { name: 'Tilt', dataSourceId: source.id, query: 'tilt', range: '1h', interval: 60, enabled: true, smtpAccountId: null, emailRecipients: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5 })

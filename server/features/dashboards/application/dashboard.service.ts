@@ -5,10 +5,11 @@ import { panelOptionsSchema } from '#shared/domain/panel'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 
 import type { VariableResolutionInput } from '#shared/domain/variable'
-import type { WorkspaceRepository, DataSourceAccess, DashboardImporter, DashboardVariableResolver, DashboardChecker } from '~~/server/domain/ports'
+import type { DataSourceAccess, DashboardImporter, DashboardVariableResolver, DashboardChecker } from '~~/server/domain/ports'
+import type { ResourceStore, DashboardPersistence } from '~~/server/domain/resource-repository'
 
 export class DashboardService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly importer: DashboardImporter, private readonly variableResolver: DashboardVariableResolver, private readonly diagnostics: DashboardChecker) {}
+  constructor(private readonly repository: ResourceStore & DashboardPersistence, private readonly dataSources: DataSourceAccess, private readonly importer: DashboardImporter, private readonly variableResolver: DashboardVariableResolver, private readonly diagnostics: DashboardChecker) {}
 
   resolveVariables(input: VariableResolutionInput) {
     return this.variableResolver.resolve(input)
@@ -32,10 +33,12 @@ export class DashboardService {
     if (!current.importMetadata?.sourceDocument) throw new WorkspaceError({ statusCode: 422, statusMessage: 'Import a dashboard JSON file to restore its original configuration.' })
     const imported = await this.importDashboard({ dataSourceId, document: JSON.parse(current.importMetadata.sourceDocument) })
     const preserveLayout = !input.restorePanelOptions && (current.columns ?? 12) === (imported.dashboard.columns ?? 12) && Boolean(current.sections?.length) === Boolean(imported.dashboard.sections?.length)
+    const unmatched = [...current.panels]
     const panels = imported.dashboard.panels.map((panel) => {
-      const previous = current.panels.find(item => item.title === panel.title)
+      const match = unmatched.findIndex(item => item.title === panel.title)
+      const previous = match < 0 ? undefined : unmatched.splice(match, 1)[0]
       return previous
-        ? { ...panel, id: previous.id, ...(preserveLayout ? { x: previous.x ?? panel.x, y: previous.y ?? panel.y, span: previous.span, height: previous.height ?? panel.height } : {}), options: panelOptionsSchema.parse({
+        ? { ...panel, id: previous.id, ...(preserveLayout ? { x: previous.x ?? panel.x, y: previous.y ?? panel.y, span: previous.span, height: previous.height ?? panel.height, sectionId: previous.sectionId } : {}), options: panelOptionsSchema.parse({
             ...panel.options, ...(input.restorePanelOptions ? {} : previous.options),
             fieldUnits: { ...panel.options?.fieldUnits, ...(input.restorePanelOptions ? {} : previous.options?.fieldUnits) },
             rightAxisFields: [...new Set([...(panel.options?.rightAxisFields ?? []), ...(input.restorePanelOptions ? [] : previous.options?.rightAxisFields ?? [])])]

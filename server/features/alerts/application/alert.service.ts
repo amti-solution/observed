@@ -2,12 +2,13 @@ import type { AlertNotificationInput } from '#shared/domain/notification'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import type { AlertEvaluation, AlertRuleInput, AlertRule, AlertRulePreview } from '#shared/domain/alert-rule'
 
-import type { WorkspaceRepository, DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
+import type { DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
+import type { ResourceStore, AlertPersistence } from '~~/server/domain/resource-repository'
 import { evaluateThreshold } from '~~/server/features/alerts/application/evaluate-threshold'
 import { deliverAlertEmails } from './alert-email-delivery'
 
 export class AlertService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly dataSources: DataSourceAccess, private readonly email: EmailAccess, private readonly clock: Clock, private readonly timeZone = 'UTC') {}
+  constructor(private readonly repository: ResourceStore & AlertPersistence, private readonly dataSources: DataSourceAccess, private readonly email: EmailAccess, private readonly clock: Clock, private readonly timeZone = 'UTC') {}
 
   get(id: string) { return this.repository.get('alertRules', id) }
 

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { AuthUser } from '#shared/domain/auth'
 import { canAccessModule, canAccessResource, canCreateResource, canDeleteResource, defaultPermissions, userPermissionsSchema } from '#shared/domain/permissions'
 import { PermissionService } from '~~/server/features/permissions/application/permission.service'
-import type { WorkspaceRepository } from '~~/server/domain/ports'
+import type { ResourceRepository } from '~~/server/domain/resource-repository'
 
 const dashboardId = randomUUID(), otherId = randomUUID(), alertId = randomUUID()
 const policy = defaultPermissions()
@@ -47,7 +47,7 @@ test('API decisions protect hidden resources, mutation actions, import and notif
 
 test('resource permissions do not contain a data-source ACL or restrict authenticated queries', () => {
   assert.deepEqual(Object.keys(userPermissionsSchema.parse({ ...defaultPermissions(), dataSources: { scope: 'none', ids: [] } })), ['dashboards', 'alerts'])
-  const service = new PermissionService({} as never, {} as WorkspaceRepository)
+  const service = new PermissionService({} as never, {} as ResourceRepository)
   for (const role of ['admin', 'editor', 'viewer'] as const) {
     const user = { ...editor, role, permissions: defaultPermissions() }
     service.assertRoute(user, 'data-sources', 'GET')

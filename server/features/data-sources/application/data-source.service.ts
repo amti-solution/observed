@@ -2,16 +2,17 @@ import { WorkspaceError } from '~~/server/domain/workspace-error'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 import type { QueryRequest } from '#shared/domain/query'
 
-import type { WorkspaceRepository, SecretVault, QueryGateway } from '~~/server/domain/ports'
+import type { SecretVault, QueryGateway } from '~~/server/domain/ports'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
 
-type StoredSource = import('~~/server/domain/workspace-entities').StoredDataSource
+type StoredSource = import('~~/server/domain/resources').StoredDataSource
 
 function publicSource({ ciphertext, ...source }: StoredSource & { id: string }): DataSource {
   return { ...source, hasSecret: Boolean(ciphertext) }
 }
 
 export class DataSourceService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly vault: SecretVault, private readonly queries: QueryGateway) {}
+  constructor(private readonly repository: ResourceStore, private readonly vault: SecretVault, private readonly queries: QueryGateway) {}
 
   async listSources() {
     return (await this.repository.list('dataSources')).map(publicSource)

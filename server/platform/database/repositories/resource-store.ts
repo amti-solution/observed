@@ -1,15 +1,15 @@
-import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
-import type { Resource, ResourceValues, WorkspaceRepository } from '~~/server/domain/ports'
+import type { Resource, ResourceValues } from '~~/server/domain/resources'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { PostgresDatabase } from './database'
-import { resourceMappings, decodeResource, encodeResource } from './resource-mapping'
-import type { DatabaseRow } from './resource-mapping'
+import type { PostgresDatabase } from '../database'
+import { resourceMappings, decodeResource, encodeResource } from '../resource-mapping'
+import type { DatabaseRow } from '../resource-mapping'
 
-export class PostgresWorkspaceRepository implements WorkspaceRepository {
+export class PostgresResourceStore implements ResourceStore {
   constructor(private readonly database: PostgresDatabase) {}
 
   async list<K extends Resource>(resource: K, ids?: string[]) {
@@ -31,7 +31,7 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
     return value
   }
 
-  private async write<K extends Resource>(client: PoolClient, resource: K, id: string, value: ResourceValues[K], create: boolean) {
+  async write<K extends Resource>(client: PoolClient, resource: K, id: string, value: ResourceValues[K], create: boolean) {
     const mapping = resourceMappings[resource]
     const record = { ...value } as Record<string, unknown>
     if (typeof record.folder === 'string' && record.folder) {
@@ -98,35 +98,9 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
     })
   }
 
-  async saveAlertEvaluation(id: string, patch: Partial<ResourceValues['alertRules']>, notification?: AlertNotificationInput) {
-    await this.database.transaction(async (client) => {
-      const { rows } = await client.query<DatabaseRow>('SELECT * FROM observe.alert_rules WHERE id=$1 FOR UPDATE', [id])
-      if (!rows[0]) throw new WorkspaceError({ statusCode: 404, statusMessage: 'Alert rule not found' })
-      await this.write(client, 'alertRules', id, { ...decodeResource<ResourceValues['alertRules']>(resourceMappings.alertRules, rows[0]), ...patch }, false)
-      if (notification) {
-        // Commit order must match sequence order so reconnect cursors cannot skip events.
-        await client.query('SELECT pg_advisory_xact_lock(hashtextextended(\'observe:notification-order\',0))')
-        await client.query('INSERT INTO observe.alert_notifications(id,alert_rule_id,occurred_at,payload) VALUES($1,$2,$3,$4::jsonb)', [randomUUID(), id, notification.occurredAt, JSON.stringify(notification)])
-      }
-    })
-  }
-
   async delete(resource: Resource, id: string) {
     const result = await this.database.query(`DELETE FROM observe.${resourceMappings[resource].table} WHERE id=$1`, [id])
     if (!result.rowCount) throw new WorkspaceError({ statusCode: 404, statusMessage: 'Record not found' })
-  }
-
-  saveDashboard(id: string, value: DashboardDefinition) {
-    return this.database.transaction(async (client) => {
-      const { rows } = await client.query<DatabaseRow>('SELECT * FROM observe.dashboards WHERE id=$1 FOR UPDATE', [id])
-      if (!rows[0]) throw new WorkspaceError({ statusCode: 404, statusMessage: 'Dashboard not found' })
-      const previous = decodeResource<DashboardDefinition>(resourceMappings.dashboards, rows[0])
-      if (!value.revision || value.revision !== previous.revision) throw new WorkspaceError({ statusCode: 409, statusMessage: 'The dashboard changed. Reload before saving.' })
-      await this.write(client, 'dashboardVersions', randomUUID(), { dashboardId: id, snapshot: previous }, true)
-      const saved = await this.write(client, 'dashboards', id, { ...value, revision: value.revision + 1 }, false)
-      await client.query('DELETE FROM observe.dashboard_versions WHERE dashboard_id=$1 AND id NOT IN (SELECT id FROM observe.dashboard_versions WHERE dashboard_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 100)', [id])
-      return saved
-    })
   }
 
   async isReferenced(resource: 'dataSources' | 'smtpAccounts' | 'dashboardFolders', id: string) {
@@ -138,16 +112,4 @@ export class PostgresWorkspaceRepository implements WorkspaceRepository {
     const { rows } = await this.database.query(queries[resource], [id])
     return rows[0]?.found === true
   }
-
-  async dueAlerts(now: Date) {
-    const { rows } = await this.database.query<DatabaseRow>('SELECT * FROM observe.alert_rules WHERE enabled AND next_evaluation_at<=$1 ORDER BY next_evaluation_at,id', [now])
-    return rows.map(row => decodeResource<ResourceValues['alertRules']>(resourceMappings.alertRules, row))
-  }
-
-  async versions(dashboardId: string) {
-    const { rows } = await this.database.query<DatabaseRow>('SELECT * FROM observe.dashboard_versions WHERE dashboard_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 100', [dashboardId])
-    return rows.map(row => decodeResource<{ dashboardId: string, snapshot: DashboardDefinition }>(resourceMappings.dashboardVersions, row))
-  }
-
-  withLock<T>(key: string, action: () => Promise<T>) { return this.database.withLock(key, action) }
 }

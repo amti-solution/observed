@@ -1,4 +1,4 @@
-import type { Resource } from '~~/server/domain/ports'
+import type { Resource } from '~~/server/domain/resources'
 
 type Field = { column: string, fallback?: unknown }
 export type ResourceMapping = { table: string, fields: Record<string, Field>, payload?: string, runtime?: readonly string[] }

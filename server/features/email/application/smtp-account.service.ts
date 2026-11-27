@@ -1,6 +1,7 @@
 import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { EmailTransport, EmailMessage, WorkspaceRepository, SecretVault } from '~~/server/domain/ports'
-import type { StoredSmtpAccount, StoredEntity } from '~~/server/domain/workspace-entities'
+import type { EmailTransport, EmailMessage, SecretVault } from '~~/server/domain/ports'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
+import type { StoredSmtpAccount, StoredEntity } from '~~/server/domain/resources'
 import type { SmtpAccountInput, SmtpAccount } from '#shared/domain/smtp-account'
 
 function publicAccount({ ciphertext, ...value }: StoredEntity<StoredSmtpAccount>): SmtpAccount {
@@ -8,7 +9,7 @@ function publicAccount({ ciphertext, ...value }: StoredEntity<StoredSmtpAccount>
 }
 
 export class SmtpAccountService {
-  constructor(private readonly repository: WorkspaceRepository, private readonly vault: SecretVault, private readonly transport: EmailTransport) {}
+  constructor(private readonly repository: ResourceStore, private readonly vault: SecretVault, private readonly transport: EmailTransport) {}
 
   async list() { return (await this.repository.list('smtpAccounts')).map(publicAccount) }
 

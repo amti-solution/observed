@@ -2,13 +2,13 @@ import type { AuthUser } from '#shared/domain/auth'
 import type { AccessLevel, ResourceKind, UserPermissions } from '#shared/domain/permissions'
 import { canAccessModule, canAccessResource, canDeleteResource, canCreateResource, defaultPermissions, effectivePermissions } from '#shared/domain/permissions'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { WorkspaceRepository } from '~~/server/domain/ports'
+import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { PermissionRepository } from '../domain/permission.repository'
 
 const forbidden = () => new WorkspaceError({ statusCode: 403, statusMessage: 'You do not have permission to access this resource' })
 
 export class PermissionService {
-  constructor(private readonly permissions: PermissionRepository, private readonly records: WorkspaceRepository) {}
+  constructor(private readonly permissions: PermissionRepository, private readonly records: ResourceStore) {}
 
   async forUser(user: AuthUser) { return user.role === 'admin' ? defaultPermissions(true) : (await this.permissions.get(user.id)).permissions }
   async get(userId: string) { return (await this.permissions.get(userId)).permissions }

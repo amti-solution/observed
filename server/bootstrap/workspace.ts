@@ -13,7 +13,7 @@ import { PostgresAuthenticationRepository } from '~~/server/features/auth/infras
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
-import { PostgresWorkspaceRepository } from '~~/server/platform/database/workspace.repository'
+import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { SystemClock } from '~~/server/platform/time/system-clock'
 import { SmtpGateway } from '~~/server/features/email/infrastructure/smtp-gateway'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
@@ -27,7 +27,7 @@ import { SmtpAccountService } from '~~/server/features/email/application/smtp-ac
 export function createWorkspace(configuration: WorkspaceConfiguration) {
   const database = new PostgresDatabase(configuration.databaseUrl)
   const health = new HealthService(() => database.query('SELECT 1'))
-  const repository = new PostgresWorkspaceRepository(database)
+  const repository = createResourceRepository(database)
   const vault = new CredentialVault(configuration.secretKey)
   const dataSources = new DataSourceService(repository, vault, new InfluxClient())
   const email = new SmtpAccountService(repository, vault, new SmtpGateway())

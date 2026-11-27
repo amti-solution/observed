@@ -130,3 +130,23 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
   await service.evaluateAlert(rule.id)
   assert.deepEqual(store.notifications.map(item => item.state), ['firing', 'recovered', 'firing'])
 })
+
+test('dashboard restore keeps distinct identities and row membership for panels with matching titles', async () => {
+  const { DashboardService } = await import('~~/server/features/dashboards/application/dashboard.service')
+  const { DashboardJsonImporter } = await import('~~/server/features/dashboards/infrastructure/dashboard-json-importer')
+  const store = new MemoryStore(), sourceId = randomUUID(), rowId = randomUUID()
+  const panel = { title: 'Temperature', type: 'line' as const, span: 6, height: 5, query: 'temperature', additionalQueries: [], dataSourceId: sourceId }
+  const original = {
+    name: 'Sensors', description: '', range: '1h' as const, refresh: 0, revision: 1,
+    sections: [{ id: rowId, title: 'Deck', y: 0 }],
+    panels: [{ ...panel, id: randomUUID(), x: 0, y: 1, sectionId: rowId }, { ...panel, id: randomUUID(), x: 6, y: 1, sectionId: rowId }]
+  }
+  const saved = await store.create('dashboards', { ...original, importMetadata: { sourceDocument: JSON.stringify(original), warnings: [] } })
+  const source = { id: sourceId, name: 'Sensors', url: 'http://influx.example.test', queryLanguage: 'flux' as const, organization: 'test', database: 'sensors', hasSecret: false }
+  const sources: DataSourceAccess = { listSources: async () => [source], validateSources: async () => {}, query: async () => assert.fail('Restore must not execute queries') }
+  const service = new DashboardService(store, sources, new DashboardJsonImporter(), { resolve: async () => assert.fail('No variable resolution needed') }, { check: async () => assert.fail('No diagnostics needed') })
+  const repaired = await service.repairDashboard(saved.id, { dataSourceId: sourceId })
+  assert.deepEqual(repaired.panels.map(item => item.id), original.panels.map(item => item.id))
+  assert.deepEqual(repaired.panels.map(item => item.sectionId), [rowId, rowId])
+  assert.equal(new Set(repaired.panels.map(item => item.id)).size, 2)
+})

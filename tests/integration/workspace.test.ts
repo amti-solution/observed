@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
-import { PostgresWorkspaceRepository } from '~~/server/platform/database/workspace.repository'
+import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { DataSourceService } from '~~/server/features/data-sources/application/data-source.service'
 import { SmtpAccountService } from '~~/server/features/email/application/smtp-account.service'
 import { CredentialVault } from '~~/server/platform/security/credential-vault'
@@ -15,7 +15,7 @@ const conflict = (error: unknown) => (error as { statusCode: number }).statusCod
 test('relational workspace CRUD, foreign keys, snapshots and concurrent revision protection', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
-  const repository = new PostgresWorkspaceRepository(database)
+  const repository = createResourceRepository(database)
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     const vault = new CredentialVault(randomBytes(32).toString('base64'))
@@ -73,7 +73,7 @@ test('email migration discards the retired channel while preserving rules, encry
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     await database.ready()
-    const records = new PostgresWorkspaceRepository(database)
+    const records = createResourceRepository(database)
     const source = await records.create('dataSources', { name: 'Metrics', url: 'http://influx.example.test', queryLanguage: 'flux', database: 'metrics', ciphertext: 'encrypted-source' })
     const rule = await records.create('alertRules', { name: 'Tilt', dataSourceId: source.id, query: 'tilt', range: '1h', enabled: false, interval: 60, smtpAccountId: null, emailRecipients: [], operator: 'gt', reducer: 'last', field: '_value', threshold: 0.5, notificationFiring: true })
     const userId = randomUUID()
@@ -86,7 +86,7 @@ test('email migration discards the retired channel while preserving rules, encry
     await database.close()
     upgraded = new PostgresDatabase(connection!)
     await upgraded.ready()
-    const updated = await new PostgresWorkspaceRepository(upgraded).get('alertRules', rule.id)
+    const updated = await createResourceRepository(upgraded).get('alertRules', rule.id)
     assert.deepEqual(updated.emailRecipients, [])
     assert.equal(updated.smtpAccountId, null)
     assert.equal(updated.notificationFiring, true)
@@ -94,7 +94,7 @@ test('email migration discards the retired channel while preserving rules, encry
     assert.equal('notifiedDestinations' in updated, false)
     assert.equal((await pool.query('SELECT to_regclass(\'observe.telegram_destinations\') AS retired')).rows[0].retired, null)
     assert.equal((await pool.query('SELECT id FROM observe.users')).rows[0].id, userId)
-    assert.equal((await new PostgresWorkspaceRepository(upgraded).get('dataSources', source.id)).ciphertext, 'encrypted-source')
+    assert.equal((await createResourceRepository(upgraded).get('dataSources', source.id)).ciphertext, 'encrypted-source')
   } finally {
     await upgraded?.close()
     await database.close().catch(() => {})
@@ -109,7 +109,7 @@ test('SMTP accounts recover from the intermediate schema even when migration 11 
   try {
     await pool.query('DROP SCHEMA IF EXISTS observe CASCADE')
     await database.ready()
-    const records = new PostgresWorkspaceRepository(database)
+    const records = createResourceRepository(database)
     const source = await records.create('dataSources', { name: 'Metrics', url: 'http://influx.example.test', queryLanguage: 'flux', database: 'metrics', ciphertext: 'encrypted-source' })
     await pool.query(`DELETE FROM observe.schema_migrations WHERE version=12;
       ALTER TABLE observe.smtp_accounts
@@ -123,7 +123,7 @@ test('SMTP accounts recover from the intermediate schema even when migration 11 
     await database.close()
     upgraded = new PostgresDatabase(connection!)
     await upgraded.ready()
-    const restored = new PostgresWorkspaceRepository(upgraded)
+    const restored = createResourceRepository(upgraded)
     const alert = await restored.get('alertRules', rule.id)
     assert.equal(alert.smtpAccountId, null)
     assert.deepEqual(alert.emailRecipients, [])
@@ -145,7 +145,7 @@ test('SMTP accounts recover from the intermediate schema even when migration 11 
     await upgraded.close()
     upgraded = new PostgresDatabase(connection!)
     await upgraded.ready()
-    const restarted = new PostgresWorkspaceRepository(upgraded)
+    const restarted = createResourceRepository(upgraded)
     assert.equal((await restarted.get('smtpAccounts', account.id)).port, 465, 'Migration must preserve working SMTP accounts on restart')
     assert.deepEqual((await restarted.get('alertRules', rule.id)).emailRecipients, ['owner@example.test'])
     assert.equal((await restarted.get('alertRules', rule.id)).smtpAccountId, account.id)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
-import { PostgresWorkspaceRepository } from '~~/server/platform/database/workspace.repository'
+import { createResourceRepository } from '~~/server/bootstrap/resources'
 import { PostgresNotificationRepository } from '~~/server/features/notifications/infrastructure/notification.repository'
 import { NotificationService } from '~~/server/features/notifications/application/notification.service'
 import { AlertService } from '~~/server/features/alerts/application/alert.service'
@@ -21,7 +21,7 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     const users = [randomUUID(), randomUUID()]
     for (const id of users) await pool.query('INSERT INTO observe.users(id,email,name,role,enabled) VALUES($1,$2,\'Engineer\',\'viewer\',true)', [id, id + '@example.test'])
     for (const id of users) await pool.query('INSERT INTO observe.user_access(user_id,alert_scope) VALUES($1,\'all\')', [id])
-    const store = new PostgresWorkspaceRepository(database)
+    const store = createResourceRepository(database)
     const source = await store.create('dataSources', { name: 'Bridge sensors', url: 'http://influx.example.test', queryLanguage: 'flux', organization: 'sensors', database: 'bridge', username: '' })
     let value = 0.7
     const sources: DataSourceAccess = { validateSources: async () => {}, listSources: async () => [{ ...source, hasSecret: false }], query: async () => ({ columns: ['_value'], rows: [{ _value: value }], duration: 1, truncated: false }) }
