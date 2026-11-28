@@ -5,12 +5,16 @@ import { AlertScheduler } from '~~/server/features/alerts/application/alert-sche
 test('scheduler coalesces overlapping ticks and waits for evaluation before shutdown', async () => {
   let calls = 0
   let finish!: () => void
-  const scheduler = new AlertScheduler(() => {
-    calls++
-    return new Promise<void>((resolve) => {
-      finish = resolve
-    })
-  }, () => assert.fail('Unexpected evaluation failure'))
+  const scheduler = new AlertScheduler(
+    () => {
+      calls++
+
+      return new Promise<void>((resolve) => {
+        finish = resolve
+      })
+    },
+    () => assert.fail('Unexpected evaluation failure')
+  )
   scheduler.start()
   scheduler.start()
   const first = scheduler.run()
@@ -33,10 +37,16 @@ test('scheduler recovers after a failed evaluation and continues evaluating due 
   const failure = new Error('Temporary database outage')
   const errors: unknown[] = []
   let calls = 0
-  const scheduler = new AlertScheduler(async () => {
-    calls++
-    if (calls === 1) throw failure
-  }, error => errors.push(error))
+  const scheduler = new AlertScheduler(
+    async () => {
+      calls++
+
+      if (calls === 1) {
+        throw failure
+      }
+    },
+    error => errors.push(error)
+  )
   await scheduler.run()
   await scheduler.run()
   assert.deepEqual(errors, [failure])

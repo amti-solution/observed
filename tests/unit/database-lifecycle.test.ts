@@ -8,31 +8,59 @@ import { WorkspaceError } from '~~/server/domain/workspace-error'
 function harness() {
   const releases: boolean[] = []
   const calls: string[] = []
-  let query: (sql: string) => Promise<unknown> = async () => ({ rows: [{ locked: true, unlocked: true }] })
+  let query: (sql: string) => Promise<unknown> = async () => ({
+    rows: [
+      {
+        locked: true,
+        unlocked: true
+      }
+    ]
+  })
   const client = {
     query: async (sql: string) => {
       calls.push(sql)
+
       return query(sql)
     },
-    release: (discard: boolean) => { releases.push(discard) }
+    release: (discard: boolean) => {
+      releases.push(discard)
+    }
   }
-  const pool = { connect: async () => client, on: () => {}, end: async () => {} } as unknown as pg.Pool
+  const pool = {
+    connect: async () => client,
+    on: () => {},
+    end: async () => {}
+  } as unknown as pg.Pool
+
   return {
     database: new PostgresDatabase('postgresql://unused.test/observed_test', () => pool),
-    calls, releases, setQuery: (handler: typeof query) => { query = handler }
+    calls,
+    releases,
+    setQuery: (handler: typeof query) => {
+      query = handler
+    }
   }
 }
 
 test('failed rollback preserves the application failure and discards the connection', async () => {
   const fixture = harness()
-  const original = new WorkspaceError({ statusCode: 409, statusMessage: 'The dashboard changed' })
+  const original = new WorkspaceError({
+    statusCode: 409,
+    statusMessage: 'The dashboard changed'
+  })
   fixture.setQuery(async (sql) => {
-    if (sql === 'ROLLBACK') throw new Error('Connection lost')
+    if (sql === 'ROLLBACK') {
+      throw new Error('Connection lost')
+    }
+
     return { rows: [] }
   })
-  await assert.rejects(fixture.database.transaction(async () => {
-    throw original
-  }, false), error => error === original)
+  await assert.rejects(
+    fixture.database.transaction(async () => {
+      throw original
+    }, false),
+    error => error === original
+  )
   assert.deepEqual(fixture.releases, [true])
   await fixture.database.close()
 })
@@ -42,7 +70,10 @@ test('failed advisory unlock discards the connection without losing the complete
   await fixture.database.ready()
   fixture.releases.length = 0
   fixture.setQuery(async (sql) => {
-    if (sql.includes('pg_advisory_unlock')) throw new Error('Connection lost')
+    if (sql.includes('pg_advisory_unlock')) {
+      throw new Error('Connection lost')
+    }
+
     return { rows: [{ locked: true }] }
   })
   assert.equal(await fixture.database.withLock('alert:test', async () => 'saved'), 'saved')
@@ -55,9 +86,19 @@ test('lock contention never runs the action and a successful unlock permits conn
   await fixture.database.ready()
   fixture.releases.length = 0
   fixture.setQuery(async () => ({ rows: [{ locked: false }] }))
-  assert.equal(await fixture.database.withLock('alert:test', async () => assert.fail('Locked elsewhere')), undefined)
+  assert.equal(
+    await fixture.database.withLock('alert:test', async () => assert.fail('Locked elsewhere')),
+    undefined
+  )
   assert.deepEqual(fixture.releases, [false])
-  fixture.setQuery(async () => ({ rows: [{ locked: true, unlocked: true }] }))
+  fixture.setQuery(async () => ({
+    rows: [
+      {
+        locked: true,
+        unlocked: true
+      }
+    ]
+  }))
   assert.equal(await fixture.database.withLock('alert:test', async () => 42), 42)
   assert.deepEqual(fixture.releases, [false, false])
   await fixture.database.close()
@@ -65,7 +106,10 @@ test('lock contention never runs the action and a successful unlock permits conn
 
 test('database error mapping handles absent errors and never exposes driver messages', () => {
   assert.equal((databaseFailure(null) as WorkspaceError).statusCode, 503)
-  const mapped = databaseFailure({ code: '23505', message: 'private database detail' }) as WorkspaceError
+  const mapped = databaseFailure({
+    code: '23505',
+    message: 'private database detail'
+  }) as WorkspaceError
   assert.equal(mapped.statusCode, 409)
   assert.doesNotMatch(mapped.message, /private database detail/)
 })

@@ -2,14 +2,42 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { formatAlertNotification } from '~~/server/features/alerts/application/format-alert-notification'
 
-const rule = { name: 'Bridge pier tilt > 0.5°', summary: 'Check the tilt sensor.', severity: 'warning' as const, operator: 'gt' as const, threshold: 0.5 }
+const rule = {
+  name: 'Bridge pier tilt > 0.5°',
+  summary: 'Check the tilt sensor.',
+  severity: 'warning' as const,
+  operator: 'gt' as const,
+  threshold: 0.5
+}
 const time = '2026-11-20T01:42:00.000Z'
 
 test('multipart firing and recovery email identify the alert, source, value, threshold and event time', () => {
   for (const state of ['firing', 'normal'] as const) {
-    const message = formatAlertNotification(rule, { state, value: 0.625, time }, 'Sensor measurements')
-    assert.match(message.subject, state === 'firing' ? /\[Observed\] Firing:/ : /\[Observed\] Recovered:/)
-    for (const detail of ['Source: Sensor measurements', 'Current value: 0.625', 'Threshold: > 0.5', '20 Nov 2026, 01:42:00 UTC', 'Severity: Warning', 'Check the tilt sensor.']) assert.ok(message.text.includes(detail))
+    const message = formatAlertNotification(
+      rule,
+      {
+        state,
+        value: 0.625,
+        time
+      },
+      'Sensor measurements'
+    )
+    assert.match(
+      message.subject,
+      state === 'firing' ? /\[Observed\] Firing:/ : /\[Observed\] Recovered:/
+    )
+
+    for (const detail of [
+      'Data source: Sensor measurements',
+      'Current value: 0.625',
+      'Threshold: > 0.5',
+      '20 Nov 2026, 01:42:00 UTC',
+      'Severity: Warning',
+      'Check the tilt sensor.'
+    ]) {
+      assert.ok(message.text.includes(detail))
+    }
+
     assert.ok(message.html.includes('<!doctype html>'))
     assert.ok(message.html.includes('Sensor measurements'))
     assert.ok(message.html.includes(state === 'firing' ? 'Firing' : 'Recovered'))
@@ -17,7 +45,20 @@ test('multipart firing and recovery email identify the alert, source, value, thr
 })
 
 test('email escapes user HTML, keeps subject on one line and retains precise values', () => {
-  const message = formatAlertNotification({ ...rule, name: '<script>\r\nBcc: injected@example.test', summary: '<img src=x onerror="alert(1)"> & notes', threshold: 0.000001 }, { state: 'firing', value: 0.0000001, time }, 'Source & <script>')
+  const message = formatAlertNotification(
+    {
+      ...rule,
+      name: '<script>\r\nBcc: injected@example.test',
+      summary: '<img src=x onerror="alert(1)"> & notes',
+      threshold: 0.000001
+    },
+    {
+      state: 'firing',
+      value: 0.0000001,
+      time
+    },
+    'Source & <script>'
+  )
   assert.doesNotMatch(message.subject, /[\r\n]/)
   assert.doesNotMatch(message.html, /<script>|<img src=x/)
   assert.ok(message.html.includes('&lt;script&gt;'))
@@ -27,8 +68,25 @@ test('email escapes user HTML, keeps subject on one line and retains precise val
 })
 
 test('all operators, null readings, omitted details and event timezone remain explicit', () => {
-  for (const [operator, symbol] of [['gt', '>'], ['gte', '≥'], ['lt', '<'], ['lte', '≤']] as const) {
-    const message = formatAlertNotification({ name: 'Tilt', operator, threshold: 0 }, { state: 'normal', value: null, time: '2026-08-19T18:05:06Z' }, 'Measurements')
+  for (const [operator, symbol] of [
+    ['gt', '>'],
+    ['gte', '≥'],
+    ['lt', '<'],
+    ['lte', '≤']
+  ] as const) {
+    const message = formatAlertNotification(
+      {
+        name: 'Tilt',
+        operator,
+        threshold: 0
+      },
+      {
+        state: 'normal',
+        value: null,
+        time: '2026-08-19T18:05:06Z'
+      },
+      'Measurements'
+    )
     assert.ok(message.text.includes(`Threshold: ${symbol} 0`))
     assert.ok(message.text.includes('19 Aug 2026, 18:05:06 UTC'))
     assert.ok(message.text.includes('Current value: —'))
@@ -38,11 +96,29 @@ test('all operators, null readings, omitted details and event timezone remain ex
 })
 
 test('example emails use the shared layout with a clear label instead of an injected banner', () => {
-  const live = formatAlertNotification(rule, { state: 'firing', value: 0.625, time }, 'Measurements')
-  const example = formatAlertNotification(rule, { state: 'firing', value: 0.625, time }, 'Measurements', { example: true })
+  const live = formatAlertNotification(
+    rule,
+    {
+      state: 'firing',
+      value: 0.625,
+      time
+    },
+    'Measurements'
+  )
+  const example = formatAlertNotification(
+    rule,
+    {
+      state: 'firing',
+      value: 0.625,
+      time
+    },
+    'Measurements',
+    { example: true }
+  )
   assert.match(example.subject, /^\[Observed\] \[TEST\] Firing:/)
   assert.ok(!example.text.includes('Example notification. Synthetic data; no action required.'))
   assert.ok(!example.html.includes('Example notification. Synthetic data; no action required.'))
+
   for (const message of [live, example]) {
     assert.equal((message.html.match(/data-email-section="frame"/g) ?? []).length, 1)
     assert.equal((message.html.match(/<h1 /g) ?? []).length, 1)
@@ -50,12 +126,22 @@ test('example emails use the shared layout with a clear label instead of an inje
     assert.ok(!message.html.includes('<script'))
     assert.equal((message.html.match(/<img /g) ?? []).length, 1)
   }
+
   assert.ok(!live.html.includes('Example notification.'))
 })
 
 test('email firing and recovery use the configured display time zone', () => {
   for (const state of ['firing', 'normal'] as const) {
-    const message = formatAlertNotification(rule, { state, value: 0.625, time }, 'Measurements', { timeZone: 'Asia/Jakarta' })
+    const message = formatAlertNotification(
+      rule,
+      {
+        state,
+        value: 0.625,
+        time
+      },
+      'Measurements',
+      { timeZone: 'Asia/Jakarta' }
+    )
     assert.ok(message.text.includes('20 Nov 2026, 08:42:00 Asia/Jakarta'))
     assert.ok(message.html.includes('20 Nov 2026, 08:42:00 Asia/Jakarta'))
   }
@@ -63,15 +149,47 @@ test('email firing and recovery use the configured display time zone', () => {
 
 test('email logo and recipient footer are escaped and present in HTML and plain text', () => {
   for (const state of ['firing', 'normal'] as const) {
-    const message = formatAlertNotification(rule, { state, value: 0.625, time }, 'Measurements', { recipient: 'johndoe@example.com' })
-    assert.ok(message.html.includes('https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'))
+    const message = formatAlertNotification(
+      rule,
+      {
+        state,
+        value: 0.625,
+        time
+      },
+      'Measurements',
+      { recipient: 'johndoe@example.com' }
+    )
+    assert.ok(
+      message.html.includes(
+        'https://res.cloudinary.com/do8klrf5z/image/upload/v1795765045/logo-full_ypfg5v.png'
+      )
+    )
+
     for (const content of [message.html, message.text]) {
       assert.ok(content.includes('Sent to johndoe@example.com by Observed.'))
-      assert.ok(content.includes('This is an automated alert notification. Please do not reply to this email.'))
+      assert.ok(
+        content.includes(
+          'This is an automated alert notification. Please do not reply to this email.'
+        )
+      )
     }
-    assert.ok(message.html.indexOf('data-email-section="footer"') > message.html.indexOf('data-email-section="frame"'))
+
+    assert.ok(
+      message.html.indexOf('data-email-section="footer"')
+      > message.html.indexOf('data-email-section="frame"')
+    )
   }
-  const unsafe = formatAlertNotification(rule, { state: 'firing', value: 1, time }, 'Measurements', { recipient: '<img src=x onerror=alert(1)>@example.test' })
+
+  const unsafe = formatAlertNotification(
+    rule,
+    {
+      state: 'firing',
+      value: 1,
+      time
+    },
+    'Measurements',
+    { recipient: '<img src=x onerror=alert(1)>@example.test' }
+  )
   assert.ok(unsafe.html.includes('&lt;img src=x'))
   assert.doesNotMatch(unsafe.html, /<img src=x/)
 })

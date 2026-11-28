@@ -14,24 +14,51 @@ test('all roles can read their inbox and acknowledge notifications without acces
     assert.equal(isAllowed(role, 'notifications', 'DELETE'), false)
     assert.equal(isAllowed(role, 'notifications/read', 'GET'), false)
   }
+
   assert.equal(isAllowed('viewer', 'data-sources', 'POST'), false)
-  for (const cursor of ['-1', '1.2', 'not-a-cursor', '9223372036854775808', '9'.repeat(50)]) assert.equal(notificationCursor.safeParse(cursor).success, false)
+
+  for (const cursor of ['-1', '1.2', 'not-a-cursor', '9223372036854775808', '9'.repeat(50)]) {
+    assert.equal(notificationCursor.safeParse(cursor).success, false)
+  }
+
   assert.ok(notificationCursor.safeParse('9223372036854775807').success)
   assert.equal(notificationReadSchema.safeParse({}).success, false)
 })
 
 test('authenticated SSE decodes chunked unicode frames and cancels cleanly on sign-out', async () => {
-  const controller = new AbortController(), updates: NotificationUpdate[] = []
-  const update: NotificationUpdate = { items: [], unread: 1, cursor: '4', events: [] }
-  const text = 'event: heartbeat\r\ndata:\r\n\r\nevent: notifications\r\ndata: ' + JSON.stringify({ ...update, note: 'Strain ε' }) + '\r\n\r\n'
+  const controller = new AbortController()
+  const updates: NotificationUpdate[] = []
+  const update: NotificationUpdate = {
+    items: [],
+    unread: 1,
+    cursor: '4',
+    events: []
+  }
+  const text =
+    'event: heartbeat\r\ndata:\r\n\r\nevent: notifications\r\ndata: '
+    + JSON.stringify({
+      ...update,
+      note: 'Strain ε'
+    })
+    + '\r\n\r\n'
   const bytes = new TextEncoder().encode(text)
-  const api = new WorkspaceApi(async <T>(_path: string, options?: { responseType?: string }) => {
-    assert.equal(options?.responseType, 'stream')
-    return new ReadableStream<Uint8Array>({ start(writer) {
-      for (const byte of bytes) writer.enqueue(Uint8Array.of(byte))
-      writer.close()
-    } }) as T
-  }, async () => {}, async () => {})
+  const api = new WorkspaceApi(
+    async <T>(_path: string, options?: { responseType?: string }) => {
+      assert.equal(options?.responseType, 'stream')
+
+      return new ReadableStream<Uint8Array>({
+        start(writer) {
+          for (const byte of bytes) {
+            writer.enqueue(Uint8Array.of(byte))
+          }
+
+          writer.close()
+        }
+      }) as T
+    },
+    async () => {},
+    async () => {}
+  )
   const stream = new NotificationStream(api, (value) => {
     updates.push(value)
     controller.abort()
@@ -42,13 +69,27 @@ test('authenticated SSE decodes chunked unicode frames and cancels cleanly on si
 })
 
 test('notification JSON fallback initializes the inbox when a response is not a readable stream', async () => {
-  const controller = new AbortController(), updates: NotificationUpdate[] = []
+  const controller = new AbortController()
+  const updates: NotificationUpdate[] = []
   const paths: string[] = []
-  const api = new WorkspaceApi(async <T>(path: string) => {
-    paths.push(path)
-    if (path.includes('/stream')) return undefined as T
-    return { items: [], unread: 0, cursor: '12', events: [] } as T
-  }, async () => {}, async () => {})
+  const api = new WorkspaceApi(
+    async <T>(path: string) => {
+      paths.push(path)
+
+      if (path.includes('/stream')) {
+        return undefined as T
+      }
+
+      return {
+        items: [],
+        unread: 0,
+        cursor: '12',
+        events: []
+      } as T
+    },
+    async () => {},
+    async () => {}
+  )
   const stream = new NotificationStream(api, (update) => {
     updates.push(update)
     controller.abort()

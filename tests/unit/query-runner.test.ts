@@ -5,13 +5,30 @@ import { toTimeSeries } from '../../app/features/queries/utils/visualization'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import type { QueryRequest, QueryResponse } from '#shared/domain/query'
 
-const request = (query: string): QueryRequest => ({ dataSourceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', query, range: '1h' })
-const response = (value: number): QueryResponse => ({ columns: ['_time', '_value'], rows: [{ _time: '2026-11-27T00:00:00Z', _value: value }], duration: 1, truncated: false })
+const request = (query: string): QueryRequest => ({
+  dataSourceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  query,
+  range: '1h'
+})
+const response = (value: number): QueryResponse => ({
+  columns: ['_time', '_value'],
+  rows: [
+    {
+      _time: '2026-11-27T00:00:00Z',
+      _value: value
+    }
+  ],
+  duration: 1,
+  truncated: false
+})
 
 test('partial query failure preserves query identity and aliases without changing response objects', async () => {
   const original = response(42)
   const runner = new QueryRunner(async (input) => {
-    if (input.query === 'failed') throw new Error('Source unavailable')
+    if (input.query === 'failed') {
+      throw new Error('Source unavailable')
+    }
+
     return original
   })
   const batch = await runner.run([request('failed'), request('valid')])
@@ -20,7 +37,13 @@ test('partial query failure preserves query identity and aliases without changin
   assert.equal(batch.results[0]?.queryIndex, 1)
   assert.equal(batch.results[0]?.queryCount, 2)
   assert.equal('queryIndex' in original, false)
-  const options = { ...defaultPanelOptions(), queryAliases: { 0: 'Failed sensor', 1: 'Working sensor' } }
+  const options = {
+    ...defaultPanelOptions(),
+    queryAliases: {
+      0: 'Failed sensor',
+      1: 'Working sensor'
+    }
+  }
   const series = toTimeSeries(batch.results, undefined, options)
   assert.equal(series[0]?.label, 'Working sensor')
   assert.match(series[0]?.id ?? '', /^B ·/)
@@ -32,10 +55,12 @@ test('superseded and cancelled requests cannot overwrite the active query batch'
   const runner = new QueryRunner(async (input, signal) => {
     if (input.query === 'old') {
       oldSignal = signal
+
       return new Promise<QueryResponse>((resolve) => {
         resolveOld = resolve
       })
     }
+
     return response(2)
   })
   const old = runner.run([request('old')])
@@ -48,5 +73,8 @@ test('superseded and cancelled requests cannot overwrite the active query batch'
   runner.cancel()
   resolveOld(response(3))
   assert.equal(await cancelled, undefined)
-  assert.deepEqual(await runner.run([]), { results: [], failures: [] })
+  assert.deepEqual(await runner.run([]), {
+    results: [],
+    failures: []
+  })
 })

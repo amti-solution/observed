@@ -3,24 +3,45 @@ import assert from 'node:assert/strict'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { createEvent } from 'h3'
-import { clientIp, cookieOptions, oauthCallbackUrl, writeSession } from '~~/server/http/authentication'
+import {
+  clientIp,
+  cookieOptions,
+  oauthCallbackUrl,
+  writeSession
+} from '~~/server/http/authentication'
 import type { SessionCredentials } from '~~/server/features/auth/domain/authentication.ports'
 
 function request(headers: Record<string, string> = {}, method = 'POST') {
   const input = new IncomingMessage(new Socket())
   input.method = method
   input.url = '/api/observe/auth/sign-in'
-  input.headers = { host: 'observed.example.test', ...headers }
+  input.headers = {
+    host: 'observed.example.test',
+    ...headers
+  }
+
   return createEvent(input, new ServerResponse(input))
 }
 
 test('authentication follows the current host and scheme without deployment settings', () => {
-  const local = request({ host: 'localhost:3000', origin: 'http://localhost:3000' })
+  const local = request({
+    host: 'localhost:3000',
+    origin: 'http://localhost:3000'
+  })
   assert.equal(cookieOptions(local).secure, false)
-  assert.equal(oauthCallbackUrl(local, 'google'), 'http://localhost:3000/api/observe/auth/oauth/google/callback')
-  const secure = request({ 'x-forwarded-proto': 'https', 'origin': 'https://observed.example.test' })
+  assert.equal(
+    oauthCallbackUrl(local, 'google'),
+    'http://localhost:3000/api/observe/auth/oauth/google/callback'
+  )
+  const secure = request({
+    'x-forwarded-proto': 'https',
+    'origin': 'https://observed.example.test'
+  })
   assert.equal(cookieOptions(secure).secure, true)
-  assert.equal(oauthCallbackUrl(secure, 'microsoft'), 'https://observed.example.test/api/observe/auth/oauth/microsoft/callback')
+  assert.equal(
+    oauthCallbackUrl(secure, 'microsoft'),
+    'https://observed.example.test/api/observe/auth/oauth/microsoft/callback'
+  )
   assert.equal(cookieOptions(secure).httpOnly, true)
   assert.equal(cookieOptions(secure).sameSite, 'lax')
   assert.equal(clientIp(request({ 'x-forwarded-for': '203.0.113.10' })), '203.0.113.10')
@@ -33,7 +54,10 @@ test('authentication trusts forwarded public host, port, protocol and client add
     'x-forwarded-proto': 'https',
     'x-forwarded-for': '203.0.113.10, 10.0.0.1'
   })
-  assert.equal(oauthCallbackUrl(proxied, 'google'), 'https://observed.example.test:8443/api/observe/auth/oauth/google/callback')
+  assert.equal(
+    oauthCallbackUrl(proxied, 'google'),
+    'https://observed.example.test:8443/api/observe/auth/oauth/google/callback'
+  )
   assert.equal(cookieOptions(proxied).secure, true)
   assert.equal(clientIp(proxied), '203.0.113.10')
   assert.equal(clientIp(request()), 'unknown')
@@ -41,9 +65,23 @@ test('authentication trusts forwarded public host, port, protocol and client add
 
 test('sign-in writes secure HTTP-only session cookies for an HTTPS request', () => {
   const event = request({ 'x-forwarded-proto': 'https' })
-  writeSession(event, { user: {}, accessToken: 'access', refreshToken: 'refresh', expiresAt: new Date(Date.now() + 60000) } as SessionCredentials)
+  writeSession(event, {
+    user: {},
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    expiresAt: new Date(Date.now() + 60000)
+  } as SessionCredentials)
   const cookies = event.node.res.getHeader('set-cookie') as string[]
   assert.equal(cookies.length, 2)
-  assert.ok(cookies.every(cookie => cookie.includes('Secure') && cookie.includes('HttpOnly') && cookie.includes('SameSite=Lax')))
-  assert.ok(cookies.some(cookie => cookie.startsWith('observe_refresh=') && cookie.includes('Path=/api/observe/auth')))
+  assert.ok(
+    cookies.every(
+      cookie =>
+        cookie.includes('Secure') && cookie.includes('HttpOnly') && cookie.includes('SameSite=Lax')
+    )
+  )
+  assert.ok(
+    cookies.some(
+      cookie => cookie.startsWith('observe_refresh=') && cookie.includes('Path=/api/observe/auth')
+    )
+  )
 })
