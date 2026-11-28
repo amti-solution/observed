@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 280,
+  "runtimeModules": 287,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "app/assets/styles/documentation.css",
-      "lines": 27,
+      "lines": 28,
       "reachable": null
     },
     {
@@ -135,7 +135,7 @@
     },
     {
       "path": "app/core/composables/useAppBreadcrumb.ts",
-      "lines": 72,
+      "lines": 68,
       "reachable": true
     },
     {
@@ -189,13 +189,18 @@
       "reachable": true
     },
     {
+      "path": "app/core/utils/documentation-route.ts",
+      "lines": 4,
+      "reachable": true
+    },
+    {
       "path": "app/core/utils/downloads.ts",
       "lines": 31,
       "reachable": true
     },
     {
       "path": "app/error.vue",
-      "lines": 36,
+      "lines": 37,
       "reachable": true
     },
     {
@@ -455,12 +460,32 @@
     },
     {
       "path": "app/features/documentation/components/DocumentationArticle.vue",
-      "lines": 137,
+      "lines": 97,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/components/DocumentationHeader.vue",
+      "lines": 88,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/components/DocumentationNavigation.vue",
+      "lines": 73,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/composables/useDocumentationDocument.ts",
+      "lines": 51,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/composables/useDocumentationSearch.ts",
+      "lines": 3,
       "reachable": true
     },
     {
       "path": "app/features/documentation/domain/catalog.ts",
-      "lines": 104,
+      "lines": 132,
       "reachable": true
     },
     {
@@ -469,8 +494,13 @@
       "reachable": true
     },
     {
+      "path": "app/features/documentation/infrastructure/markdown.ts",
+      "lines": 49,
+      "reachable": true
+    },
+    {
       "path": "app/features/documentation/views/DocumentationView.vue",
-      "lines": 145,
+      "lines": 138,
       "reachable": true
     },
     {
@@ -654,13 +684,18 @@
       "reachable": true
     },
     {
+      "path": "app/layouts/documentation.vue",
+      "lines": 26,
+      "reachable": true
+    },
+    {
       "path": "app/layouts/workspace.vue",
       "lines": 28,
       "reachable": true
     },
     {
       "path": "app/middleware/auth.global.ts",
-      "lines": 70,
+      "lines": 74,
       "reachable": true
     },
     {
@@ -715,12 +750,12 @@
     },
     {
       "path": "app/plugins/alert-notifications.client.ts",
-      "lines": 119,
+      "lines": 120,
       "reachable": true
     },
     {
       "path": "app/plugins/time-zone.client.ts",
-      "lines": 6,
+      "lines": 26,
       "reachable": true
     },
     {

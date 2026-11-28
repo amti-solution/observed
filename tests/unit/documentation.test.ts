@@ -69,3 +69,27 @@ test('Markdown security drops executable tags and properties while preserving li
   assert.doesNotMatch(nodes, /"script"|"onerror"|"href":"javascript:/i)
   assert.ok(nodes.includes('<script>example</script>'))
 })
+
+test('public documentation matching never includes application or API routes', async () => {
+  const { isDocumentationRoute } = await import('~~/app/core/utils/documentation-route')
+
+  for (const path of ['/docs', '/docs/', '/docs/guides/alerts']) {
+    assert.equal(isDocumentationRoute(path), true)
+  }
+
+  for (const path of ['/', '/docs-other', '/api/observe/docs', '/dashboards', '/users']) {
+    assert.equal(isDocumentationRoute(path), false)
+  }
+})
+
+test('documentation parser builds nested table-of-contents entries for article headings', async () => {
+  const { parseDocumentationMarkdown } =
+    await import('~~/app/features/documentation/infrastructure/markdown')
+  const { flattenDocumentationHeadings } =
+    await import('~~/app/features/documentation/domain/catalog')
+  const document = await parseDocumentationMarkdown('## Install\n\n### Docker\n\n## Use\n')
+  assert.deepEqual(
+    flattenDocumentationHeadings(document.meta.toc.links).map(heading => heading.id),
+    ['install', 'docker', 'use']
+  )
+})

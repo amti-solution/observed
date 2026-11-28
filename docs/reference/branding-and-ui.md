@@ -60,3 +60,7 @@ Use inline styles and layout tables because email clients cannot run Nuxt UI or 
 ## Authentication introduction panel
 
 The desktop sign-in and setup layout pairs the existing form with a subtle grid background and a quiet structural illustration: a bridge, sensor points, measurement labels, and small trend/waveform graphics. Signal strokes draw in once and sensor emphasis animates subtly; reduced-motion preferences disable those effects. The illustration is decorative SVG and makes no live data claims. Keep the AMTI logo, Observed identity, existing form controls, and appearance toggle. The introduction panel is hidden on smaller screens; authentication remains usable without document scrolling.
+
+## Standalone documentation
+
+`/docs` uses its own public `documentation` layout, separate from the application shell. Use Nuxt UI for a dedicated logo/header, guide navigation on the left, an article in the center, and an on-page outline on the right. Search belongs in the documentation sidebar; mobile navigation uses a drawer. Keep the Open Observed link in the documentation header, and do not add a Docs entry to application navigation. Reuse the AMTI logo, existing color palette, typography, semantic tokens, and prose components.

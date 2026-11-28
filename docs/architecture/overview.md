@@ -72,7 +72,7 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 
 ## Application time zone
 
-`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone to the awaited client initialization plugin before views mount. Frontend formatting uses `app/core/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
+`server/bootstrap/time-zone.ts` validates `OBSERVE_TIMEZONE` at runtime, defaulting to UTC. The public, credential-free `GET /api/observe/auth/time-zone` endpoint supplies the same zone through awaited application-route middleware before application views mount. Standalone documentation routes skip this request and do not initialize application sessions or notification streams. Frontend formatting uses `app/core/utils/date-time.ts`; absolute range conversion uses shared pure functions in `shared/utils/time-zone.ts`. The composition root injects the zone into AlertService for firing and recovery email formatting. Database timestamps and query boundaries remain absolute UTC instants.
 
 ## Production build pipeline
 

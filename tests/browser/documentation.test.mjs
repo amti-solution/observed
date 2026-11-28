@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 
-test('hidden documentation reads bundled Markdown, follows local links and fits desktop and mobile', async () => {
+const menuName = 'Documentation navigation'
+
+test('public documentation uses its own responsive layout without application chrome or private API requests', async () => {
   const browser = await chromium.launch(launchOptions)
 
   try {
@@ -14,47 +16,14 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
           height: 900
         }
       })
+      const apiRequests = []
       await context.route('**/api/observe/**', (route) => {
-        const path = new URL(route.request().url()).pathname.replace('/api/observe/', '')
+        apiRequests.push(new URL(route.request().url()).pathname)
 
-        if (path === 'auth/time-zone') {
-          return route.fulfill({ json: { timeZone: 'UTC' } })
-        }
-
-        if (path === 'auth/session') {
-          return route.fulfill({
-            json: {
-              user: {
-                id: '00000000-0000-4000-8000-000000000001',
-                name: 'Reader',
-                email: 'reader@example.test',
-                role: 'viewer',
-                enabled: true,
-                hasPassword: true
-              },
-              canRefresh: false
-            }
-          })
-        }
-
-        if (path === 'notifications') {
-          return route.fulfill({
-            json: {
-              items: [],
-              unread: 0,
-              cursor: '0'
-            }
-          })
-        }
-
-        if (path === 'notifications/stream') {
-          return route.fulfill({
-            contentType: 'text/event-stream',
-            body: ': keepalive\n\n'
-          })
-        }
-
-        return route.fulfill({ json: [] })
+        return route.fulfill({
+          status: 503,
+          json: { statusMessage: 'Application API unavailable for this documentation test' }
+        })
       })
       await context.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', {
@@ -64,8 +33,7 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
               window.__documentationCopy = text
             },
             write: async (items) => {
-              const blob = await items[0].getType('text/plain')
-              window.__documentationCopy = await blob.text()
+              window.__documentationCopy = await (await items[0].getType('text/plain')).text()
             }
           }
         })
@@ -84,21 +52,93 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
       await page.goto(baseUrl + '/docs')
       await page
         .getByRole('heading', {
-          name: 'Documentation',
+          name: 'Observed documentation',
           exact: true
         })
         .waitFor()
-      assert.equal(await page.locator('#observe-navigation a[href^="/docs"]').count(), 0)
-      await page.screenshot({ path: `/tmp/observed-documentation-index-${width}.png` })
-      const search = page.getByRole('textbox', { name: 'Search documentation' })
+      assert.equal(await page.locator('#observe-navigation, #workspace-main').count(), 0)
+      assert.equal(
+        await page
+          .getByRole('button', {
+            name: 'Notifications',
+            exact: true
+          })
+          .count(),
+        0
+      )
+      assert.equal(
+        await page
+          .getByRole('link', {
+            name: 'Open Observed',
+            exact: true
+          })
+          .count(),
+        1
+      )
+      assert.equal(
+        await page.locator('header').getByRole('textbox', { name: 'Search documentation' }).count(),
+        0
+      )
+      await page.screenshot({
+        path: `/tmp/observed-documentation-index-${width}.png`,
+        fullPage: false
+      })
+
+      if (width < 1024) {
+        await page
+          .getByRole('button', {
+            name: 'Open documentation navigation',
+            exact: true
+          })
+          .click()
+      }
+
+      const navigation = page.getByRole('navigation', {
+        name: menuName,
+        exact: true
+      })
+      const search = navigation.getByRole('textbox', { name: 'Search documentation' })
       await search.fill('no-document-matches-this')
-      await page.getByText('No matching documents', { exact: true }).waitFor()
+      await navigation.getByText('No matching documents.', { exact: true }).waitFor()
       await search.fill('first administrator')
-      await page.getByRole('link', { name: /Getting started/ }).click()
+      await navigation
+        .getByRole('link', {
+          name: 'Getting started',
+          exact: true
+        })
+        .click()
       await page
         .getByRole('article')
-        .getByRole('heading', { name: 'First administrator' })
+        .getByRole('heading', {
+          name: 'First administrator',
+          exact: true
+        })
         .waitFor()
+
+      if (width < 1024) {
+        await page
+          .getByRole('dialog', {
+            name: 'Documentation',
+            exact: true
+          })
+          .waitFor({ state: 'hidden' })
+      }
+
+      if (width >= 1024) {
+        const toc = page.getByRole('navigation', {
+          name: 'On this page',
+          exact: true
+        })
+        await toc
+          .getByRole('link', {
+            name: 'Existing users',
+            exact: true
+          })
+          .click()
+        await page.waitForFunction(() => location.hash === '#existing-users')
+        await page.waitForFunction(() => window.scrollY > 0)
+      }
+
       await page
         .getByRole('article')
         .getByRole('link', {
@@ -112,7 +152,6 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
           exact: true
         })
         .waitFor()
-      assert.ok(new URL(page.url()).pathname === '/docs/installation/docker')
       await page
         .getByRole('article')
         .getByText('docker build --tag observed:local .', { exact: true })
@@ -120,23 +159,32 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
       assert.ok((await page.getByRole('article').getByRole('table').count()) > 0)
       await page
         .getByRole('button', {
+          name: 'Copy page',
+          exact: true
+        })
+        .click()
+      await page.waitForFunction(() =>
+        window.__documentationCopy?.startsWith('# Running with Docker')
+      )
+      await page
+        .getByRole('button', {
           name: 'Copy code to clipboard',
           exact: true
         })
         .first()
         .click()
-      await page.waitForFunction(() => typeof window.__documentationCopy === 'string')
-      assert.equal(
-        (await page.evaluate(() => window.__documentationCopy)).trim(),
-        'docker compose --env-file .env.docker up -d --wait'
+      await page.waitForFunction(
+        () =>
+          window.__documentationCopy?.trim()
+          === 'docker compose --env-file .env.docker up -d --wait'
       )
       await page.screenshot({
         path: `/tmp/observed-documentation-${width}.png`,
-        fullPage: true
+        fullPage: false
       })
-      const bounds = await page.locator('#workspace-main').evaluate(element => ({
-        width: element.clientWidth,
-        scroll: element.scrollWidth
+      const bounds = await page.evaluate(() => ({
+        width: innerWidth,
+        scroll: document.documentElement.scrollWidth
       }))
       assert.ok(bounds.scroll <= bounds.width + 1, JSON.stringify(bounds))
       await page.goto(baseUrl + '/docs/architecture/overview')
@@ -159,29 +207,22 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
           exact: true
         })
         .waitFor()
+      await page
+        .getByRole('button', {
+          name: 'Back to documentation',
+          exact: true
+        })
+        .click()
+      await page
+        .getByRole('heading', {
+          name: 'Observed documentation',
+          exact: true
+        })
+        .waitFor()
       assert.deepEqual(errors, [])
+      assert.deepEqual(apiRequests, [])
       await context.close()
     }
-
-    const context = await browser.newContext()
-    await context.route('**/api/observe/**', route =>
-      route.fulfill({
-        json: route.request().url().includes('time-zone')
-          ? { timeZone: 'UTC' }
-          : {
-              user: null,
-              canRefresh: false,
-              setupRequired: false,
-              providers: []
-            }
-      })
-    )
-    const page = await context.newPage()
-    await page.goto(baseUrl + '/docs')
-    await page.waitForURL(
-      url => url.pathname === '/sign-in' && url.searchParams.get('next') === '/docs'
-    )
-    await context.close()
   } finally {
     await browser.close()
   }
