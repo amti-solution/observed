@@ -47,6 +47,10 @@ export function useAppBreadcrumb() {
       ]
     }
 
+    if (route.path === '/docs' || route.path.startsWith('/docs/')) {
+      return [{ label: titles.value[route.path] || 'Documentation' }]
+    }
+
     if (route.path === '/alerts') {
       return [{ label: 'Alerts' }]
     }

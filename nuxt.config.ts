@@ -2,7 +2,7 @@ import { product } from './shared/config/product'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint', '@nuxt/ui'],
+  modules: ['@comark/vue', '@nuxt/eslint', '@nuxt/ui'],
   ssr: false,
 
   components: [

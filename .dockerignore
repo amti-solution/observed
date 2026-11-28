@@ -21,7 +21,9 @@ logs
 **/*.sql
 backups
 tests
-docs
+docs/**
+!docs/**/*.md
+!docs/**/*.json
 README.md
 .DS_Store
 .idea

@@ -1,0 +1,27 @@
+.documentation-reader {
+  align-self: center;
+  width: calc(100% - var(--spacing-space-xxl));
+  max-width: var(--spacing-content);
+  margin-inline: auto;
+  padding-block: var(--spacing-space-lg) var(--spacing-space-page);
+}
+.documentation-article {
+  overflow-wrap: anywhere;
+}
+.documentation-article :is(h2, h3, h4, h5, h6) {
+  scroll-margin-top: var(--spacing-space-xl);
+}
+.documentation-article :is(pre, table) {
+  font-size: var(--text-sm);
+}
+.documentation-article pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.documentation-article svg {
+  max-width: 100%;
+  height: auto;
+}
+.documentation-article :is(td, th) {
+  min-width: var(--spacing-field-sm);
+}
