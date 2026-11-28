@@ -9,32 +9,62 @@ export function useAuthentication() {
   const initialized = useState('auth-initialized', () => false)
   const isAdmin = computed(() => user.value?.role === 'admin')
   const canWrite = computed(() => canEdit(user.value?.role))
+
   async function initialize() {
-    if (initialized.value) return
+    if (initialized.value) {
+      return
+    }
+
     try {
-      const session = await apiRequest<{ user: AuthUser | null, canRefresh: boolean }>('auth/session')
+      const session = await apiRequest<{
+        user: AuthUser | null
+        canRefresh: boolean
+      }>('auth/session')
+
       if (!session.user && session.canRefresh) {
         await api.renewSession()
         user.value = (await apiRequest<{ user: AuthUser | null }>('auth/session')).user
-      } else user.value = session.user
+      } else {
+        user.value = session.user
+      }
     } catch (error) {
-      if ((error as { statusCode?: number }).statusCode !== 401) throw error
+      if ((error as { statusCode?: number }).statusCode !== 401) {
+        throw error
+      }
+
       user.value = null
     }
+
     initialized.value = true
   }
-  async function signIn(input: { email: string, password: string }) {
-    const response = await apiRequest<{ user: AuthUser }>('auth/sign-in', { method: 'POST', body: input })
+
+  async function signIn(input: {
+    email: string
+    password: string
+  }) {
+    const response = await apiRequest<{ user: AuthUser }>('auth/sign-in', {
+      method: 'POST',
+      body: input
+    })
     clearNuxtData()
     user.value = response.user
     initialized.value = true
   }
-  async function setup(input: { email: string, name: string, password: string }) {
-    const response = await apiRequest<{ user: AuthUser }>('auth/setup', { method: 'POST', body: input })
+
+  async function setup(input: {
+    email: string
+    name: string
+    password: string
+  }) {
+    const response = await apiRequest<{ user: AuthUser }>('auth/setup', {
+      method: 'POST',
+      body: input
+    })
     clearNuxtData()
     user.value = response.user
     initialized.value = true
   }
+
   async function signOut() {
     await apiRequest('auth/sign-out', { method: 'POST' })
     user.value = null
@@ -42,10 +72,27 @@ export function useAuthentication() {
     clearNuxtData()
     await router.push('/sign-in')
   }
+
   async function refreshAccess() {
     const current = await apiRequest<AuthUser>('auth/me')
-    if (current?.id === user.value?.id) user.value = current
+
+    if (current?.id === user.value?.id) {
+      user.value = current
+    }
   }
+
   const configuration = () => apiRequest<AuthConfiguration>('auth/config')
-  return { user, initialized, isAdmin, canWrite, initialize, signIn, setup, signOut, refreshAccess, configuration }
+
+  return {
+    user,
+    initialized,
+    isAdmin,
+    canWrite,
+    initialize,
+    signIn,
+    setup,
+    signOut,
+    refreshAccess,
+    configuration
+  }
 }

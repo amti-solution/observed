@@ -3,15 +3,28 @@ import { formatDateTime } from '~/core/utils/date-time'
 
 import type { AuthSession } from '#shared/domain/auth'
 
-const props = defineProps<{ sessions: AuthSession[], busy?: boolean, loading?: boolean }>()
+const props = defineProps<{
+  sessions: AuthSession[]
+  busy?: boolean
+  loading?: boolean
+}>()
 defineEmits<{ revoke: [session: AuthSession] }>()
 const page = ref(1)
 const pageSize = 10
-const ordered = computed(() => [...props.sessions].sort((a, b) => Number(b.current) - Number(a.current) || b.createdAt.localeCompare(a.createdAt)))
-const visible = computed(() => ordered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
-watch(() => props.sessions.length, (total) => {
-  page.value = Math.min(page.value, Math.max(1, Math.ceil(total / pageSize)))
-})
+const ordered = computed(() =>
+  [...props.sessions].sort(
+    (a, b) => Number(b.current) - Number(a.current) || b.createdAt.localeCompare(a.createdAt)
+  )
+)
+const visible = computed(() =>
+  ordered.value.slice((page.value - 1) * pageSize, page.value * pageSize)
+)
+watch(
+  () => props.sessions.length,
+  (total) => {
+    page.value = Math.min(page.value, Math.max(1, Math.ceil(total / pageSize)))
+  }
+)
 </script>
 
 <template>
@@ -74,7 +87,8 @@ watch(() => props.sessions.length, (total) => {
     >
       <div class="flex flex-wrap items-center justify-between gap-space-md">
         <p class="text-xs text-muted">
-          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, sessions.length) }} of {{ sessions.length }} sessions
+          {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, sessions.length) }} of
+          {{ sessions.length }} sessions
         </p>
         <UPagination
           v-model:page="page"

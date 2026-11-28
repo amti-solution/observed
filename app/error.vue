@@ -4,7 +4,9 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 const missing = computed(() => props.error.statusCode === 404)
 const forbidden = computed(() => props.error.statusCode === 403)
-usePageSeo(() => missing.value ? 'Page not found' : forbidden.value ? 'Access denied' : 'Unable to load page')
+usePageSeo(() =>
+  missing.value ? 'Page not found' : forbidden.value ? 'Access denied' : 'Unable to load page'
+)
 </script>
 
 <template>

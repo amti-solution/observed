@@ -2,8 +2,12 @@
 const color = defineModel<string>({ required: true })
 withDefaults(defineProps<{ label?: string }>(), { label: 'Choose color' })
 const emit = defineEmits<{ change: [value: string] }>()
+
 function update(value: string | undefined) {
-  if (!value) return
+  if (!value) {
+    return
+  }
+
   color.value = value
   emit('change', value)
 }

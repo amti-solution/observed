@@ -7,13 +7,69 @@ import { userInputSchema } from '#shared/domain/auth'
 
 usePageSeo('Users', 'Manage team access and monitoring permissions in Observed.')
 
-const { permissionsOpen, permissionsUser, current, users, status, loadError, busy, error, search, open, deleting, selected, form, password, filtered, edit, save, menu, remove } = useUsers()
+const {
+  permissionsOpen,
+  permissionsUser,
+  current,
+  users,
+  status,
+  loadError,
+  busy,
+  error,
+  search,
+  open,
+  deleting,
+  selected,
+  form,
+  password,
+  filtered,
+  edit,
+  save,
+  menu,
+  remove
+} = useUsers()
 const columns: TableColumn<AuthUser>[] = [
-  { accessorKey: 'name', header: 'User' }, { accessorKey: 'role', header: 'Role' }, { accessorKey: 'enabled', header: 'Status' },
-  { accessorKey: 'lastSignInAt', header: 'Last sign in' },
-  { id: 'actions', header: 'Actions', meta: { class: { th: 'w-compact text-right', td: 'w-compact text-right' } } }
+  {
+    accessorKey: 'name',
+    header: 'User'
+  },
+  {
+    accessorKey: 'role',
+    header: 'Role'
+  },
+  {
+    accessorKey: 'enabled',
+    header: 'Status'
+  },
+  {
+    accessorKey: 'lastSignInAt',
+    header: 'Last sign in'
+  },
+  {
+    id: 'actions',
+    header: 'Actions',
+    meta: {
+      class: {
+        th: 'w-compact text-right',
+        td: 'w-compact text-right'
+      }
+    }
+  }
 ]
-const roleOptions = [{ label: 'Admin', value: 'admin' }, { label: 'Editor', value: 'editor' }, { label: 'Viewer', value: 'viewer' }]
+const roleOptions = [
+  {
+    label: 'Admin',
+    value: 'admin'
+  },
+  {
+    label: 'Editor',
+    value: 'editor'
+  },
+  {
+    label: 'Viewer',
+    value: 'viewer'
+  }
+]
 useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
 </script>
 
@@ -81,7 +137,9 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
           />
         </template>
         <template #lastSignInAt-cell="{ row }">
-          <span class="whitespace-nowrap text-xs text-muted">{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : 'Never' }}</span>
+          <span
+            class="whitespace-nowrap text-xs text-muted"
+          >{{ row.original.lastSignInAt ? formatDateTime(row.original.lastSignInAt) : 'Never' }}</span>
         </template>
         <template #actions-cell="{ row }">
           <UDropdownMenu

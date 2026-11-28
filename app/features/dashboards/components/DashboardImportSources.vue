@@ -7,13 +7,39 @@ import type { DashboardVariable } from '#shared/domain/variable'
 const dashboard = defineModel<DashboardDefinition>({ required: true })
 defineProps<{ disabled?: boolean }>()
 const { data: sources } = useDataSources()
-const editableQueries = new Set(dashboard.value.panels.filter(panel => !panel.query.trim()).map(panel => panel.id))
+const editableQueries = new Set(
+  dashboard.value.panels.filter(panel => !panel.query.trim()).map(panel => panel.id)
+)
 const variables = computed(() => dashboard.value.variables ?? [])
-const localItems = computed(() => [{ label: 'Select a data source', value: '@none' }, ...sources.value.map(source => ({ label: source.name, value: source.id }))])
-const items = computed(() => [...localItems.value, ...variables.value.filter(variable => variable.type === 'datasource').map(variable => ({ label: 'Variable: ' + (variable.label || variable.name), value: 'variable:' + variable.name }))])
-function choice(value: { dataSourceId?: string | null, dataSourceVariable?: string | null }) {
-  return value.dataSourceVariable ? 'variable:' + value.dataSourceVariable : value.dataSourceId ?? '@none'
+const localItems = computed(() => [
+  {
+    label: 'Select a data source',
+    value: '@none'
+  },
+  ...sources.value.map(source => ({
+    label: source.name,
+    value: source.id
+  }))
+])
+const items = computed(() => [
+  ...localItems.value,
+  ...variables.value
+    .filter(variable => variable.type === 'datasource')
+    .map(variable => ({
+      label: 'Variable: ' + (variable.label || variable.name),
+      value: 'variable:' + variable.name
+    }))
+])
+
+function choice(value: {
+  dataSourceId?: string | null
+  dataSourceVariable?: string | null
+}) {
+  return value.dataSourceVariable
+    ? 'variable:' + value.dataSourceVariable
+    : (value.dataSourceId ?? '@none')
 }
+
 function assign(value: Panel | DashboardVariable, selection: string) {
   if (selection.startsWith('variable:')) {
     value.dataSourceVariable = selection.slice('variable:'.length)

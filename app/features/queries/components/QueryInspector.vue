@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { QueryResponse } from '#shared/domain/query'
 
-defineProps<{ results: QueryResponse[], queries: string[], loading?: boolean }>()
+defineProps<{
+  results: QueryResponse[]
+  queries: string[]
+  loading?: boolean
+}>()
 const open = defineModel<boolean>('open', { required: true })
 const tab = ref('stats')
 </script>
@@ -31,7 +35,9 @@ const tab = ref('stats')
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">
               Rows returned
-            </dt><dd>{{ results.reduce((sum, result) => sum + result.rows.length, 0).toLocaleString('en') }}</dd>
+            </dt><dd>
+              {{ results.reduce((sum, result) => sum + result.rows.length, 0).toLocaleString('en') }}
+            </dd>
           </div>
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">

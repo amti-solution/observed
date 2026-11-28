@@ -3,12 +3,17 @@ import type { PanelOptions } from '#shared/domain/panel'
 import { chartPalette } from '~/features/queries/utils/visualization'
 
 const options = defineModel<PanelOptions>({ required: true })
+
 function add() {
   if (!options.value.palette) {
     options.value.palette = [...chartPalette]
+
     return
   }
-  if (options.value.palette.length < 30) options.value.palette.push('#356f9f')
+
+  if (options.value.palette.length < 30) {
+    options.value.palette.push('#356f9f')
+  }
 }
 </script>
 

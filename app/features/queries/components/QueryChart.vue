@@ -4,36 +4,110 @@ import { formatDateTime } from '~/core/utils/date-time'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import type { TimeSeries } from '~/features/queries/utils/visualization'
-import { fieldAppearance, fieldMetricOptions, formatMetric, reduceValues, seriesColor } from '~/features/queries/utils/visualization'
+import {
+  fieldAppearance,
+  fieldMetricOptions,
+  formatMetric,
+  reduceValues,
+  seriesColor
+} from '~/features/queries/utils/visualization'
 import { buildChartDefinition, seriesKey } from '~/features/queries/utils/chart-definition'
 
-const props = defineProps<{ series: TimeSeries[], type: 'line' | 'area' | 'bar' | 'pie', options: PanelOptions, hasTime: boolean, timeRange?: QueryResponse['timeRange'] }>()
+const props = defineProps<{
+  series: TimeSeries[]
+  type: 'line' | 'area' | 'bar' | 'pie'
+  options: PanelOptions
+  hasTime: boolean
+  timeRange?: QueryResponse['timeRange']
+}>()
 const plot = ref<HTMLDivElement>()
 const frame = ref<HTMLDivElement>()
 const frameWidth = ref(600)
 const hidden = ref<string[]>([])
-const size = ref({ width: 600, height: 250 })
-const colors = computed(() => props.series.map((item, index) => seriesColor(item, index, props.options)))
-const legendSeries = computed(() => props.series.map((item, index) => ({ ...item, index })).filter(item => !fieldAppearance(item.field, props.options).hideLegend))
+const size = ref({
+  width: 600,
+  height: 250
+})
+const colors = computed(() =>
+  props.series.map((item, index) => seriesColor(item, index, props.options))
+)
+const legendSeries = computed(() =>
+  props.series
+    .map((item, index) => ({
+      ...item,
+      index
+    }))
+    .filter(item => !fieldAppearance(item.field, props.options).hideLegend)
+)
 const visible = computed(() => props.series.filter(item => !hidden.value.includes(seriesKey(item))))
-const visibleColors = computed(() => visible.value.map(item => colors.value[props.series.findIndex(original => seriesKey(original) === seriesKey(item))]!))
-const definition = computed(() => props.type === 'pie' ? undefined : buildChartDefinition(visible.value, props.type, props.options, props.hasTime, props.timeRange, size.value, visibleColors.value))
-const pieRows = computed(() => visible.value.map(item => ({ label: item.label, value: Math.max(0, reduceValues(item, props.options.reducer)) })))
-const rightLegend = computed(() => props.options.legendPlacement === 'right' && frameWidth.value >= 560)
-const calculationLabels = { last: 'Last', lastNotNull: 'Last non-null', mean: 'Mean', min: 'Min', max: 'Max', sum: 'Total', count: 'Count' }
-function toggle(key: string) {
-  hidden.value = hidden.value.includes(key) ? hidden.value.filter(item => item !== key) : [...hidden.value, key]
+const visibleColors = computed(() =>
+  visible.value.map(
+    item =>
+      colors.value[props.series.findIndex(original => seriesKey(original) === seriesKey(item))]!
+  )
+)
+const definition = computed(() =>
+  props.type === 'pie'
+    ? undefined
+    : buildChartDefinition(
+        visible.value,
+        props.type,
+        props.options,
+        props.hasTime,
+        props.timeRange,
+        size.value,
+        visibleColors.value
+      )
+)
+const pieRows = computed(() =>
+  visible.value.map(item => ({
+    label: item.label,
+    value: Math.max(0, reduceValues(item, props.options.reducer))
+  }))
+)
+const rightLegend = computed(
+  () => props.options.legendPlacement === 'right' && frameWidth.value >= 560
+)
+const calculationLabels = {
+  last: 'Last',
+  lastNotNull: 'Last non-null',
+  mean: 'Mean',
+  min: 'Min',
+  max: 'Max',
+  sum: 'Total',
+  count: 'Count'
 }
+
+function toggle(key: string) {
+  hidden.value = hidden.value.includes(key)
+    ? hidden.value.filter(item => item !== key)
+    : [...hidden.value, key]
+}
+
 let observer: ResizeObserver | undefined
 onMounted(() => {
   observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
-      if (entry.target === frame.value) frameWidth.value = Math.round(entry.contentRect.width)
-      if (entry.target === plot.value) size.value = { width: Math.max(1, Math.round(entry.contentRect.width)), height: Math.max(1, Math.round(entry.contentRect.height)) }
+      if (entry.target === frame.value) {
+        frameWidth.value = Math.round(entry.contentRect.width)
+      }
+
+      if (entry.target === plot.value) {
+        size.value = {
+          width: Math.max(1, Math.round(entry.contentRect.width)),
+          height: Math.max(1, Math.round(entry.contentRect.height))
+        }
+      }
     }
   })
-  if (plot.value) observer.observe(plot.value)
-  if (frame.value) observer.observe(frame.value)
+
+  if (plot.value) {
+    observer.observe(plot.value)
+  }
+
+  if (frame.value) {
+    observer.observe(frame.value)
+  }
 })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
@@ -84,7 +158,9 @@ onBeforeUnmount(() => observer?.disconnect())
                 class="size-indicator shrink-none rounded-full"
                 :style="{ backgroundColor: point.color }"
               />
-              <span class="truncate">{{ point.datum.label }}</span><span class="ml-auto shrink-none font-semibold">{{ formatMetric(Number(point.datum.value ?? point.yValue), fieldMetricOptions(point.datum.field, options)) }}</span>
+              <span class="truncate">{{ point.datum.label }}</span><span
+                class="ml-auto shrink-none font-semibold"
+              >{{ formatMetric(Number(point.datum.value ?? point.yValue), fieldMetricOptions(point.datum.field, options)) }}</span>
             </div>
           </div>
         </template>

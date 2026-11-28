@@ -2,16 +2,40 @@
 import { smtpAccountSchema } from '#shared/domain/smtp-account'
 import type { SmtpAccount, SmtpAccountInput } from '#shared/domain/smtp-account'
 
-const props = defineProps<{ account?: SmtpAccount, state: SmtpAccountInput, busy: boolean, error: string }>()
+const props = defineProps<{
+  account?: SmtpAccount
+  state: SmtpAccountInput
+  busy: boolean
+  error: string
+}>()
 const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ save: [], change: [patch: Partial<SmtpAccountInput>] }>()
-const schema = computed(() => smtpAccountSchema.superRefine((value, context) => {
-  if (value.username && !props.account?.hasPassword && !value.password) context.addIssue({ code: 'custom', path: ['password'], message: 'Enter the SMTP account password.' })
-}))
-useErrorToast(() => open.value ? props.error : '')
+const emit = defineEmits<{
+  save: []
+  change: [patch: Partial<SmtpAccountInput>]
+}>()
+const schema = computed(() =>
+  smtpAccountSchema.superRefine((value, context) => {
+    if (value.username && !props.account?.hasPassword && !value.password) {
+      context.addIssue({
+        code: 'custom',
+        path: ['password'],
+        message: 'Enter the SMTP account password.'
+      })
+    }
+  })
+)
+useErrorToast(() => (open.value ? props.error : ''))
+
 function setSecurity(security: SmtpAccountInput['security']) {
-  const ports = { starttls: 587, tls: 465, none: 25 }
-  emit('change', { security, ...(props.state.port === ports[props.state.security] ? { port: ports[security] } : {}) })
+  const ports = {
+    starttls: 587,
+    tls: 465,
+    none: 25
+  }
+  emit('change', {
+    security,
+    ...(props.state.port === ports[props.state.security] ? { port: ports[security] } : {})
+  })
 }
 </script>
 

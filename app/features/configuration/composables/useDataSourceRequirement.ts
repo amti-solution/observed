@@ -5,13 +5,31 @@ export function useDataSourceRequirement(showNotice: MaybeRefOrGetter<boolean> =
   const state = useDataSources()
   const { isAdmin } = useAuthentication()
   const hasDataSources = computed(() => state.data.value.length > 0)
-  useNotice(() => toValue(showNotice) && state.status.value === 'success' && !state.error.value && !hasDataSources.value
-    ? {
-        title: 'Connect InfluxDB',
-        description: isAdmin.value ? 'Add an InfluxDB data source to create dashboards and sensor alerts.' : 'Ask an administrator to connect InfluxDB before creating dashboards and sensor alerts.',
-        color: 'warning',
-        actions: isAdmin.value ? [{ label: 'Open Configuration', to: '/configuration' }] : undefined
-      }
-    : undefined)
-  return { ...state, hasDataSources }
+  useNotice(() =>
+    toValue(showNotice)
+    && state.status.value === 'success'
+    && !state.error.value
+    && !hasDataSources.value
+      ? {
+          title: 'Connect InfluxDB',
+          description: isAdmin.value
+            ? 'Add an InfluxDB data source to create dashboards and sensor alerts.'
+            : 'Ask an administrator to connect InfluxDB before creating dashboards and sensor alerts.',
+          color: 'warning',
+          actions: isAdmin.value
+            ? [
+                {
+                  label: 'Open Configuration',
+                  to: '/configuration'
+                }
+              ]
+            : undefined
+        }
+      : undefined
+  )
+
+  return {
+    ...state,
+    hasDataSources
+  }
 }

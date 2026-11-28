@@ -16,12 +16,23 @@ export function useQueryRunner() {
   async function run(inputs: QueryRequest[]) {
     loading.value = inputs.length > 0
     const batch = await runner.run(inputs)
-    if (!batch) return
+
+    if (!batch) {
+      return
+    }
+
     results.value = batch.results
     failures.value = batch.failures
     loading.value = false
   }
 
   onScopeDispose(cancel)
-  return { results, failures, loading, run, cancel }
+
+  return {
+    results,
+    failures,
+    loading,
+    run,
+    cancel
+  }
 }

@@ -4,8 +4,10 @@ import { unitItems } from '~/features/panels/utils/panel-options'
 const value = defineModel<string>({ required: true })
 withDefaults(defineProps<{ label?: string }>(), { label: 'Unit' })
 const selection = computed({
-  get: () => unitItems.some(item => item.value === value.value) ? value.value : '@custom',
-  set: (unit: string) => { value.value = unit === '@custom' ? 'suffix:' : unit }
+  get: () => (unitItems.some(item => item.value === value.value) ? value.value : '@custom'),
+  set: (unit: string) => {
+    value.value = unit === '@custom' ? 'suffix:' : unit
+  }
 })
 </script>
 

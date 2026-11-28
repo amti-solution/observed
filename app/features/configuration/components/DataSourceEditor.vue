@@ -2,10 +2,17 @@
 import { languages, dataSourceSchema } from '#shared/domain/data-source'
 
 const configuration = useConfiguration()
-const { busy, error, open, editing, clearSecret, save } = configuration
+const {
+  busy, error, open, editing, clearSecret, save
+} = configuration
 const form = toRef(configuration, 'form')
-const languageOptions = computed(() => languages.map(value => ({ label: value === 'flux' ? 'Flux · InfluxDB 2.x' : 'InfluxQL · Compatible API', value })))
-useErrorToast(() => open.value ? error.value : '')
+const languageOptions = computed(() =>
+  languages.map(value => ({
+    label: value === 'flux' ? 'Flux · InfluxDB 2.x' : 'InfluxQL · Compatible API',
+    value
+  }))
+)
+useErrorToast(() => (open.value ? error.value : ''))
 </script>
 
 <template>

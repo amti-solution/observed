@@ -1,5 +1,11 @@
 <script setup lang="ts">
-defineProps<{ title: string, description?: string, dashboard?: boolean, compact?: boolean, icon?: string }>()
+defineProps<{
+  title: string
+  description?: string
+  dashboard?: boolean
+  compact?: boolean
+  icon?: string
+}>()
 </script>
 
 <template>

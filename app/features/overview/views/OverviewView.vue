@@ -1,12 +1,54 @@
 <script setup lang="ts">
 import { formatDateTime, formatTime } from '~/core/utils/date-time'
 
-const { greeting, canViewDashboards, canViewAlerts, canCreateDashboard, canCreateAlert, sources, dashboardsStatus, dashboardsError, refreshDashboards, alertsStatus, alertsError, refreshAlerts, recent, active, attention, activity, activityLoading, sourceNames, alertState, summaries } = useOverview()
+const {
+  greeting,
+  canViewDashboards,
+  canViewAlerts,
+  canCreateDashboard,
+  canCreateAlert,
+  sources,
+  dashboardsStatus,
+  dashboardsError,
+  refreshDashboards,
+  alertsStatus,
+  alertsError,
+  refreshAlerts,
+  recent,
+  active,
+  attention,
+  activity,
+  activityLoading,
+  sourceNames,
+  alertState,
+  summaries
+} = useOverview()
 const quickAccessItems = computed(() => [
-  ...(canCreateDashboard.value ? [{ label: 'New dashboard', disabled: !sources.value.length, icon: 'i-lucide-panels-top-left', to: '/dashboards/new' }] : []),
-  ...(canCreateAlert.value ? [{ label: 'New alert rule', icon: 'i-lucide-bell-plus', to: '/alerts?new=1', disabled: !sources.value.length }] : [])
+  ...(canCreateDashboard.value
+    ? [
+        {
+          label: 'New dashboard',
+          disabled: !sources.value.length,
+          icon: 'i-lucide-panels-top-left',
+          to: '/dashboards/new'
+        }
+      ]
+    : []),
+  ...(canCreateAlert.value
+    ? [
+        {
+          label: 'New alert rule',
+          icon: 'i-lucide-bell-plus',
+          to: '/alerts?new=1',
+          disabled: !sources.value.length
+        }
+      ]
+    : [])
 ])
-usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditions, and recent monitoring activity.')
+usePageSeo(
+  'Overview',
+  'Your Observed home for sensor dashboards, alert conditions, and recent monitoring activity.'
+)
 </script>
 
 <template>
@@ -17,7 +59,7 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
     <template #header>
       <UPageHeader
         :title="greeting"
-        description="Open your dashboards and catch up on sensor monitoring."
+        description="Open your dashboards and review recent alerts."
         :ui="{ root: 'content-toolbar', container: 'w-full', wrapper: 'min-w-none gap-space-lg', title: 'line-clamp-summary min-w-none break-words', links: 'shrink-none' }"
       >
         <template
@@ -147,7 +189,7 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
         >
           <template #actions>
             <UButton
-              label="View rules"
+              label="View alerts"
               to="/alerts"
               trailing-icon="i-lucide-arrow-right"
               color="neutral"
@@ -193,7 +235,8 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
                 />
                 <div class="min-w-none flex-fill">
                   <p class="truncate text-sm font-medium text-highlighted">{{ rule.name }}</p>
-                  <p class="mt-space-xs truncate text-xs text-muted">{{ sourceNames[rule.dataSourceId] || 'Sensor source' }} · {{ alertState(rule).message }}</p>
+                  <p class="mt-space-xs truncate text-xs text-muted">{{ sourceNames[rule.dataSourceId] || 'Sensor source' }} ·
+                    {{ alertState(rule).message }}</p>
                 </div>
                 <UBadge
                   :label="alertState(rule).label"
@@ -241,7 +284,8 @@ usePageSeo('Overview', 'Your Observed home for sensor dashboards, alert conditio
                 />
                 <div class="min-w-none flex-fill">
                   <p class="truncate text-sm font-medium text-highlighted">{{ item.alertName }}</p>
-                  <p class="mt-space-xs truncate text-xs text-muted">{{ item.state === 'firing' ? 'Firing' : 'Recovered' }} · {{ item.sourceName }}</p>
+                  <p class="mt-space-xs truncate text-xs text-muted">{{ item.state === 'firing' ? 'Firing' : 'Recovered' }} ·
+                    {{ item.sourceName }}</p>
                 </div>
                 <time
                   :datetime="item.occurredAt"

@@ -2,10 +2,28 @@
 import type { QueryRequest } from '#shared/domain/query'
 import type { DataSource } from '#shared/domain/data-source'
 
-const props = defineProps<{ source?: DataSource, range: QueryRequest['range'], builder?: boolean }>()
+const props = defineProps<{
+  source?: DataSource
+  range: QueryRequest['range']
+  builder?: boolean
+}>()
 const query = defineModel<string>({ required: true })
 const emit = defineEmits<{ run: [] }>()
-const { mode, measurement, field, aggregation, measurements, fields, tags, tagKeys, busy, error, lines, discover, useStarter } = useQueryBuilder(props, query)
+const {
+  mode,
+  measurement,
+  field,
+  aggregation,
+  measurements,
+  fields,
+  tags,
+  tagKeys,
+  busy,
+  error,
+  lines,
+  discover,
+  useStarter
+} = useQueryBuilder(props, query)
 useErrorToast(error, 'Could not load query fields')
 </script>
 

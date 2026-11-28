@@ -4,7 +4,7 @@ import { readPanelImage } from '~/features/panels/infrastructure/panel-image-fil
 
 const options = defineModel<PanelOptions>({ required: true })
 const mode = ref(options.value.imageSource?.startsWith('data:') ? 'upload' : 'url')
-const url = ref(mode.value === 'url' ? options.value.imageSource ?? '' : '')
+const url = ref(mode.value === 'url' ? (options.value.imageSource ?? '') : '')
 const embedded = ref(mode.value === 'upload' ? options.value.imageSource : undefined)
 const file = ref<File | null>(null)
 const busy = ref(false)
@@ -17,34 +17,55 @@ watch(mode, () => {
   options.value.imageSource = mode.value === 'url' ? url.value : embedded.value
 })
 watch(url, (value) => {
-  if (mode.value === 'url') options.value.imageSource = value
+  if (mode.value === 'url') {
+    options.value.imageSource = value
+  }
 })
 watch(file, async (value) => {
   const current = ++generation
   error.value = ''
+
   if (!value) {
     busy.value = false
     embedded.value = undefined
-    if (mode.value === 'upload') options.value.imageSource = undefined
+
+    if (mode.value === 'upload') {
+      options.value.imageSource = undefined
+    }
+
     return
   }
+
   busy.value = true
+
   try {
     const source = await readPanelImage(value)
-    if (current !== generation) return
+
+    if (current !== generation) {
+      return
+    }
+
     embedded.value = source
     options.value.imageSource = source
-    if (!options.value.imageAlt) options.value.imageAlt = value.name.slice(0, 500)
+
+    if (!options.value.imageAlt) {
+      options.value.imageAlt = value.name.slice(0, 500)
+    }
   } catch (cause) {
-    if (current === generation) error.value = cause instanceof Error ? cause.message : 'The image could not be uploaded.'
+    if (current === generation) {
+      error.value = cause instanceof Error ? cause.message : 'The image could not be uploaded.'
+    }
   } finally {
-    if (current === generation) busy.value = false
+    if (current === generation) {
+      busy.value = false
+    }
   }
 })
 onBeforeUnmount(() => {
   generation++
 })
 useErrorToast(error, 'Image needs attention')
+
 function remove() {
   file.value = null
   embedded.value = undefined

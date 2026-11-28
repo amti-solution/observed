@@ -1,27 +1,85 @@
 <script setup lang="ts">
 const canWrite = useDashboardWriteAccess()
 const { kiosk, exitKiosk } = useDashboardKiosk()
+
 function handleEscape(event: KeyboardEvent) {
   if (event.key === 'Escape' && kiosk.value) {
     // Let the topmost popup consume Escape before leaving kiosk.
-    if (event.defaultPrevented || document.querySelector('[role="dialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"]')) return
+    if (
+      event.defaultPrevented
+      || document.querySelector(
+        '[role="dialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"]'
+      )
+    ) {
+      return
+    }
+
     event.preventDefault()
     void exitKiosk()
   }
 }
+
 onMounted(() => window.addEventListener('keydown', handleEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
-const { draft, ready, isNew, hasDataSources, sourcesError, error, removeOpen, settings, variableErrors, variablesLoading, refreshVariables, resolvedVariables, editing, range, from, to, refreshKey, panel, panelOpen, panelSession, panelToRemove, removePanelOpen, requestRemovePanel, confirmRemovePanel, finishPanelClose, collapsedRows, editSection, removeSection, moveSection, collapseSection, movePanel, healthOpen, busy, editPanel, updateLayout, duplicate, remove, applyPanel, setDashboard, refreshList } = provideDashboardEditor()
+const {
+  draft,
+  ready,
+  isNew,
+  hasDataSources,
+  sourcesError,
+  error,
+  removeOpen,
+  settings,
+  variableErrors,
+  variablesLoading,
+  refreshVariables,
+  resolvedVariables,
+  editing,
+  range,
+  from,
+  to,
+  refreshKey,
+  panel,
+  panelOpen,
+  panelSession,
+  panelToRemove,
+  removePanelOpen,
+  requestRemovePanel,
+  confirmRemovePanel,
+  finishPanelClose,
+  collapsedRows,
+  editSection,
+  removeSection,
+  moveSection,
+  collapseSection,
+  movePanel,
+  healthOpen,
+  busy,
+  editPanel,
+  updateLayout,
+  duplicate,
+  remove,
+  applyPanel,
+  setDashboard,
+  refreshList
+} = provideDashboardEditor()
 useErrorToast(() => sourcesError.value || (!removeOpen.value && !settings.value ? error.value : ''))
 
-useNotice(() => Object.keys(variableErrors.value).length
-  ? {
-      title: 'Review dashboard filters',
-      description: Object.values(variableErrors.value).join(' '),
-      color: 'warning',
-      actions: [{ label: 'Reload values', onClick: refreshVariables }]
-    }
-  : undefined)
+useNotice(() =>
+  Object.keys(variableErrors.value).length
+    ? {
+        title: 'Review dashboard filters',
+        description: Object.values(variableErrors.value).join(' '),
+        color: 'warning',
+        actions: [
+          {
+            label: 'Reload values',
+            onClick: refreshVariables
+          }
+        ]
+      }
+    : undefined
+)
 </script>
 
 <template>

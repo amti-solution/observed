@@ -5,8 +5,28 @@ import type { PanelEditorInput } from '~/features/panels/composables/usePanelEdi
 
 const props = defineProps<PanelEditorInput>()
 const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ apply: [panel: Panel], closed: [] }>()
-const { draft, options, previewOptions, queries, effectiveSourceId, source, sourceItems, sourceSelection, results, loading, tab, inspector, textFields, run, apply, removeQueryAlias } = usePanelEditor(props, open, panel => emit('apply', panel))
+const emit = defineEmits<{
+  apply: [panel: Panel]
+  closed: []
+}>()
+const {
+  draft,
+  options,
+  previewOptions,
+  queries,
+  effectiveSourceId,
+  source,
+  sourceItems,
+  sourceSelection,
+  results,
+  loading,
+  tab,
+  inspector,
+  textFields,
+  run,
+  apply,
+  removeQueryAlias
+} = usePanelEditor(props, open, panel => emit('apply', panel))
 </script>
 
 <template>
@@ -19,7 +39,9 @@ const { draft, options, previewOptions, queries, effectiveSourceId, source, sour
     @after:leave="emit('closed')"
   >
     <template #body>
-      <header class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md">
+      <header
+        class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md"
+      >
         <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
           Edit panel
         </h1>
@@ -38,7 +60,9 @@ const { draft, options, previewOptions, queries, effectiveSourceId, source, sour
           />
         </div>
       </header>
-      <div class="grid min-h-none flex-fill overflow-y-auto bg-muted lg:grid-cols-editor lg:overflow-y-hidden">
+      <div
+        class="grid min-h-none flex-fill overflow-y-auto bg-muted lg:grid-cols-editor lg:overflow-y-hidden"
+      >
         <div class="flex min-w-none flex-col lg:min-h-none lg:overflow-hidden">
           <div
             class="border-b border-default p-space-lg"
@@ -73,7 +97,9 @@ const { draft, options, previewOptions, queries, effectiveSourceId, source, sour
             v-if="panelUsesQueries(draft.type)"
             class="flex min-h-placeholder flex-fill flex-col bg-default lg:min-h-none"
           >
-            <div class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default px-space-lg">
+            <div
+              class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default px-space-lg"
+            >
               <UTabs
                 v-model="tab"
                 :items="[{ label: 'Queries', value: 'queries' }, { label: 'Field settings', value: 'transform' }]"

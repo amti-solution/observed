@@ -10,38 +10,73 @@ const emit = defineEmits<{ repaired: [dashboard: Dashboard] }>()
 const { data: sources } = useDataSources()
 const { busy, error, perform } = useAsyncAction()
 const diagnostics = ref<DashboardDiagnostic>()
-const dataSourceId = ref(props.dashboard.panels.find(panel => panel.dataSourceId)?.dataSourceId ?? sources.value[0]?.id ?? '')
+const dataSourceId = ref(
+  props.dashboard.panels.find(panel => panel.dataSourceId)?.dataSourceId
+  ?? sources.value[0]?.id
+  ?? ''
+)
 const restorePanelOptions = ref(false)
-const sourceItems = computed(() => sources.value.map(source => ({ label: source.name, value: source.id })))
-const stateClasses = { ready: 'text-success', empty: 'text-warning', error: 'text-error', unconfigured: 'text-muted' }
-const colors = { ready: 'success', empty: 'warning', error: 'error', unconfigured: 'neutral' } as const
+const sourceItems = computed(() =>
+  sources.value.map(source => ({
+    label: source.name,
+    value: source.id
+  }))
+)
+const stateClasses = {
+  ready: 'text-success',
+  empty: 'text-warning',
+  error: 'text-error',
+  unconfigured: 'text-muted'
+}
+const colors = {
+  ready: 'success',
+  empty: 'warning',
+  error: 'error',
+  unconfigured: 'neutral'
+} as const
+
 async function check() {
   await perform(async () => {
-    diagnostics.value = await apiRequest('dashboards/' + props.dashboard.id + '/diagnostics', { method: 'POST' })
+    diagnostics.value = await apiRequest('dashboards/' + props.dashboard.id + '/diagnostics', {
+      method: 'POST'
+    })
   })
 }
+
 async function repair() {
   await perform(async () => {
-    const dashboard = await apiRequest<Dashboard>('dashboards/' + props.dashboard.id + '/restore-import', {
-      method: 'POST', body: { dataSourceId: dataSourceId.value || null, restorePanelOptions: restorePanelOptions.value }
-    })
+    const dashboard = await apiRequest<Dashboard>(
+      'dashboards/' + props.dashboard.id + '/restore-import',
+      {
+        method: 'POST',
+        body: {
+          dataSourceId: dataSourceId.value || null,
+          restorePanelOptions: restorePanelOptions.value
+        }
+      }
+    )
     emit('repaired', dashboard)
     diagnostics.value = undefined
     open.value = false
   })
 }
-watch(open, (value) => {
-  if (value) void check()
-})
-useErrorToast(() => open.value ? error.value : '', 'Dashboard check failed')
 
-useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value.variables.errors).length
-  ? {
-      title: 'Variable issues',
-      description: Object.values(diagnostics.value.variables.errors).join(' '),
-      color: 'warning'
-    }
-  : undefined)
+watch(open, (value) => {
+  if (value) {
+    void check()
+  }
+})
+useErrorToast(() => (open.value ? error.value : ''), 'Dashboard check failed')
+
+useNotice(() =>
+  open.value && diagnostics.value && Object.keys(diagnostics.value.variables.errors).length
+    ? {
+        title: 'Variable issues',
+        description: Object.values(diagnostics.value.variables.errors).join(' '),
+        color: 'warning'
+      }
+    : undefined
+)
 </script>
 
 <template>
@@ -118,7 +153,7 @@ useNotice(() => open.value && diagnostics.value && Object.keys(diagnostics.value
               v-model="dataSourceId"
               :items="sourceItems"
               class="w-full"
-              placeholder="Choose a data source"
+              placeholder="Select a data source"
             />
           </UFormField>
           <USwitch

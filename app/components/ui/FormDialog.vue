@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { z } from 'zod'
 
-defineProps<{ title: string, saveLabel: string, schema: z.ZodType, state: Record<string, unknown>, busy: boolean }>()
+defineProps<{
+  title: string
+  saveLabel: string
+  schema: z.ZodType
+  state: Record<string, unknown>
+  busy: boolean
+}>()
 const open = defineModel<boolean>('open', { required: true })
 const form = useTemplateRef('form')
 defineEmits<{ save: [] }>()

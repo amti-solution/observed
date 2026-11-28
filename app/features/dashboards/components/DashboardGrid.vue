@@ -6,7 +6,19 @@ import type { QueryRequest } from '#shared/domain/query'
 import { DashboardLayout } from '#shared/utils/dashboard-layout'
 import type { PanelLayoutChange } from '#shared/utils/dashboard-layout'
 
-const props = defineProps<{ columns?: 12 | 24, sections?: DashboardSection[], collapsedRows?: Record<string, boolean>, panels: Panel[], editing: boolean, kiosk?: boolean, range: QueryRequest['range'], from?: string, to?: string, variables?: import('#shared/domain/variable').VariableValues, refresh: number }>()
+const props = defineProps<{
+  columns?: 12 | 24
+  sections?: DashboardSection[]
+  collapsedRows?: Record<string, boolean>
+  panels: Panel[]
+  editing: boolean
+  kiosk?: boolean
+  range: QueryRequest['range']
+  from?: string
+  to?: string
+  variables?: import('#shared/domain/variable').VariableValues
+  refresh: number
+}>()
 const emit = defineEmits<{
   'layout': [changes: PanelLayoutChange[], sectionId: string | null]
   'edit': [panel: Panel]
@@ -19,24 +31,65 @@ const emit = defineEmits<{
   'add-panel': [sectionId: string]
   'collapse-section': [section: DashboardSection, collapsed: boolean]
 }>()
-const groups = computed(() => new DashboardLayout(props).groups.filter(group => group.section || group.panels.length))
-const collapsed = (section: DashboardSection) => props.collapsedRows?.[section.id] ?? section.collapsed ?? false
+const groups = computed(() =>
+  new DashboardLayout(props).groups.filter(group => group.section || group.panels.length)
+)
+const collapsed = (section: DashboardSection) =>
+  props.collapsedRows?.[section.id] ?? section.collapsed ?? false
+
 function toggle(section: DashboardSection) {
   emit('collapse-section', section, !collapsed(section))
 }
+
 const original = (panel: Panel) => props.panels.find(item => item.id === panel.id)!
+
 function title(section: DashboardSection) {
   return section.title.replace(/\$\{([^}]+)\}|\$(\w+)/g, (token, first, second) => {
     const value = props.variables?.[first || second]
-    return value ? Array.isArray(value) ? value.join(', ') : value : token
+
+    return value ? (Array.isArray(value) ? value.join(', ') : value) : token
   })
 }
+
 function actions(section: DashboardSection) {
-  const index = groups.value.filter(group => group.section).findIndex(group => group.section?.id === section.id)
+  const index = groups.value
+    .filter(group => group.section)
+    .findIndex(group => group.section?.id === section.id)
+
   return [
-    [{ label: 'Add panel to row', icon: 'i-lucide-plus', onSelect: () => emit('add-panel', section.id) }, { label: 'Edit row', icon: 'i-lucide-pencil', onSelect: () => emit('edit-section', section) }],
-    [{ label: 'Move row up', icon: 'i-lucide-arrow-up', disabled: index === 0, onSelect: () => emit('move-section', section, -1) }, { label: 'Move row down', icon: 'i-lucide-arrow-down', disabled: index === (props.sections?.length ?? 0) - 1, onSelect: () => emit('move-section', section, 1) }],
-    [{ label: 'Remove row, keep panels', icon: 'i-lucide-list-minus', onSelect: () => emit('remove-section', section) }]
+    [
+      {
+        label: 'Add panel to row',
+        icon: 'i-lucide-plus',
+        onSelect: () => emit('add-panel', section.id)
+      },
+      {
+        label: 'Edit row',
+        icon: 'i-lucide-pencil',
+        onSelect: () => emit('edit-section', section)
+      }
+    ],
+    [
+      {
+        label: 'Move row up',
+        icon: 'i-lucide-arrow-up',
+        disabled: index === 0,
+        onSelect: () => emit('move-section', section, -1)
+      },
+      {
+        label: 'Move row down',
+        icon: 'i-lucide-arrow-down',
+        disabled: index === (props.sections?.length ?? 0) - 1,
+        onSelect: () => emit('move-section', section, 1)
+      }
+    ],
+    [
+      {
+        label: 'Remove row, keep panels',
+        icon: 'i-lucide-list-minus',
+        onSelect: () => emit('remove-section', section)
+      }
+    ]
   ]
 }
 </script>

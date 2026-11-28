@@ -5,26 +5,111 @@ import type { TableColumn } from '@nuxt/ui'
 import type { AlertRule } from '#shared/domain/alert-rule'
 
 const { canCreateAlert: canWrite, canEditAlert } = useAccessPermissions()
-const { alerts, loadError, status, sources, sourcesError, smtpAccountsError, busy, error, search, stateFilter, open, removeOpen, editing, evaluating, filtered, edit, indicator, evaluate, remove, menu } = provideAlertRules()
+const {
+  alerts,
+  loadError,
+  status,
+  sources,
+  sourcesError,
+  smtpAccountsError,
+  busy,
+  error,
+  search,
+  stateFilter,
+  open,
+  removeOpen,
+  editing,
+  evaluating,
+  filtered,
+  edit,
+  indicator,
+  evaluate,
+  remove,
+  menu
+} = provideAlertRules()
 const columns: TableColumn<AlertRule>[] = [
-  { id: 'state', header: 'State', meta: { class: { th: 'w-compact', td: 'whitespace-nowrap' } } },
-  { accessorKey: 'name', header: 'Alert rule', meta: { class: { th: 'w-full', td: 'min-w-field' } } },
-  { id: 'condition', header: 'Condition', meta: { class: { td: 'whitespace-nowrap' } } },
-  { id: 'email', header: 'Email', meta: { class: { td: 'min-w-field-sm' } } },
-  { id: 'evaluation', header: 'Last evaluation', meta: { class: { td: 'whitespace-nowrap' } } },
-  { id: 'actions', header: 'Actions', meta: { class: { th: 'w-compact text-right', td: 'w-compact text-right' } } }
+  {
+    id: 'state',
+    header: 'State',
+    meta: {
+      class: {
+        th: 'w-compact',
+        td: 'whitespace-nowrap'
+      }
+    }
+  },
+  {
+    accessorKey: 'name',
+    header: 'Alert rule',
+    meta: {
+      class: {
+        th: 'w-full',
+        td: 'min-w-field'
+      }
+    }
+  },
+  {
+    id: 'condition',
+    header: 'Condition',
+    meta: { class: { td: 'whitespace-nowrap' } }
+  },
+  {
+    id: 'email',
+    header: 'Email',
+    meta: { class: { td: 'min-w-field-sm' } }
+  },
+  {
+    id: 'evaluation',
+    header: 'Last evaluation',
+    meta: { class: { td: 'whitespace-nowrap' } }
+  },
+  {
+    id: 'actions',
+    header: 'Actions',
+    meta: {
+      class: {
+        th: 'w-compact text-right',
+        td: 'w-compact text-right'
+      }
+    }
+  }
 ]
-const operatorSymbols = { gt: '>', gte: '≥', lt: '<', lte: '≤' }
-const reducerLabels = { last: 'Last', mean: 'Mean', min: 'Min', max: 'Max' }
+const operatorSymbols = {
+  gt: '>',
+  gte: '≥',
+  lt: '<',
+  lte: '≤'
+}
+const reducerLabels = {
+  last: 'Last',
+  mean: 'Mean',
+  min: 'Min',
+  max: 'Max'
+}
+
 function duration(seconds: number) {
-  if (seconds >= 3600 && seconds % 3600 === 0) return `${seconds / 3600}h`
-  if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60}m`
+  if (seconds >= 3600 && seconds % 3600 === 0) {
+    return `${seconds / 3600}h`
+  }
+
+  if (seconds >= 60 && seconds % 60 === 0) {
+    return `${seconds / 60}m`
+  }
+
   return `${seconds}s`
 }
+
 function recipientLabels(rule: AlertRule) {
   return rule.emailRecipients?.join(', ') ?? ''
 }
-useErrorToast(() => loadError.value || sourcesError.value || smtpAccountsError.value || (!open.value && !removeOpen.value ? error.value : ''))
+
+useErrorToast(
+  () =>
+    loadError.value
+    || sourcesError.value
+    || smtpAccountsError.value
+    || (!open.value && !removeOpen.value ? error.value : '')
+)
 
 useDataSourceRequirement(canWrite)
 </script>
@@ -106,10 +191,12 @@ useDataSourceRequirement(canWrite)
         </template>
         <template #condition-cell="{ row }">
           <p class="text-sm text-highlighted">
-            {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }} {{ row.original.threshold.toLocaleString('en') }}
+            {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
+            {{ row.original.threshold.toLocaleString('en') }}
           </p>
           <p class="mt-space-xs text-xs text-muted">
-            Every {{ duration(row.original.interval) }} · {{ row.original.pendingFor ? 'For ' + duration(row.original.pendingFor) : 'Immediate' }}
+            Every {{ duration(row.original.interval) }} ·
+            {{ row.original.pendingFor ? 'For ' + duration(row.original.pendingFor) : 'Immediate' }}
           </p>
         </template>
         <template #email-cell="{ row }">
@@ -121,7 +208,9 @@ useDataSourceRequirement(canWrite)
               name="i-lucide-mail"
               class="size-icon-xs shrink-none"
             />
-            <span class="max-w-field-sm truncate">{{ recipientLabels(row.original) || 'In-app only' }}</span>
+            <span
+              class="max-w-field-sm truncate"
+            >{{ recipientLabels(row.original) || 'In-app only' }}</span>
           </p>
           <p
             v-if="row.original.muteUntil && Date.parse(row.original.muteUntil) > Date.now()"
@@ -134,7 +223,9 @@ useDataSourceRequirement(canWrite)
         <template #evaluation-cell="{ row }">
           <template v-if="row.original.evaluation">
             <div class="flex items-center gap-space-sm">
-              <span class="text-sm font-medium tabular-nums text-highlighted">{{ row.original.evaluation.value === null ? '—' : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
+              <span
+                class="text-sm font-medium tabular-nums text-highlighted"
+              >{{ row.original.evaluation.value === null ? '—' : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
               <UTooltip
                 v-if="row.original.evaluation.message || row.original.evaluation.deliveryError"
                 :text="row.original.evaluation.message || row.original.evaluation.deliveryError"

@@ -2,26 +2,69 @@
 import type { ValueMapping } from '#shared/domain/value-mapping'
 
 const mappings = defineModel<ValueMapping[] | undefined>()
-const types = [{ label: 'Value', value: 'value' }, { label: 'Range', value: 'range' }, { label: 'Null', value: 'null' }]
+const types = [
+  {
+    label: 'Value',
+    value: 'value'
+  },
+  {
+    label: 'Range',
+    value: 'range'
+  },
+  {
+    label: 'Null',
+    value: 'null'
+  }
+]
+
 function rule(type: ValueMapping['type']): ValueMapping {
-  return type === 'value' ? { type, value: '' } : type === 'range' ? { type, from: null, to: null } : { type }
+  return type === 'value'
+    ? {
+        type,
+        value: ''
+      }
+    : type === 'range'
+      ? {
+          type,
+          from: null,
+          to: null
+        }
+      : { type }
 }
+
 function add(type: ValueMapping['type']) {
   mappings.value = [...(mappings.value ?? []), rule(type)]
 }
+
 function change(index: number, type: string) {
-  if (!['value', 'range', 'null'].includes(type)) return
+  if (!['value', 'range', 'null'].includes(type)) {
+    return
+  }
+
   const previous = mappings.value![index]!
-  mappings.value![index] = { ...rule(type as ValueMapping['type']), text: previous.text, color: previous.color }
+  mappings.value![index] = {
+    ...rule(type as ValueMapping['type']),
+    text: previous.text,
+    color: previous.color
+  }
 }
+
 function move(index: number, direction: number) {
   const items = [...(mappings.value ?? [])]
   const target = index + direction
-  if (target < 0 || target >= items.length) return
+
+  if (target < 0 || target >= items.length) {
+    return
+  }
+
   ;[items[index], items[target]] = [items[target]!, items[index]!]
   mappings.value = items
 }
-const actions = types.map(item => ({ ...item, onSelect: () => add(item.value as ValueMapping['type']) }))
+
+const actions = types.map(item => ({
+  ...item,
+  onSelect: () => add(item.value as ValueMapping['type'])
+}))
 </script>
 
 <template>

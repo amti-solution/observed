@@ -2,7 +2,8 @@
 export const product = {
   name: 'Observed',
   title: 'Observed · Structural Health Monitoring',
-  description: 'Custom dashboards for IoT sensor data on buildings, bridges, and other structures. Built for civil engineers, contractors, and asset owners.',
+  description:
+    'Custom dashboards, sensor trends, and threshold alerts for structural health monitoring.',
   tagline: 'Understand your structures.',
   audience: 'Civil engineers, contractors, and asset owners',
   themeColor: '#2D4E6F',

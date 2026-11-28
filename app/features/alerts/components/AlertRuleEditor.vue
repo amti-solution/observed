@@ -1,19 +1,49 @@
 <script setup lang="ts">
 import { defaultPanelOptions } from '#shared/domain/panel'
 
-const { busy, error, open, editing, preview, previewLoading, form, source, sourceOptions, operators, save, previewCondition, alertRuleSchema, ranges } = useAlertRules()
+const {
+  busy,
+  error,
+  open,
+  editing,
+  preview,
+  previewLoading,
+  form,
+  source,
+  sourceOptions,
+  operators,
+  save,
+  previewCondition,
+  alertRuleSchema,
+  ranges
+} = useAlertRules()
 const previewOptions = defaultPanelOptions()
-const previewResults = computed(() => preview.value?.queryResult ? [preview.value.queryResult] : [])
-const previewColor = computed(() => ({ firing: 'error', normal: 'success', no_data: 'warning', error: 'error', pending: 'warning' } as const)[preview.value?.state ?? 'pending'])
-useErrorToast(() => open.value ? error.value : '', 'Alert rule could not be saved')
+const previewResults = computed(() =>
+  preview.value?.queryResult ? [preview.value.queryResult] : []
+)
+const previewColor = computed(
+  () =>
+    (
+      ({
+        firing: 'error',
+        normal: 'success',
+        no_data: 'warning',
+        error: 'error',
+        pending: 'warning'
+      }) as const
+    )[preview.value?.state ?? 'pending']
+)
+useErrorToast(() => (open.value ? error.value : ''), 'Alert rule could not be saved')
 
-useNotice(() => open.value && preview.value?.message
-  ? {
-      title: 'Alert condition preview',
-      description: preview.value.message,
-      color: previewColor.value
-    }
-  : undefined)
+useNotice(() =>
+  open.value && preview.value?.message
+    ? {
+        title: 'Alert condition preview',
+        description: preview.value.message,
+        color: previewColor.value
+      }
+    : undefined
+)
 </script>
 
 <template>
@@ -33,7 +63,9 @@ useNotice(() => open.value && preview.value?.message
         class="flex min-h-none flex-fill flex-col"
         @submit="save"
       >
-        <header class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md">
+        <header
+          class="flex shrink-none flex-wrap items-center justify-between gap-space-md border-b border-default bg-default px-space-lg py-space-md"
+        >
           <h1 class="min-w-none flex-fill truncate text-sm font-semibold text-highlighted">
             {{ editing ? 'Edit alert rule' : 'New alert rule' }}
           </h1>
@@ -91,7 +123,9 @@ useNotice(() => open.value && preview.value?.message
               </div>
             </div>
             <div class="space-y-space-lg bg-default p-space-lg">
-              <div class="flex flex-col items-stretch gap-space-md sm:flex-row sm:items-end sm:justify-between">
+              <div
+                class="flex flex-col items-stretch gap-space-md sm:flex-row sm:items-end sm:justify-between"
+              >
                 <div class="toolbar min-w-none sm:flex-fill">
                   <UFormField
                     name="dataSourceId"

@@ -4,47 +4,126 @@ import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
-import { fieldAppearance, fieldMetricOptions, formatMetric, formatTableCell, metricColor, metricPercentage, reduceDisplayValue, toValueSeries, toTimeSeries, transformResults } from '~/features/queries/utils/visualization'
+import {
+  fieldAppearance,
+  fieldMetricOptions,
+  formatMetric,
+  formatTableCell,
+  metricColor,
+  metricPercentage,
+  reduceDisplayValue,
+  toValueSeries,
+  toTimeSeries,
+  transformResults
+} from '~/features/queries/utils/visualization'
 
-const props = withDefaults(defineProps<{ results: QueryResponse[], type: Panel['type'], options?: PanelOptions, compact?: boolean }>(), { compact: false })
+const props = withDefaults(
+  defineProps<{
+    results: QueryResponse[]
+    type: Panel['type']
+    options?: PanelOptions
+    compact?: boolean
+  }>(),
+  { compact: false }
+)
 const configuration = computed(() => props.options ?? defaultPanelOptions())
 const transformed = computed(() => transformResults(props.results, configuration.value))
 const rows = computed(() => transformed.value.flatMap(result => result.rows))
 const columns = computed(() => [...new Set(transformed.value.flatMap(result => result.columns))])
-const tableColumns = computed(() => columns.value.filter(key => !fieldAppearance(key, configuration.value).hideViz).map((key) => {
-  const appearance = fieldAppearance(key, configuration.value)
-  const alignment = appearance.align ?? configuration.value.tableAlign ?? 'auto'
-  const style: Record<string, string> = { ...(appearance.width ? { width: appearance.width + 'px', minWidth: appearance.width + 'px' } : {}), ...(alignment !== 'auto' ? { textAlign: alignment } : {}) }
-  return {
-    id: key, header: appearance.displayName || key, accessorFn: (row: Record<string, unknown>) => row[key],
-    meta: { style: { th: style, td: style } },
-    cell: ({ getValue }: { getValue: () => unknown }) => {
-      const value = getValue()
-      const formatted = formatTableCell(key, value, configuration.value)
-      const mode = appearance.cellMode ?? configuration.value.tableCellMode
-      const settings = fieldMetricOptions(key, configuration.value)
-      const color = typeof value === 'number' || findValueMapping(value, settings.valueMappings)?.color ? metricColor(value, settings) : undefined
-      const percentage = typeof value === 'number' ? Math.max(0, Math.min(100, metricPercentage(value, settings))) : 0
-      return h('span', { title: formatted, class: 'block rounded-sm px-space-xs', style: {
-        color: mode === 'color-text' ? color : undefined,
-        backgroundColor: mode === 'color-background' && color ? color + '30' : undefined,
-        backgroundImage: mode === 'gauge' && color ? `linear-gradient(to right, ${color}40 ${percentage}%, transparent ${percentage}%)` : undefined
-      } }, formatted)
-    }
-  }
-}))
-const series = computed(() => toTimeSeries(transformed.value, configuration.value.displayName, configuration.value))
-const statistics = computed(() => toValueSeries(transformed.value, configuration.value).map(item => ({ ...item, value: reduceDisplayValue(item, configuration.value.reducer), settings: fieldMetricOptions(item.field, configuration.value) })))
+const tableColumns = computed(() =>
+  columns.value
+    .filter(key => !fieldAppearance(key, configuration.value).hideViz)
+    .map((key) => {
+      const appearance = fieldAppearance(key, configuration.value)
+      const alignment = appearance.align ?? configuration.value.tableAlign ?? 'auto'
+      const style: Record<string, string> = {
+        ...(appearance.width
+          ? {
+              width: appearance.width + 'px',
+              minWidth: appearance.width + 'px'
+            }
+          : {}),
+        ...(alignment !== 'auto' ? { textAlign: alignment } : {})
+      }
+
+      return {
+        id: key,
+        header: appearance.displayName || key,
+        accessorFn: (row: Record<string, unknown>) => row[key],
+        meta: {
+          style: {
+            th: style,
+            td: style
+          }
+        },
+        cell: ({ getValue }: { getValue: () => unknown }) => {
+          const value = getValue()
+          const formatted = formatTableCell(key, value, configuration.value)
+          const mode = appearance.cellMode ?? configuration.value.tableCellMode
+          const settings = fieldMetricOptions(key, configuration.value)
+          const color =
+            typeof value === 'number' || findValueMapping(value, settings.valueMappings)?.color
+              ? metricColor(value, settings)
+              : undefined
+          const percentage =
+            typeof value === 'number'
+              ? Math.max(0, Math.min(100, metricPercentage(value, settings)))
+              : 0
+
+          return h(
+            'span',
+            {
+              title: formatted,
+              class: 'block rounded-sm px-space-xs',
+              style: {
+                color: mode === 'color-text' ? color : undefined,
+                backgroundColor: mode === 'color-background' && color ? color + '30' : undefined,
+                backgroundImage:
+                  mode === 'gauge' && color
+                    ? `linear-gradient(to right, ${color}40 ${percentage}%, transparent ${percentage}%)`
+                    : undefined
+              }
+            },
+            formatted
+          )
+        }
+      }
+    })
+)
+const series = computed(() =>
+  toTimeSeries(transformed.value, configuration.value.displayName, configuration.value)
+)
+const statistics = computed(() =>
+  toValueSeries(transformed.value, configuration.value).map(item => ({
+    ...item,
+    value: reduceDisplayValue(item, configuration.value.reducer),
+    settings: fieldMetricOptions(item.field, configuration.value)
+  }))
+)
 const hasTime = computed(() => columns.value.includes('_time') || columns.value.includes('time'))
 const timeRange = computed(() => props.results.find(result => result.timeRange)?.timeRange)
+
 function gaugePercent(value: unknown, settings = configuration.value) {
-  return Math.max(0, Math.min(100, metricPercentage(typeof value === 'number' ? value : (settings.min ?? 0), settings)))
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      metricPercentage(typeof value === 'number' ? value : (settings.min ?? 0), settings)
+    )
+  )
 }
+
 function sparklinePoints(item: TimeSeries) {
   const values = item.points.map(point => point.y)
   const min = Math.min(...values)
   const max = Math.max(...values)
-  return item.points.map((point, index) => `${index / Math.max(1, item.points.length - 1) * 100},${90 - (point.y - min) / (max - min || 1) * 70}`).join(' ')
+
+  return item.points
+    .map(
+      (point, index) =>
+        `${(index / Math.max(1, item.points.length - 1)) * 100},${90 - ((point.y - min) / (max - min || 1)) * 70}`
+    )
+    .join(' ')
 }
 </script>
 
@@ -201,7 +280,9 @@ function sparklinePoints(item: TimeSeries) {
               :fill="metricColor(item.value, item.settings)"
               font-weight="600"
               :font-size="Math.min(25, 230 / Math.max(1, formatMetric(item.value, item.settings).length))"
-            >{{ formatMetric(item.value, item.settings) }}</text>
+            >
+              {{ formatMetric(item.value, item.settings) }}
+            </text>
           </svg>
           <p
             v-if="formatMetric(item.value, item.settings).length > 18"
@@ -246,16 +327,19 @@ function sparklinePoints(item: TimeSeries) {
       v-if="!compact && panelUsesQueries(type) && results.length"
       class="mt-space-md shrink-none text-xs text-dimmed"
     >
-      {{ rows.length.toLocaleString('en') }} rows · {{ results.reduce((sum, result) => sum + result.duration, 0) }} ms
+      {{ rows.length.toLocaleString('en') }} rows ·
+      {{ results.reduce((sum, result) => sum + result.duration, 0) }} ms
       <span v-if="type === 'table' && rows.length > 500"> · Showing first 500 rows</span>
       <span
         v-if="results.some(result => result.truncated)"
         class="text-warning"
-      > · Query limit reached</span>
+      >
+        · Query limit reached</span>
       <span
         v-if="series.length >= 24"
         class="text-warning"
-      > · Showing up to 24 series</span>
+      >
+        · Showing up to 24 series</span>
     </p>
   </div>
 </template>

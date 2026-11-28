@@ -2,11 +2,20 @@ export function useSignIn() {
   const router = useRouter()
   const auth = useAuthentication()
   const route = useRoute()
-  const { data: configuration, error: loadError } = useAsyncData('auth-config', auth.configuration, { server: false })
+  const { data: configuration, error: loadError } = useAsyncData(
+    'auth-config',
+    auth.configuration,
+    { server: false }
+  )
   const { busy, error, perform } = useAsyncAction()
-  const form = reactive({ email: '', password: '', name: '' })
+  const form = reactive({
+    email: '',
+    password: '',
+    name: ''
+  })
   const settingUp = computed(() => configuration.value?.setupRequired)
   const showPassword = ref(false)
+
   async function submit() {
     await perform(async () => {
       if (settingUp.value) {
@@ -17,14 +26,38 @@ export function useSignIn() {
             configuration.value = await auth.configuration()
             form.password = ''
           }
+
           throw failure
         }
-      } else await auth.signIn({ email: form.email, password: form.password })
+      } else {
+        await auth.signIn({
+          email: form.email,
+          password: form.password
+        })
+      }
+
       form.password = ''
-      const next = typeof route.query.next === 'string' && route.query.next.startsWith('/') && !route.query.next.startsWith('//') && !route.query.next.startsWith('/sign-in') && !route.query.next.includes('\\') ? route.query.next : '/'
+      const next =
+        typeof route.query.next === 'string'
+        && route.query.next.startsWith('/')
+        && !route.query.next.startsWith('//')
+        && !route.query.next.startsWith('/sign-in')
+        && !route.query.next.includes('\\')
+          ? route.query.next
+          : '/'
       await router.push(next)
     })
   }
 
-  return { route, configuration, loadError, busy, error, form, settingUp, showPassword, submit }
+  return {
+    route,
+    configuration,
+    loadError,
+    busy,
+    error,
+    form,
+    settingUp,
+    showPassword,
+    submit
+  }
 }

@@ -3,10 +3,17 @@ import type { PanelOptions } from '#shared/domain/panel'
 
 defineProps<{ allowPalette?: boolean }>()
 const options = defineModel<PanelOptions>({ required: true })
+
 function add() {
-  if (options.value.thresholds.length >= 10) return
+  if (options.value.thresholds.length >= 10) {
+    return
+  }
+
   const highest = Math.max(0, ...options.value.thresholds.map(item => item.value))
-  options.value.thresholds.push({ value: options.value.thresholds.length ? highest + 20 : 80, color: '#f2495c' })
+  options.value.thresholds.push({
+    value: options.value.thresholds.length ? highest + 20 : 80,
+    color: '#f2495c'
+  })
 }
 </script>
 
@@ -42,13 +49,15 @@ function add() {
         />
       </UFormField>
       <p class="text-xs text-muted">
-        The base color applies below the first threshold. Each threshold applies at or above its value.
+        The base color applies below the first threshold. Each threshold applies at or above its
+        value.
       </p>
       <p
         v-if="options.thresholdMode === 'percentage'"
         class="text-xs text-muted"
       >
-        Percentages use Min and Max. Set the range explicitly when your values are not between 0 and 100.
+        Percentages use Min and Max. Set the range explicitly when your values are not between 0 and
+        100.
       </p>
       <div
         v-for="(threshold, index) in options.thresholds"

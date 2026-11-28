@@ -20,7 +20,7 @@ Turning it off keeps notifications in your inbox. It does not stop alerts, unrea
 
 ## Google and Microsoft
 
-These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**. A matching email address alone does not link accounts automatically.
+These options appear only when enabled by an administrator. To link an existing account, sign in and open **Profile → Sign-in methods**, then choose **Link Google** or **Link Microsoft**. A matching email address alone does not link accounts automatically.
 
 New accounts created through an enabled provider still need dashboard and alert permissions. Contact an administrator if sign-in succeeds but the expected resources are missing.
 

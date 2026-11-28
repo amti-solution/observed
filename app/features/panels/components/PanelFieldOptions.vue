@@ -1,31 +1,49 @@
 <script setup lang="ts">
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
-const props = defineProps<{ fields: string[], type: Panel['type'] }>()
+const props = defineProps<{
+  fields: string[]
+  type: Panel['type']
+}>()
 const options = defineModel<PanelOptions>({ required: true })
 const selected = ref('')
-const field = computed(() => selected.value ? options.value.fieldOptions?.[selected.value] : undefined)
+const field = computed(() =>
+  selected.value ? options.value.fieldOptions?.[selected.value] : undefined
+)
 watch(selected, (name) => {
-  if (!name) return
+  if (!name) {
+    return
+  }
+
   options.value.fieldOptions ??= {}
   options.value.fieldOptions[name] ??= {}
 })
 const ordered = computed(() => [...new Set([...(options.value.fieldOrder ?? []), ...props.fields])])
+
 function move(name: string, offset: number) {
   const items = [...ordered.value]
-  const index = items.indexOf(name), target = index + offset
-  if (target < 0 || target >= items.length) return
+  const index = items.indexOf(name)
+  const target = index + offset
+
+  if (target < 0 || target >= items.length) {
+    return
+  }
+
   ;[items[index], items[target]] = [items[target]!, items[index]!]
   options.value.fieldOrder = items
 }
+
 function reset() {
   function omit<T>(record: Record<string, T>) {
     return Object.fromEntries(Object.entries(record).filter(([name]) => name !== selected.value))
   }
+
   options.value.fieldOptions = omit(options.value.fieldOptions ?? {})
   options.value.renameFields = omit(options.value.renameFields)
   options.value.fieldUnits = omit(options.value.fieldUnits ?? {})
-  options.value.rightAxisFields = options.value.rightAxisFields?.filter(name => name !== selected.value)
+  options.value.rightAxisFields = options.value.rightAxisFields?.filter(
+    name => name !== selected.value
+  )
   selected.value = ''
 }
 </script>
@@ -205,7 +223,9 @@ function reset() {
         :key="name"
         class="flex items-center gap-space-sm"
       >
-        <span class="min-w-none flex-fill truncate text-sm">{{ options.renameFields[name] || name }}</span>
+        <span
+          class="min-w-none flex-fill truncate text-sm"
+        >{{ options.renameFields[name] || name }}</span>
         <UButton
           icon="i-lucide-arrow-up"
           :aria-label="'Move field up ' + name"

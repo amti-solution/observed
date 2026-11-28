@@ -1,9 +1,13 @@
 <script setup lang="ts">
 const { form, smtpAccountOptions } = useAlertRules()
 const { isAdmin } = useAuthentication()
+
 function setAccount(value: string) {
   form.smtpAccountId = value === '@none' ? null : value
-  if (!form.smtpAccountId) form.emailRecipients = []
+
+  if (!form.smtpAccountId) {
+    form.emailRecipients = []
+  }
 }
 </script>
 

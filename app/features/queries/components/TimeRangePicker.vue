@@ -13,34 +13,50 @@ const open = ref(false)
 const start = ref('')
 const stop = ref('')
 const error = ref('')
-const label = computed(() => from.value && to.value
-  ? formatDateTime(from.value) + ' — ' + formatDateTime(to.value)
-  : ranges.find(item => item.value === range.value)?.label ?? 'Time range')
+const label = computed(() =>
+  from.value && to.value
+    ? formatDateTime(from.value) + ' — ' + formatDateTime(to.value)
+    : (ranges.find(item => item.value === range.value)?.label ?? 'Time range')
+)
 watch(open, (value) => {
-  if (!value) return
+  if (!value) {
+    return
+  }
+
   error.value = ''
-  const window = queryWindow({ range: range.value, from: from.value, to: to.value })
+  const window = queryWindow({
+    range: range.value,
+    from: from.value,
+    to: to.value
+  })
   start.value = zonedDateTimeInput(window.start, getTimeZone())
   stop.value = zonedDateTimeInput(window.stop, getTimeZone())
 })
+
 function relative(value: QueryRequest['range']) {
   range.value = value
   from.value = undefined
   to.value = undefined
   open.value = false
 }
+
 function absolute() {
   error.value = ''
   const first = parseZonedDateTime(start.value, getTimeZone())
   const last = parseZonedDateTime(stop.value, getTimeZone())
+
   if (!Number.isFinite(first) || !Number.isFinite(last) || first >= last) {
     error.value = 'Select valid times in the configured time zone, with the start before the end.'
+
     return
   }
+
   if (last - first > 366 * 86400_000) {
     error.value = 'Choose a range within 366 days.'
+
     return
   }
+
   from.value = new Date(first).toISOString()
   to.value = new Date(last).toISOString()
   open.value = false
@@ -109,13 +125,16 @@ function absolute() {
             :class="range === option.value && !from ? 'bg-primary-soft text-primary' : 'text-default'"
             @click="relative(option.value)"
           >
-            {{ option.label }}<UIcon
+            {{ option.label
+            }}<UIcon
               v-if="range === option.value && !from"
               name="i-lucide-check"
               class="size-icon-sm"
             />
           </button>
-          <p class="mt-space-xs border-t border-default px-space-md pt-space-sm text-xs text-dimmed">
+          <p
+            class="mt-space-xs border-t border-default px-space-md pt-space-sm text-xs text-dimmed"
+          >
             Time zone · {{ getTimeZone() }}
           </p>
         </div>

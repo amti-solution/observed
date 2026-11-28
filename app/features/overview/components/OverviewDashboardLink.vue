@@ -24,7 +24,8 @@ defineProps<{ dashboard: Dashboard }>()
         class="mt-space-xs truncate text-xs text-muted"
       >{{ dashboard.description }}</p>
       <p class="mt-space-xs truncate text-xs text-dimmed">
-        {{ dashboard.folder || 'General' }} · {{ dashboard.panels.length }} {{ dashboard.panels.length === 1 ? 'panel' : 'panels' }}
+        {{ dashboard.folder || 'General' }} · {{ dashboard.panels.length }}
+        {{ dashboard.panels.length === 1 ? 'panel' : 'panels' }}
       </p>
     </div>
     <time

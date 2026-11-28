@@ -2,7 +2,10 @@
 import type { AuthProvider } from '#shared/domain/auth'
 
 defineProps<{ provider: AuthProvider }>()
-const labels = { google: 'Google', microsoft: 'Microsoft' }
+const labels = {
+  google: 'Google',
+  microsoft: 'Microsoft'
+}
 </script>
 
 <template>
@@ -25,14 +28,16 @@ const labels = { google: 'Google', microsoft: 'Microsoft' }
         <path
           fill="#f25022"
           d="M0 0h9v9H0z"
-        /><path
+        />
+        <path
           fill="#7fba00"
           d="M11 0h9v9h-9z"
         />
         <path
           fill="#00a4ef"
           d="M0 11h9v9H0z"
-        /><path
+        />
+        <path
           fill="#ffb900"
           d="M11 11h9v9h-9z"
         />

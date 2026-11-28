@@ -1,5 +1,23 @@
 <script setup lang="ts">
-const { accounts, loadError, status, busy, error, open, removeOpen, editing, testing, search, filteredAccounts, form, edit, save, test, remove, menu } = useSmtpAccountsController()
+const {
+  accounts,
+  loadError,
+  status,
+  busy,
+  error,
+  open,
+  removeOpen,
+  editing,
+  testing,
+  search,
+  filteredAccounts,
+  form,
+  edit,
+  save,
+  test,
+  remove,
+  menu
+} = useSmtpAccountsController()
 defineExpose({ create: () => edit() })
 useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error.value : ''))
 </script>
@@ -47,7 +65,9 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         v-for="account in filteredAccounts"
         :key="account.id"
       >
-        <div class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary">
+        <div
+          class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary"
+        >
           <UIcon
             name="i-lucide-mail"
             class="size-icon-md"
@@ -60,7 +80,10 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
           {{ account.name }}
         </h3>
         <template #details>
-          <p>{{ account.host }}:{{ account.port }} · {{ account.security === 'none' ? 'No encryption' : account.security.toUpperCase() }}</p>
+          <p>
+            {{ account.host }}:{{ account.port }} ·
+            {{ account.security === 'none' ? 'No encryption' : account.security.toUpperCase() }}
+          </p>
           <p class="mt-space-xs text-dimmed">
             {{ account.fromAddress }}
           </p>

@@ -1,14 +1,56 @@
 <script setup lang="ts">
 const canWrite = useDashboardWriteAccess()
 const { kiosk, enterKiosk, exitKiosk } = useDashboardKiosk()
-const { draft, isNew, hasDataSources, editing, dirty, busy, refreshKey, range, from, to, refreshOptions, editPanel, editSection, compactLayout, openSettings, save, discard, healthOpen, exportDashboard } = useDashboardEditor()
+const {
+  draft,
+  isNew,
+  hasDataSources,
+  editing,
+  dirty,
+  busy,
+  refreshKey,
+  range,
+  from,
+  to,
+  refreshOptions,
+  editPanel,
+  editSection,
+  compactLayout,
+  openSettings,
+  save,
+  discard,
+  healthOpen,
+  exportDashboard
+} = useDashboardEditor()
 const addItems = computed(() => [
-  { label: 'Add panel', icon: 'i-lucide-panel-top', disabled: !hasDataSources.value || draft.value.panels.length >= 100, onSelect: () => editPanel() },
-  { label: 'Add row', icon: 'i-lucide-rows-3', disabled: (draft.value.sections?.length ?? 0) >= 100, onSelect: () => editSection() }
+  {
+    label: 'Add panel',
+    icon: 'i-lucide-panel-top',
+    disabled: !hasDataSources.value || draft.value.panels.length >= 100,
+    onSelect: () => editPanel()
+  },
+  {
+    label: 'Add row',
+    icon: 'i-lucide-rows-3',
+    disabled: (draft.value.sections?.length ?? 0) >= 100,
+    onSelect: () => editSection()
+  }
 ])
 const editItems = [
-  [{ label: 'Compact layout', icon: 'i-lucide-panels-top-left', onSelect: compactLayout }],
-  [{ label: 'Dashboard settings', icon: 'i-lucide-settings', onSelect: openSettings }]
+  [
+    {
+      label: 'Compact layout',
+      icon: 'i-lucide-panels-top-left',
+      onSelect: compactLayout
+    }
+  ],
+  [
+    {
+      label: 'Dashboard settings',
+      icon: 'i-lucide-settings',
+      onSelect: openSettings
+    }
+  ]
 ]
 </script>
 

@@ -2,17 +2,44 @@
 import type { DataSource } from '#shared/domain/data-source'
 
 const smtpAccounts = useTemplateRef('smtpAccounts')
-const { sources, loadError, status, busy, error, removeOpen, editing, testing, connectionStatus, tab, search, filteredSources, edit, test, remove } = provideConfiguration()
+const {
+  sources,
+  loadError,
+  status,
+  busy,
+  error,
+  removeOpen,
+  editing,
+  testing,
+  connectionStatus,
+  tab,
+  search,
+  filteredSources,
+  edit,
+  test,
+  remove
+} = provideConfiguration()
+
 function menu(source: DataSource) {
   return [
-    { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => edit(source) },
-    { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => {
-      editing.value = source
-      error.value = ''
-      removeOpen.value = true
-    } }
+    {
+      label: 'Edit',
+      icon: 'i-lucide-pencil',
+      onSelect: () => edit(source)
+    },
+    {
+      label: 'Remove',
+      icon: 'i-lucide-trash-2',
+      color: 'error' as const,
+      onSelect: () => {
+        editing.value = source
+        error.value = ''
+        removeOpen.value = true
+      }
+    }
   ]
 }
+
 useErrorToast(loadError, 'Could not load configuration')
 </script>
 
@@ -86,7 +113,9 @@ useErrorToast(loadError, 'Could not load configuration')
           v-for="source in filteredSources"
           :key="source.id"
         >
-          <div class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary">
+          <div
+            class="grid size-control-md shrink-none place-items-center rounded-md border border-default bg-muted text-primary"
+          >
             <UIcon
               name="i-lucide-database"
               class="size-icon-md"

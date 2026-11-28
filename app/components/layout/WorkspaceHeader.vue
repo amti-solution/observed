@@ -3,8 +3,24 @@ const items = useAppBreadcrumb()
 const navigation = useAppNavigation()
 const { data: dashboards } = useDashboards()
 const groups = computed(() => [
-  { id: 'pages', label: 'Monitoring', items: navigation.value.map(item => ({ label: item.label, to: item.to, icon: item.icon })) },
-  { id: 'dashboards', label: 'Dashboards', items: dashboards.value.map(item => ({ label: item.name, to: '/dashboards/' + item.id, icon: 'i-lucide-panels-top-left' })) }
+  {
+    id: 'pages',
+    label: 'Monitoring',
+    items: navigation.value.map(item => ({
+      label: item.label,
+      to: item.to,
+      icon: item.icon
+    }))
+  },
+  {
+    id: 'dashboards',
+    label: 'Dashboards',
+    items: dashboards.value.map(item => ({
+      label: item.name,
+      to: '/dashboards/' + item.id,
+      icon: 'i-lucide-panels-top-left'
+    }))
+  }
 ])
 </script>
 

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { allVariableValue } from '#shared/utils/dashboard-variables'
 
-const { draft, sources, variables, variablesLoading, selectVariable } = useDashboardEditor()
+const {
+  draft, sources, variables, variablesLoading, selectVariable
+} = useDashboardEditor()
 </script>
 
 <template>

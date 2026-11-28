@@ -1,17 +1,37 @@
 <script setup lang="ts">
 import { signInSchema, setupSchema } from '#shared/domain/auth'
 
-const { route, configuration, loadError, busy, error, form, settingUp, showPassword, submit } = useSignIn()
-usePageSeo(() => settingUp.value ? 'Initial setup' : 'Sign in')
-useErrorToast(() => loadError.value || error.value, 'Sign in failed')
+const {
+  route, configuration, loadError, busy, error, form, settingUp, showPassword, submit
+} =
+  useSignIn()
+usePageSeo(() => (settingUp.value ? 'Initial setup' : 'Sign in'))
+useNotice(() => {
+  const message = loadError.value || error.value
 
-useNotice(() => route.query.error === 'oauth'
-  ? {
-      title: 'Provider sign-in could not be completed',
-      description: 'Try again. Existing accounts must link the provider from Profile. Contact an administrator if access is restricted.',
-      color: 'error'
-    }
-  : undefined)
+  return message
+    ? {
+        title: loadError.value
+          ? 'Could not load sign-in options'
+          : settingUp.value
+            ? 'Setup failed'
+            : 'Sign-in failed',
+        description: typeof message === 'string' ? message : apiErrorMessage(message),
+        color: 'error'
+      }
+    : undefined
+})
+
+useNotice(() =>
+  route.query.error === 'oauth'
+    ? {
+        title: 'Could not sign in',
+        description:
+          'Try again or contact an administrator. To use an existing account, link this sign-in method from Profile first.',
+        color: 'error'
+      }
+    : undefined
+)
 </script>
 
 <template>
@@ -29,7 +49,7 @@ useNotice(() => route.query.error === 'oauth'
           {{ settingUp ? 'Set up Observed' : 'Welcome back.' }}
         </h1>
         <p class="auth-form-description">
-          {{ settingUp ? 'Create an administrator account for your structural monitoring team.' : 'Access your sensor dashboards, structural trends, and monitoring alerts.' }}
+          {{ settingUp ? 'Create the first administrator account for Observed.' : 'View sensor dashboards, explore trends, and review alerts.' }}
         </p>
       </div>
       <UForm

@@ -2,7 +2,9 @@
   <main class="auth-layout">
     <header class="auth-brand">
       <WorkspaceBrand />
-      <span class="border-s border-default ps-space-lg text-heading font-medium tracking-tight text-highlighted">Observed</span>
+      <span
+        class="border-s border-default ps-space-lg text-heading font-medium tracking-tight text-highlighted"
+      >Observed</span>
     </header>
     <UColorModeButton
       class="auth-theme"
@@ -22,7 +24,8 @@
           Monitor structures.<br><span class="text-primary">Track sensor data.</span>
         </h2>
         <p class="auth-story-description">
-          Track sensor readings across your buildings, bridges, and structures.<br>Explore trends and get notified when thresholds are reached.
+          Track sensor readings across your buildings, bridges, and structures.<br>Explore trends
+          and get notified when thresholds are reached.
         </p>
         <AuthIllustration />
       </div>

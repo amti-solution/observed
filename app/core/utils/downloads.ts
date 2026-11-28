@@ -7,14 +7,25 @@ export function downloadFile(name: string, content: string, type = 'application/
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function downloadQueryCsv(results: import('#shared/domain/query').QueryResponse[], name = 'query-results') {
+export function downloadQueryCsv(
+  results: import('#shared/domain/query').QueryResponse[],
+  name = 'query-results'
+) {
   const columns = [...new Set(results.flatMap(result => result.columns))]
   const quote = (value: unknown) => '"' + String(value ?? '').replaceAll('"', '""') + '"'
-  const csv = [columns.map(quote).join(','), ...results.flatMap(result => result.rows.map(row =>
-    columns.map((column) => {
-      const value = row[column]
-      return quote(typeof value === 'string' && /^[=+@-]/.test(value) ? '\'' + value : value)
-    }).join(',')
-  ))].join('\r\n')
+  const csv = [
+    columns.map(quote).join(','),
+    ...results.flatMap(result =>
+      result.rows.map(row =>
+        columns
+          .map((column) => {
+            const value = row[column]
+
+            return quote(typeof value === 'string' && /^[=+@-]/.test(value) ? '\'' + value : value)
+          })
+          .join(',')
+      )
+    )
+  ].join('\r\n')
   downloadFile(name + '.csv', csv, 'text/csv;charset=utf-8')
 }

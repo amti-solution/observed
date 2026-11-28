@@ -3,22 +3,41 @@ import { profileSchema } from '#shared/domain/auth'
 
 usePageSeo('Profile', 'Manage your Observed account, sign-in methods, and active sessions.')
 
-const { auth, route, configuration, linked, sessions, busy, error, loadError, form, state, save, revoke, preferencesBusy, setRealtimeAlertToasts, sessionsStatus } = useProfile()
+const {
+  auth,
+  route,
+  configuration,
+  linked,
+  sessions,
+  busy,
+  error,
+  loadError,
+  form,
+  state,
+  save,
+  revoke,
+  preferencesBusy,
+  setRealtimeAlertToasts,
+  sessionsStatus
+} = useProfile()
 useErrorToast(() => loadError.value || error.value, 'Account action failed')
 
-useNotice(() => route.query.error === 'oauth'
-  ? {
-      title: 'The sign-in provider could not be connected',
-      description: 'Try again or ask an administrator to check the configuration. An identity already linked to another account cannot be connected.',
-      color: 'error'
-    }
-  : route.query.linked === '1'
+useNotice(() =>
+  route.query.error === 'oauth'
     ? {
-        title: 'Sign-in provider connected',
-        description: 'You can now use this provider to sign in.',
-        color: 'success'
+        title: 'The sign-in provider could not be connected',
+        description:
+          'Try again or ask an administrator to check the configuration. An identity already linked to another account cannot be connected.',
+        color: 'error'
       }
-    : undefined)
+    : route.query.linked === '1'
+      ? {
+          title: 'Sign-in provider connected',
+          description: 'You can now use this provider to sign in.',
+          color: 'success'
+        }
+      : undefined
+)
 </script>
 
 <template>
@@ -125,7 +144,7 @@ useNotice(() => route.query.error === 'oauth'
               <span class="text-sm capitalize">{{ provider }}</span>
               <UBadge
                 v-if="linked.includes(provider)"
-                label="Connected"
+                label="Linked"
                 color="success"
                 variant="subtle"
               />
@@ -133,7 +152,7 @@ useNotice(() => route.query.error === 'oauth'
                 v-else
                 :href="'/api/observe/auth/oauth/' + provider + '?link=1'"
                 external
-                :label="provider === 'google' ? 'Connect Google' : 'Connect Microsoft'"
+                :label="provider === 'google' ? 'Link Google' : 'Link Microsoft'"
                 color="neutral"
                 variant="outline"
                 size="sm"

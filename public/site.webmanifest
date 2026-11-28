@@ -1,7 +1,7 @@
 {
   "name": "Observed",
   "short_name": "Observed",
-  "description": "Custom IoT sensor dashboards for Structural Health Monitoring of buildings, bridges, and other structures.",
+  "description": "Custom dashboards, sensor trends, and threshold alerts for structural health monitoring.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

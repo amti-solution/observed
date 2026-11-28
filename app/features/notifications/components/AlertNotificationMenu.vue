@@ -3,8 +3,14 @@ import { formatDateTime } from '~/core/utils/date-time'
 
 const { snapshot, loading, busy, markRead } = useAlertNotifications()
 const open = ref(false)
-const operators = { gt: '>', gte: '≥', lt: '<', lte: '≤' }
-const number = (value: number | null) => value === null ? '—' : new Intl.NumberFormat('en', { maximumSignificantDigits: 6 }).format(value)
+const operators = {
+  gt: '>',
+  gte: '≥',
+  lt: '<',
+  lte: '≤'
+}
+const number = (value: number | null) =>
+  value === null ? '—' : new Intl.NumberFormat('en', { maximumSignificantDigits: 6 }).format(value)
 </script>
 
 <template>
@@ -31,7 +37,9 @@ const number = (value: number | null) => value === null ? '—' : new Intl.Numbe
     </UChip>
     <template #content>
       <section aria-label="Alert notifications">
-        <header class="flex items-center justify-between gap-space-md border-b border-default px-space-lg py-space-md">
+        <header
+          class="flex items-center justify-between gap-space-md border-b border-default px-space-lg py-space-md"
+        >
           <h2 class="text-sm font-semibold text-highlighted">
             Notifications
           </h2>
@@ -85,8 +93,10 @@ const number = (value: number | null) => value === null ? '—' : new Intl.Numbe
                 <p class="text-xs break-words text-muted">
                   {{ item.sourceName }}
                 </p>
-                <p class="flex flex-wrap gap-x-space-sm gap-y-space-xxs text-xs text-default tabular-nums">
-                  <span>Current {{ number(item.value) }}</span>
+                <p
+                  class="flex flex-wrap gap-x-space-sm gap-y-space-xxs text-xs text-default tabular-nums"
+                >
+                  <span>Current value {{ number(item.value) }}</span>
                   <span>· Threshold {{ operators[item.operator] }} {{ number(item.threshold) }}</span>
                 </p>
                 <p
@@ -95,7 +105,9 @@ const number = (value: number | null) => value === null ? '—' : new Intl.Numbe
                 >
                   {{ item.summary }}
                 </p>
-                <div class="flex flex-wrap items-center justify-between gap-x-space-md gap-y-space-xs pt-space-xs">
+                <div
+                  class="flex flex-wrap items-center justify-between gap-x-space-md gap-y-space-xs pt-space-xs"
+                >
                   <time
                     :datetime="item.occurredAt"
                     class="text-xs text-dimmed"

@@ -4,7 +4,10 @@ import { name } from '#shared/domain/common'
 import { rowWidths, rowWidthItems } from '#shared/domain/dashboard'
 
 const { sectionOpen, sectionId, sectionForm, saveSection } = useDashboardEditor()
-const schema = z.object({ title: name, width: z.enum(rowWidths) })
+const schema = z.object({
+  title: name,
+  width: z.enum(rowWidths)
+})
 </script>
 
 <template>

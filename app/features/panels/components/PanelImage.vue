@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { panelImageSourceIssue } from '#shared/domain/panel-image'
 
-const props = defineProps<{ source?: string, alt?: string, fit?: 'contain' | 'cover' }>()
+const props = defineProps<{
+  source?: string
+  alt?: string
+  fit?: 'contain' | 'cover'
+}>()
 const failed = ref(false)
 const valid = computed(() => props.source && !panelImageSourceIssue(props.source))
-watch(() => props.source, () => {
-  failed.value = false
-})
+watch(
+  () => props.source,
+  () => {
+    failed.value = false
+  }
+)
 </script>
 
 <template>

@@ -6,10 +6,65 @@ import type { Dashboard } from '#shared/domain/dashboard'
 
 const { canCreateDashboard: canWrite } = useAccessPermissions()
 const { isAdmin } = useAuthentication()
-const { dashboards, loadError, sourcesError, hasDataSources, status, busy, error, importer, filter, folder, view, sort, tag, folderOpen, folderName, removeOpen, selected, folderNames, allTags, filtered, startImport, rowMenu, createFolder, remove } = provideDashboardLibrary()
+const {
+  dashboards,
+  loadError,
+  sourcesError,
+  hasDataSources,
+  status,
+  busy,
+  error,
+  importer,
+  filter,
+  folder,
+  view,
+  sort,
+  tag,
+  folderOpen,
+  folderName,
+  removeOpen,
+  selected,
+  folderNames,
+  allTags,
+  filtered,
+  startImport,
+  rowMenu,
+  createFolder,
+  remove
+} = provideDashboardLibrary()
 const { open } = importer
-const columns: TableColumn<Dashboard>[] = [{ accessorKey: 'name', header: 'Name' }, { accessorKey: 'folder', header: 'Folder' }, { accessorKey: 'tags', header: 'Tags' }, { accessorKey: 'updatedAt', header: 'Updated' }, { id: 'actions', header: 'Actions', meta: { class: { th: 'w-control-md text-right', td: 'w-control-md text-right' } } }]
-useErrorToast(() => loadError.value || sourcesError.value || (!open.value && !removeOpen.value ? error.value : ''))
+const columns: TableColumn<Dashboard>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Name'
+  },
+  {
+    accessorKey: 'folder',
+    header: 'Folder'
+  },
+  {
+    accessorKey: 'tags',
+    header: 'Tags'
+  },
+  {
+    accessorKey: 'updatedAt',
+    header: 'Updated'
+  },
+  {
+    id: 'actions',
+    header: 'Actions',
+    meta: {
+      class: {
+        th: 'w-control-md text-right',
+        td: 'w-control-md text-right'
+      }
+    }
+  }
+]
+useErrorToast(
+  () =>
+    loadError.value || sourcesError.value || (!open.value && !removeOpen.value ? error.value : '')
+)
 </script>
 
 <template>

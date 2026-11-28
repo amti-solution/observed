@@ -1,6 +1,16 @@
 <script setup lang="ts">
 const value = defineModel<number | undefined>()
-const props = withDefaults(defineProps<{ label: string, placeholder?: string, min?: number, max?: number, step?: number }>(), { placeholder: 'Auto' })
+const props = withDefaults(
+  defineProps<{
+    label: string
+    placeholder?: string
+    min?: number
+    max?: number
+    step?: number
+  }>(),
+  { placeholder: 'Auto' }
+)
+
 function update(input: unknown) {
   const number = input === '' || input === null || input === undefined ? undefined : Number(input)
   value.value = number !== undefined && !Number.isFinite(number) ? undefined : number

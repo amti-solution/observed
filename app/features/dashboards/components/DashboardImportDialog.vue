@@ -1,7 +1,25 @@
 <script setup lang="ts">
 const { sourcesError, importer } = useDashboardLibrary()
-const { busy, error, open, json, dataSourceId, diagnostics, mappingIssues, checking, preview, sourceOptions, readFile, inspect, checkImport, importDashboard } = importer
-useErrorToast(() => open.value ? error.value || sourcesError.value : '', 'Dashboard import failed')
+const {
+  busy,
+  error,
+  open,
+  json,
+  dataSourceId,
+  diagnostics,
+  mappingIssues,
+  checking,
+  preview,
+  sourceOptions,
+  readFile,
+  inspect,
+  checkImport,
+  importDashboard
+} = importer
+useErrorToast(
+  () => (open.value ? error.value || sourcesError.value : ''),
+  'Dashboard import failed'
+)
 </script>
 
 <template>
@@ -56,7 +74,8 @@ useErrorToast(() => open.value ? error.value || sourcesError.value : '', 'Dashbo
             />
           </UFormField>
           <p class="text-sm text-muted">
-            {{ preview.dashboard.panels.length }} panels · {{ preview.dashboard.variables?.length ?? 0 }} variables
+            {{ preview.dashboard.panels.length }} panels ·
+            {{ preview.dashboard.variables?.length ?? 0 }} variables
           </p>
           <p
             v-for="warning in preview.warnings"
@@ -80,7 +99,10 @@ useErrorToast(() => open.value ? error.value || sourcesError.value : '', 'Dashbo
             class="space-y-space-sm"
           >
             <p class="text-xs text-muted">
-              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }} ready · {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }} empty · {{ diagnostics.panels.filter(panel => ['error', 'unconfigured'].includes(panel.status)).length }} errors
+              {{ diagnostics.panels.filter(panel => panel.status === 'ready').length }} ready ·
+              {{ diagnostics.panels.filter(panel => panel.status === 'empty').length }} empty ·
+              {{ diagnostics.panels.filter(panel => ['error', 'unconfigured'].includes(panel.status)).length }}
+              errors
             </p>
             <p
               v-for="panel in diagnostics.panels.filter(panel => ['error', 'unconfigured', 'empty'].includes(panel.status))"

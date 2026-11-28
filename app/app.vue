@@ -2,7 +2,12 @@
 import { product } from '#shared/config/product'
 
 const image = new URL(product.logo, useRequestURL().origin).href
-useSeoMeta({ ogImage: image, ogImageAlt: 'Observed — Structural Health Monitoring', twitterImage: image, twitterImageAlt: 'Observed — Structural Health Monitoring' })
+useSeoMeta({
+  ogImage: image,
+  ogImageAlt: 'Observed — Structural Health Monitoring',
+  twitterImage: image,
+  twitterImageAlt: 'Observed — Structural Health Monitoring'
+})
 </script>
 
 <template>

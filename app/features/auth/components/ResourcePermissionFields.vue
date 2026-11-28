@@ -1,13 +1,54 @@
 <script setup lang="ts">
 import type { UserPermissions } from '#shared/domain/permissions'
 
-const props = defineProps<{ label: string, resources: { id: string, name: string }[], editable: boolean }>()
+const props = defineProps<{
+  label: string
+  resources: {
+    id: string
+    name: string
+  }[]
+  editable: boolean
+}>()
 const model = defineModel<UserPermissions['dashboards']>({ required: true })
-const scopes = [{ label: 'No access', value: 'none' }, { label: 'Selected resources', value: 'selected' }, { label: 'All resources', value: 'all' }]
-const levels = computed(() => [{ label: 'View', value: 'view' }, ...(props.editable ? [{ label: 'Edit', value: 'edit' }] : [])])
+const scopes = [
+  {
+    label: 'No access',
+    value: 'none'
+  },
+  {
+    label: 'Selected resources',
+    value: 'selected'
+  },
+  {
+    label: 'All resources',
+    value: 'all'
+  }
+]
+const levels = computed(() => [
+  {
+    label: 'View',
+    value: 'view'
+  },
+  ...(props.editable
+    ? [
+        {
+          label: 'Edit',
+          value: 'edit'
+        }
+      ]
+    : [])
+])
 const selected = computed({
   get: () => model.value.grants.map(grant => grant.id),
-  set: (ids: string[]) => { model.value.grants = ids.map(id => model.value.grants.find(grant => grant.id === id) ?? { id, access: 'view' }) }
+  set: (ids: string[]) => {
+    model.value.grants = ids.map(
+      id =>
+        model.value.grants.find(grant => grant.id === id) ?? {
+          id,
+          access: 'view'
+        }
+    )
+  }
 })
 </script>
 
@@ -57,7 +98,9 @@ const selected = computed({
         :key="grant.id"
         class="flex min-w-none items-center gap-space-md"
       >
-        <span class="min-w-none flex-fill truncate text-sm">{{ resources.find(item => item.id === grant.id)?.name || 'Unavailable resource' }}</span>
+        <span
+          class="min-w-none flex-fill truncate text-sm"
+        >{{ resources.find(item => item.id === grant.id)?.name || 'Unavailable resource' }}</span>
         <USelect
           v-model="grant.access"
           placeholder="Select permission"

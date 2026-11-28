@@ -1,5 +1,10 @@
 <script setup lang="ts">
-defineProps<{ title: string, description?: string, icon?: string, inline?: boolean }>()
+defineProps<{
+  title: string
+  description?: string
+  icon?: string
+  inline?: boolean
+}>()
 </script>
 
 <template>

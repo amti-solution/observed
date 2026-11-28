@@ -4,4 +4,5 @@ import type { SmtpAccount, SmtpAccountOption } from '#shared/domain/smtp-account
 export const useDataSources = () => useResourceCollection<DataSource>('data-sources')
 export const useSmtpAccounts = () => useResourceCollection<SmtpAccount>('smtp-accounts')
 
-export const useSmtpAccountOptions = () => useResourceCollection<SmtpAccountOption>('smtp-accounts/options')
+export const useSmtpAccountOptions = () =>
+  useResourceCollection<SmtpAccountOption>('smtp-accounts/options')

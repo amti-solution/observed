@@ -2,11 +2,27 @@
 
 ## Identity
 
-The product name is **Observed**. Describe it in documentation as a dashboard and monitoring application for InfluxDB metrics, visualizations, threshold alerts, and notifications. Keep user guides focused on everyday tasks in plain language. Put technology names, protocols, storage details, and implementation behavior in developer or administrator references when needed for setup or troubleshooting. Avoid limiting the documentation to a specific industry, profession, or type of asset. Domain-specific examples may illustrate a feature without defining the whole product. Keep the AMTI logo; documentation changes do not alter the application UI or metadata.
+The product name is **Observed**. Describe it in documentation as a dashboard and monitoring application for metrics, visualizations, threshold alerts, and notifications. Keep user guides focused on everyday tasks in plain language. Put technology names, protocols, storage details, and implementation behavior in developer or administrator references when needed for setup or troubleshooting. Avoid limiting the documentation to a specific industry, profession, or type of asset. Domain-specific examples may illustrate a feature without defining the whole product. Keep the AMTI logo; documentation changes do not alter the application UI or metadata.
 
 Identity is centralized in [product.ts](../../shared/config/product.ts). Global metadata lives in [nuxt.config.ts](../../nuxt.config.ts); pages use the SEO helper. Observed is a private console with `noindex, nofollow`, not a public landing page.
 
 Write documentation, UI text, notifications, examples, and code comments in English. Date and number display uses an explicit English locale. Do not translate proper names, public identifiers, or user-authored resource names/queries. Do not put “workspace” or old monitoring brands into UI copy, claim automatic ingestion, or advertise unimplemented features. Internal identifiers such as `WorkspaceApi`, `WorkspacePage`, and `createWorkspace` do not require renaming for copy changes.
+
+## Copy conventions
+
+Use the shared product description for default page metadata, social metadata, and the web manifest. Keep the product name **Observed** and company identity **AMTI** distinct: Observed is the application; AMTI owns its identity and logo. Preserve the attribution in the Apache 2.0 NOTICE.
+
+| Concept | Preferred wording |
+| --- | --- |
+| Saved monitoring condition | Alert rule; New alert rule; Edit alert rule |
+| Notification event | Firing or Recovered; Normal describes the current rule state |
+| Connection used for a query or alert | Data source |
+| Alert reading | Current value |
+| Destructive UI action | Remove; Cancel/Remove in confirmations |
+| Account access | Sign in / Sign out; Sign-in methods as a section title |
+| External identity association | Link Google / Link Microsoft; Linked |
+
+Use short sentence-case labels. Use **New** for dashboards and alert rules and **Add** for users, data sources, and SMTP accounts. Errors should name the failed operation and explain the next step without claiming an action succeeded. Setup failures must not be labelled as sign-in failures. Preserve user-entered names, summaries, queries, and values verbatim; terminology changes do not rename API routes, environment variables, or stored identifiers.
 
 ## Visual rules
 

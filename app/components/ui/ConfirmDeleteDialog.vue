@@ -1,15 +1,30 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ label: string, resource?: 'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'SMTP account' | 'user', loading?: boolean, error?: string }>(), { resource: 'item' })
+const props = withDefaults(
+  defineProps<{
+    label: string
+    resource?:
+      'item' | 'panel' | 'dashboard' | 'alert rule' | 'data source' | 'SMTP account' | 'user'
+    loading?: boolean
+    error?: string
+  }>(),
+  { resource: 'item' }
+)
 const open = defineModel<boolean>('open', { required: true })
 defineEmits<{ confirm: [] }>()
 const title = computed(() => `Remove ${props.resource}?`)
 const question = computed(() => `Remove ${props.label}?`)
 const dialogUi = {
-  content: (defaults: string) => [defaults.split(/\s+/).filter(name => !/(^|:)max-w-/.test(name)).join(' '), 'max-w-confirmation rounded-xl sm:max-w-confirmation'],
+  content: (defaults: string) => [
+    defaults
+      .split(/\s+/)
+      .filter(name => !/(^|:)max-w-/.test(name))
+      .join(' '),
+    'max-w-confirmation rounded-xl sm:max-w-confirmation'
+  ],
   header: 'hidden',
   body: () => 'flex-fill overflow-y-auto p-space-xl'
 }
-useErrorToast(() => open.value ? props.error : '', 'Could not remove item')
+useErrorToast(() => (open.value ? props.error : ''), 'Could not remove item')
 </script>
 
 <template>
@@ -22,7 +37,9 @@ useErrorToast(() => open.value ? props.error : '', 'Could not remove item')
   >
     <template #body>
       <div class="space-y-space-lg text-center">
-        <div class="mx-auto grid size-feature place-items-center rounded-full bg-error-soft text-error">
+        <div
+          class="mx-auto grid size-feature place-items-center rounded-full bg-error-soft text-error"
+        >
           <UIcon
             name="i-lucide-trash-2"
             class="size-icon-lg"
