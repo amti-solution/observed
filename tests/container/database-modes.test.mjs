@@ -210,6 +210,24 @@ test(
           )
           assert.equal(labels['org.opencontainers.image.licenses'], 'Apache-2.0')
           assert.equal(labels['org.opencontainers.image.vendor'], 'AMTI')
+          const documentation = docker(
+            'run',
+            '--rm',
+            '--entrypoint',
+            'bun',
+            image,
+            '-e',
+            `
+            const { readdirSync, readFileSync, existsSync } = require('node:fs');
+            const root = '/app/.output/public/_nuxt';
+            const bundled = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.js'))
+              .some(file => readFileSync(root + '/' + file, 'utf8').includes('# Observed documentation'));
+            if (!bundled || existsSync('/app/docs')) process.exit(1);
+            console.log('Documentation is bundled without source directories');
+          `
+          )
+          assert.match(documentation, /Documentation is bundled/)
+
           assert.match(
             docker('run', '--rm', '--entrypoint', 'cat', image, '/app/LICENSE'),
             /Apache License[\s\S]*Version 2\.0/
