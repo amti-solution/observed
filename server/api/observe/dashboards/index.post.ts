@@ -6,5 +6,6 @@ import { dashboardSchema } from '#shared/domain/dashboard'
 
 export default defineWorkspaceHandler(async (event) => {
   const input = await validateBody(event, dashboardSchema)
+
   return getWorkspace().dashboards.saveDashboard(input, undefined, requirePrincipal(event).user.id)
 })

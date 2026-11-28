@@ -6,5 +6,6 @@ import { resourceId } from '~~/server/http/request-validation'
 export default defineWorkspaceHandler(async (event) => {
   const id = resourceId(event)
   await getWorkspace().permissions.assertDelete(requirePrincipal(event).user, 'dashboards', id)
+
   return getWorkspace().dashboards.delete(id)
 })

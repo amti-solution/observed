@@ -6,22 +6,50 @@ import { isAllowed, isPublicAuthRoute } from '~~/server/features/auth/domain/acc
 
 export default defineWorkspaceHandler(async (event) => {
   const pathname = getRequestURL(event).pathname
-  if (!pathname.startsWith('/api/observe/')) return
+
+  if (!pathname.startsWith('/api/observe/')) {
+    return
+  }
+
   setResponseHeader(event, 'Cache-Control', 'no-store')
   const method = getMethod(event)
-  if (handleCors(event, {
-    origin: () => true,
-    credentials: true,
-    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: '*',
-    exposeHeaders: []
-  })) return
+
+  if (
+    handleCors(event, {
+      origin: () => true,
+      credentials: true,
+      methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: '*',
+      exposeHeaders: []
+    })
+  ) {
+    return
+  }
+
   const path = pathname.slice('/api/observe/'.length).replace(/\/$/, '')
-  if (isPublicAuthRoute(path, method)) return
+
+  if (isPublicAuthRoute(path, method)) {
+    return
+  }
+
   const token = accessToken(event)
-  if (!token) throw createError({ statusCode: 401, statusMessage: 'Authentication required' })
+
+  if (!token) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Authentication required'
+    })
+  }
+
   const principal = await getWorkspace().auth.authenticate(token)
-  if (!isAllowed(principal.user.role, path, method)) throw createError({ statusCode: 403, statusMessage: 'You do not have permission to perform this action' })
+
+  if (!isAllowed(principal.user.role, path, method)) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'You do not have permission to perform this action'
+    })
+  }
+
   getWorkspace().permissions.assertRoute(principal.user, path, method)
   event.context.principal = principal
 })

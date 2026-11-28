@@ -5,6 +5,10 @@ import { requirePrincipal } from '~~/server/http/authentication'
 import { getWorkspace } from '~~/server/bootstrap/workspace'
 
 export default defineWorkspaceHandler(async (event) => {
-  await getWorkspace().notifications.markRead(requirePrincipal(event).user.id, await validateBody(event, notificationReadSchema))
+  await getWorkspace().notifications.markRead(
+    requirePrincipal(event).user.id,
+    await validateBody(event, notificationReadSchema)
+  )
+
   return { saved: true }
 })

@@ -8,7 +8,9 @@ export interface WorkspaceFailure {
 /** Application failures carry transport-neutral status metadata for HTTP adapters. */
 export class WorkspaceError extends Error {
   readonly statusCode: number
+
   readonly statusMessage: string
+
   readonly data?: { message: string }
 
   constructor(failure: WorkspaceFailure) {

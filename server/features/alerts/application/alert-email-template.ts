@@ -2,14 +2,34 @@
 const theme = {
   font: 'Inter, Arial, Helvetica, sans-serif',
   headingFont: 'Manrope, Inter, Arial, Helvetica, sans-serif',
-  text: '#171717', muted: '#737373', border: '#d6d6d6', surface: '#ffffff',
-  spacing: { sm: 8, md: 16, lg: 24 },
+  text: '#171717',
+  muted: '#737373',
+  border: '#d6d6d6',
+  surface: '#ffffff',
+  spacing: {
+    sm: 8,
+    md: 16,
+    lg: 24
+  },
   cardMaxWidth: 640,
   metricsMaxWidth: 360,
-  size: { label: 12, body: 14, heading: 20, metric: 22 },
+  size: {
+    label: 12,
+    body: 14,
+    heading: 20,
+    metric: 22
+  },
   status: {
-    Firing: { text: '#AC0006', background: '#FCF0F0', border: '#FBD8D9' },
-    Recovered: { text: '#09683F', background: '#F2FAF6', border: '#DEFAF0' }
+    Firing: {
+      text: '#AC0006',
+      background: '#FCF0F0',
+      border: '#FBD8D9'
+    },
+    Recovered: {
+      text: '#09683F',
+      background: '#F2FAF6',
+      border: '#DEFAF0'
+    }
   }
 } as const
 
@@ -29,7 +49,13 @@ export interface AlertEmailView {
   example: boolean
 }
 
-const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll('\'', '&#39;')
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;')
 const wrap = 'overflow-wrap:anywhere;word-break:break-word;'
 const text = `font-family:${theme.font};font-size:${theme.size.body}px;line-height:22px;color:${theme.text};`
 const label = `font-family:${theme.font};font-size:${theme.size.label}px;line-height:18px;color:${theme.muted};font-weight:400;`
@@ -42,12 +68,22 @@ function metric(labelText: string, value: string) {
 /** One shared layout for firing, recovery, and clearly labelled example emails. */
 export function renderAlertEmail(view: AlertEmailView): string {
   const status = theme.status[view.status]
-  const metadata = [['Source', view.source], ['Event time', view.eventTime], ...(view.severity ? [['Severity', view.severity]] : [])]
-  const rows = metadata.map(([name, value]) => `<tr>
+  const metadata = [
+    ['Data source', view.source],
+    ['Event time', view.eventTime],
+    ...(view.severity ? [['Severity', view.severity]] : [])
+  ]
+  const rows = metadata
+    .map(
+      ([name, value]) => `<tr>
     <th scope="row" width="104" style="padding:4px ${theme.spacing.md}px 4px 0;vertical-align:top;text-align:left;${text}color:${theme.muted};font-weight:400;">${escapeHtml(name!)}</th>
     <td style="padding:4px 0;vertical-align:top;${text}${wrap}">${escapeHtml(value!)}</td>
-  </tr>`).join('\n')
-  const delivery = view.recipient ? `Sent to ${view.recipient} by ${view.brand}.` : `Sent by ${view.brand}.`
+  </tr>`
+    )
+    .join('\n')
+  const delivery = view.recipient
+    ? `Sent to ${view.recipient} by ${view.brand}.`
+    : `Sent by ${view.brand}.`
   const preheader = `${view.example ? 'Example · ' : ''}${view.status}: ${view.title}. Current value: ${view.value}. Threshold: ${view.threshold}.`
 
   return `<!doctype html>
@@ -81,12 +117,14 @@ export function renderAlertEmail(view: AlertEmailView): string {
             </tr>
           </table>
           <table width="100%" cellpadding="0" cellspacing="0" aria-label="Alert details" style="table-layout:fixed;border-collapse:collapse;">${rows}</table>
-          ${view.summary
-            ? `<div data-email-section="summary" style="padding-top:${theme.spacing.lg}px;">
+          ${
+            view.summary
+              ? `<div data-email-section="summary" style="padding-top:${theme.spacing.lg}px;">
             <h2 style="margin:0 0 ${theme.spacing.sm}px;${text}font-weight:600;">Summary</h2>
             <p style="margin:0;${text}${wrap}">${escapeHtml(view.summary).replace(/\r\n|\r|\n/g, '<br>')}</p>
           </div>`
-            : ''}
+              : ''
+          }
         </td></tr>
       </table>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="footer" style="width:100%;max-width:${theme.cardMaxWidth}px;table-layout:fixed;border-collapse:collapse;">

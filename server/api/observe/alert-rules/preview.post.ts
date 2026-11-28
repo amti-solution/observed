@@ -5,5 +5,6 @@ import { alertPreviewSchema } from '#shared/domain/alert-rule'
 
 export default defineWorkspaceHandler(async (event) => {
   const input = await validateBody(event, alertPreviewSchema)
+
   return getWorkspace().alerts.previewAlert(input)
 })

@@ -8,16 +8,31 @@ export default defineWorkspaceHandler((event) => {
   const userId = requirePrincipal(event).user.id
   const query = getQuery(event)
   const parsed = notificationCursor.safeParse(query.after ?? '0')
-  if (!parsed.success) throw createError({ statusCode: 422, statusMessage: 'Invalid notification cursor' })
+
+  if (!parsed.success) {
+    throw createError({
+      statusCode: 422,
+      statusMessage: 'Invalid notification cursor'
+    })
+  }
+
   let cursor = query.after === undefined ? undefined : parsed.data
   const token = accessToken(event)!
   const services = getWorkspace()
 
-  return sendEventStream(event, async () => {
-    const principal = await services.auth.authenticate(token)
-    services.permissions.assertRoute(principal.user, 'notifications/stream', 'GET')
-    const update = await services.notifications.update(userId, cursor)
-    cursor = update.cursor
-    return update
-  }, { event: 'notifications', interval: 2000 })
+  return sendEventStream(
+    event,
+    async () => {
+      const principal = await services.auth.authenticate(token)
+      services.permissions.assertRoute(principal.user, 'notifications/stream', 'GET')
+      const update = await services.notifications.update(userId, cursor)
+      cursor = update.cursor
+
+      return update
+    },
+    {
+      event: 'notifications',
+      interval: 2000
+    }
+  )
 })

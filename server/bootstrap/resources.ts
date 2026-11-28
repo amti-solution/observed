@@ -9,6 +9,7 @@ export function createResourceRepository(database: PostgresDatabase): ResourceRe
   const records = new PostgresResourceStore(database)
   const dashboards = new PostgresDashboardRepository(database, records)
   const alerts = new PostgresAlertRepository(database, records)
+
   return {
     list: records.list.bind(records),
     find: records.find.bind(records),

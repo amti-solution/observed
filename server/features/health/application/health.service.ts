@@ -5,7 +5,10 @@ export class HealthService {
   async check(): Promise<{ status: 'ok' | 'unavailable' }> {
     try {
       await this.probe()
+
       return { status: 'ok' }
-    } catch { return { status: 'unavailable' } }
+    } catch {
+      return { status: 'unavailable' }
+    }
   }
 }

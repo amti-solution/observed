@@ -13,7 +13,11 @@ const alertRuleFields = querySchema.extend({
   muteUntil: z.iso.datetime().nullable().optional(),
   enabled: z.boolean(),
   smtpAccountId: z.uuid().nullable().default(null),
-  emailRecipients: z.array(emailAddressSchema).max(50).default([]).refine(values => new Set(values).size === values.length, 'Use each email address only once.'),
+  emailRecipients: z
+    .array(emailAddressSchema)
+    .max(50)
+    .default([])
+    .refine(values => new Set(values).size === values.length, 'Use each email address only once.'),
   operator: z.enum(['gt', 'lt', 'gte', 'lte']),
   reducer: z.enum(['last', 'mean', 'min', 'max']),
   field: z.string().trim().max(200).default(''),
@@ -23,18 +27,50 @@ const alertRuleFields = querySchema.extend({
 })
 
 export const alertRuleSchema = alertRuleFields.superRefine((value, context) => {
-  if (value.emailRecipients.length && !value.smtpAccountId) context.addIssue({ code: 'custom', path: ['smtpAccountId'], message: 'Select an SMTP account to send email notifications.' })
-  if (value.smtpAccountId && !value.emailRecipients.length) context.addIssue({ code: 'custom', path: ['emailRecipients'], message: 'Add at least one recipient or turn off email delivery.' })
+  if (value.emailRecipients.length && !value.smtpAccountId) {
+    context.addIssue({
+      code: 'custom',
+      path: ['smtpAccountId'],
+      message: 'Select an SMTP account to send email notifications.'
+    })
+  }
+
+  if (value.smtpAccountId && !value.emailRecipients.length) {
+    context.addIssue({
+      code: 'custom',
+      path: ['emailRecipients'],
+      message: 'Add at least one recipient or turn off email delivery.'
+    })
+  }
 })
 
-export const alertPreviewSchema = alertRuleFields.omit({ name: true, enabled: true, emailRecipients: true, smtpAccountId: true })
+export const alertPreviewSchema = alertRuleFields.omit({
+  name: true,
+  enabled: true,
+  emailRecipients: true,
+  smtpAccountId: true
+})
 
 export type AlertRuleInput = z.infer<typeof alertRuleSchema>
 
 export type AlertState = 'pending' | 'normal' | 'firing' | 'no_data' | 'error'
 
-export type AlertEvaluation = { state: AlertState, value: number | null, time: string, message?: string, deliveryError?: string }
+export type AlertEvaluation = {
+  state: AlertState
+  value: number | null
+  time: string
+  message?: string
+  deliveryError?: string
+}
 
 export type AlertRulePreview = AlertEvaluation & { queryResult: QueryResponse }
 
-export type AlertRule = AlertRuleInput & { id: string, createdBy?: string, evaluation?: AlertEvaluation, notifiedRecipients?: string[], notificationFiring?: boolean, pendingSince?: string | null, evaluationHistory?: AlertEvaluation[] }
+export type AlertRule = AlertRuleInput & {
+  id: string
+  createdBy?: string
+  evaluation?: AlertEvaluation
+  notifiedRecipients?: string[]
+  notificationFiring?: boolean
+  pendingSince?: string | null
+  evaluationHistory?: AlertEvaluation[]
+}

@@ -4,5 +4,6 @@ import { resourceId } from '~~/server/http/request-validation'
 
 export default defineWorkspaceHandler(async (event) => {
   await getWorkspace().email.verify(resourceId(event))
+
   return { connected: true }
 })

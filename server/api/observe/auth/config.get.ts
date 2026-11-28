@@ -4,5 +4,6 @@ import { getWorkspace } from '~~/server/bootstrap/workspace'
 export default defineWorkspaceHandler((event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
   const { auth, oidc } = getWorkspace()
+
   return auth.configuration(oidc.enabled())
 })

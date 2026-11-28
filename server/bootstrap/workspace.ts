@@ -31,23 +31,65 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
   const vault = new CredentialVault(configuration.secretKey)
   const dataSources = new DataSourceService(repository, vault, new InfluxClient())
   const email = new SmtpAccountService(repository, vault, new SmtpGateway())
-  const variables = new VariableResolver(input => dataSources.query(input), () => dataSources.listSources())
-  const diagnostics = new DashboardDiagnostics(input => dataSources.query(input), input => variables.resolve(input))
-  const dashboards = new DashboardService(repository, dataSources, new DashboardJsonImporter(), variables, diagnostics)
+  const variables = new VariableResolver(
+    input => dataSources.query(input),
+    () => dataSources.listSources()
+  )
+  const diagnostics = new DashboardDiagnostics(
+    input => dataSources.query(input),
+    input => variables.resolve(input)
+  )
+  const dashboards = new DashboardService(
+    repository,
+    dataSources,
+    new DashboardJsonImporter(),
+    variables,
+    diagnostics
+  )
   const notifications = new NotificationService(new PostgresNotificationRepository(database))
-  const alerts = new AlertService(repository, dataSources, email, new SystemClock(), configuration.timeZone)
+  const alerts = new AlertService(
+    repository,
+    dataSources,
+    email,
+    new SystemClock(),
+    configuration.timeZone
+  )
   const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = new PostgresAuthenticationRepository(database)
-  const auth = new AuthService(authenticationRepository, new ScryptPasswordHasher(), new JwtAccessTokens(configuration.secretKey), configuration.allowOAuthSignup, permissions)
+  const auth = new AuthService(
+    authenticationRepository,
+    new ScryptPasswordHasher(),
+    new JwtAccessTokens(configuration.secretKey),
+    configuration.allowOAuthSignup,
+    permissions
+  )
   const oidc = new OidcProviders(configuration.environment)
-  return { database, health, dataSources, email, dashboards, alerts, notifications, permissions, auth, oidc, vault }
+
+  return {
+    database,
+    health,
+    dataSources,
+    email,
+    dashboards,
+    alerts,
+    notifications,
+    permissions,
+    auth,
+    oidc,
+    vault
+  }
 }
+
 export type Workspace = ReturnType<typeof createWorkspace>
 let workspace: Workspace | undefined
 export function getWorkspace(): Workspace {
-  if (workspace) return workspace
-  return workspace = createWorkspace(readWorkspaceConfiguration())
+  if (workspace) {
+    return workspace
+  }
+
+  return (workspace = createWorkspace(readWorkspaceConfiguration()))
 }
+
 export async function closeWorkspace() {
   await workspace?.database.close()
   workspace = undefined

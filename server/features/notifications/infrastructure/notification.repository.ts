@@ -13,7 +13,12 @@ export class PostgresNotificationRepository implements NotificationRepository {
   constructor(private readonly database: PostgresDatabase) {}
 
   async snapshot(userId: string): Promise<NotificationSnapshot> {
-    const { rows } = await this.database.query<{ items: AlertNotification[], unread: string, cursor: string }>(`
+    const { rows } = await this.database.query<{
+      items: AlertNotification[]
+      unread: string
+      cursor: string
+    }>(
+      `
       WITH visible AS (SELECT n.* FROM observe.alert_notifications n WHERE ${visible})
       SELECT
         (SELECT COUNT(*)::text FROM visible n LEFT JOIN observe.notification_reads r ON r.notification_id=n.id AND r.user_id=$1 WHERE r.notification_id IS NULL) AS unread,
@@ -22,22 +27,42 @@ export class PostgresNotificationRepository implements NotificationRepository {
           SELECT ${item} AS value, n.sequence FROM visible n
           LEFT JOIN observe.notification_reads r ON r.notification_id=n.id AND r.user_id=$1
           ORDER BY n.sequence DESC LIMIT 50
-        ) recent),'[]'::jsonb) AS items`, [userId])
-    return { items: rows[0]!.items, unread: Number(rows[0]!.unread), cursor: rows[0]!.cursor }
+        ) recent),'[]'::jsonb) AS items`,
+      [userId]
+    )
+
+    return {
+      items: rows[0]!.items,
+      unread: Number(rows[0]!.unread),
+      cursor: rows[0]!.cursor
+    }
   }
 
   async after(userId: string, cursor: string, through: string) {
-    const { rows } = await this.database.query<{ value: AlertNotification }>(`
+    const { rows } = await this.database.query<{ value: AlertNotification }>(
+      `
       SELECT ${item} AS value FROM observe.alert_notifications n
       LEFT JOIN observe.notification_reads r ON r.notification_id=n.id AND r.user_id=$1
-      WHERE ${visible} AND n.sequence>$2::bigint AND n.sequence<=$3::bigint ORDER BY n.sequence LIMIT 100`, [userId, cursor, through])
+      WHERE ${visible} AND n.sequence>$2::bigint AND n.sequence<=$3::bigint ORDER BY n.sequence LIMIT 100`,
+      [userId, cursor, through]
+    )
+
     return rows.map(row => row.value)
   }
 
   async markRead(userId: string, target: { id: string } | { through: string }) {
-    const result = await this.database.query(`INSERT INTO observe.notification_reads(user_id,notification_id)
+    const result = await this.database.query(
+      `INSERT INTO observe.notification_reads(user_id,notification_id)
       SELECT $1,n.id FROM observe.alert_notifications n WHERE ${visible} AND ${'id' in target ? 'n.id=$2::uuid' : 'n.sequence<=$2::bigint'}
-      ON CONFLICT(user_id,notification_id) DO UPDATE SET read_at=observe.notification_reads.read_at RETURNING notification_id`, [userId, 'id' in target ? target.id : target.through])
-    if ('id' in target && !result.rowCount) throw new WorkspaceError({ statusCode: 404, statusMessage: 'Notification not found' })
+      ON CONFLICT(user_id,notification_id) DO UPDATE SET read_at=observe.notification_reads.read_at RETURNING notification_id`,
+      [userId, 'id' in target ? target.id : target.through]
+    )
+
+    if ('id' in target && !result.rowCount) {
+      throw new WorkspaceError({
+        statusCode: 404,
+        statusMessage: 'Notification not found'
+      })
+    }
   }
 }

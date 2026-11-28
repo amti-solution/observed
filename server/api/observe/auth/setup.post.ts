@@ -8,5 +8,9 @@ export default defineWorkspaceHandler(async (event) => {
   const { auth } = getWorkspace()
   await auth.assertSetupOpen()
   const input = await validateBody(event, setupSchema)
-  return writeSession(event, await auth.setup(input, clientIp(event), getHeader(event, 'user-agent') || 'Unknown browser'))
+
+  return writeSession(
+    event,
+    await auth.setup(input, clientIp(event), getHeader(event, 'user-agent') || 'Unknown browser')
+  )
 })

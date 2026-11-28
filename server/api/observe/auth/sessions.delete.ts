@@ -8,6 +8,10 @@ export default defineWorkspaceHandler(async (event) => {
   const { id } = await validateBody(event, z.object({ id: z.uuid().optional() }))
   const { user, sessionId } = requirePrincipal(event)
   await getWorkspace().auth.revokeSession(user.id, id)
-  if (!id || id === sessionId) clearSessionCookies(event)
+
+  if (!id || id === sessionId) {
+    clearSessionCookies(event)
+  }
+
   return { ok: true }
 })

@@ -4,13 +4,21 @@ import { accessToken, clearSessionCookies, refreshCookie } from '~~/server/http/
 
 export default defineWorkspaceHandler(async (event) => {
   const { auth } = getWorkspace()
+
   try {
     await auth.signOut(getCookie(event, refreshCookie))
     const token = accessToken(event)
+
     if (token) {
       const principal = await auth.authenticate(token).catch(() => undefined)
-      if (principal) await auth.revokeSession(principal.user.id, principal.sessionId)
+
+      if (principal) {
+        await auth.revokeSession(principal.user.id, principal.sessionId)
+      }
     }
-  } finally { clearSessionCookies(event) }
+  } finally {
+    clearSessionCookies(event)
+  }
+
   return { ok: true }
 })

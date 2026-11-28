@@ -7,6 +7,10 @@ import { validateBody } from '~~/server/http/request-validation'
 export default defineWorkspaceHandler(async (event) => {
   const input = await validateBody(event, profileSchema)
   const user = await getWorkspace().auth.updateProfile(requirePrincipal(event).user.id, input)
-  if (input.password) clearSessionCookies(event)
+
+  if (input.password) {
+    clearSessionCookies(event)
+  }
+
   return user
 })
