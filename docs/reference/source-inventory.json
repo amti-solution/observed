@@ -1,12 +1,13 @@
 {
-  "runtimeModules": 274,
-  "styleSheets": 6,
+  "runtimeModules": 280,
+  "styleSheets": 7,
   "featureModules": [
     "alerts",
     "auth",
     "configuration",
     "dashboards",
     "data-sources",
+    "documentation",
     "email",
     "health",
     "notifications",
@@ -29,7 +30,7 @@
     },
     {
       "path": "app/assets/css/main.css",
-      "lines": 8,
+      "lines": 10,
       "reachable": null
     },
     {
@@ -40,6 +41,11 @@
     {
       "path": "app/assets/styles/base.css",
       "lines": 49,
+      "reachable": null
+    },
+    {
+      "path": "app/assets/styles/documentation.css",
+      "lines": 27,
       "reachable": null
     },
     {
@@ -129,7 +135,7 @@
     },
     {
       "path": "app/core/composables/useAppBreadcrumb.ts",
-      "lines": 68,
+      "lines": 72,
       "reachable": true
     },
     {
@@ -448,6 +454,26 @@
       "reachable": true
     },
     {
+      "path": "app/features/documentation/components/DocumentationArticle.vue",
+      "lines": 137,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/domain/catalog.ts",
+      "lines": 104,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/infrastructure/documentation-catalog.ts",
+      "lines": 16,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/views/DocumentationView.vue",
+      "lines": 152,
+      "reachable": true
+    },
+    {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
       "lines": 133,
       "reachable": true
@@ -655,6 +681,16 @@
     {
       "path": "app/pages/dashboards/index.vue",
       "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "app/pages/docs/[...slug].vue",
+      "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "app/pages/docs/index.vue",
+      "lines": 10,
       "reachable": true
     },
     {

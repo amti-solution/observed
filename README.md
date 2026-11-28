@@ -8,7 +8,7 @@ This guide deploys the ready-to-run image from [Docker Hub](https://hub.docker.c
 
 - Install Docker Engine. For Compose deployments, use Docker Compose **2.23.1 or later**.
 - Choose PostgreSQL in Docker Compose or an existing PostgreSQL database.
-- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.3`.
+- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.4`.
 - Generate an application key once with `openssl rand -base64 32`. Keep this key with your database backups and reuse it when updating the same installation.
 
 The examples bind to `127.0.0.1:3000`. Use your existing infrastructure to serve a public domain with HTTPS. To expose the port directly on the server, change the bind address to `0.0.0.0`.
@@ -324,6 +324,8 @@ docker rm observed
 Environment changes also require recreating the container. Restarting alone does not apply them. Do not replace the application key or upgrade PostgreSQL's major version as part of a routine application update. **`docker compose down --volumes` deletes the bundled database data.**
 
 ## Documentation and support
+
+After signing in, open `/docs` on your Observed installation to read the built-in documentation. For example, use `http://localhost:3000/docs` or `https://YOUR_DOMAIN/docs`. This page is available by direct URL and has no entry in the application navigation.
 
 See the [complete documentation](https://github.com/amti-solution/observed/tree/main/docs) for usage, administration, and development. For assistance, contact [AMTI](https://amti.co.id/).
 

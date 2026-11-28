@@ -2,6 +2,10 @@
 
 Observed is a dashboard and monitoring application for visualizing metrics, configuring alerts, and receiving notifications from your connected data sources. This documentation describes the implementation in this repository, rather than a list of planned features. Documentation and application-owned text use English.
 
+## Read in the application
+
+After signing in, open `/docs` on your Observed installation. The page lists and searches the Markdown guides from this folder without adding an entry to the application sidebar or header. It supports direct links such as `/docs/guides/alerts`, code copying, tables, diagrams, and local links between guides. JSON examples open as formatted code. Documentation is bundled at build time; rebuild the application after editing these files.
+
 ## Reading paths
 
 | Audience | Start here | Continue with |

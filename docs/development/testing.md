@@ -140,3 +140,7 @@ Docker publish metadata tests execute the workflow validation script with stable
 Unit tests simulate failed transaction rollback and advisory unlock without opening a real database connection, checking that broken connections are destroyed and original application errors survive. Query-runner tests cover partial failure, stable aliases, request cancellation, and stale result suppression. Upstream tests cover malformed responses and interrupted bodies; notification tests cover JSON fallback when a readable stream is unavailable. Browser coverage verifies that a surviving query keeps its own legend on desktop and mobile. Dashboard tests reject duplicate identities and verify restore behavior for panels sharing a title.
 
 Formatting checks run the same Prettier/ESLint pipeline without modifying source files. Release checks also verify that both LICENSE and the AMTI/Observed NOTICE are included in the client archive and application image, with Apache-2.0 image metadata.
+
+## Built-in documentation
+
+Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, direct sign-in protection, search, code/tables/diagrams, hidden global navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
