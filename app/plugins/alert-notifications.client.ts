@@ -4,6 +4,7 @@ import type { NotificationSnapshot } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
 
 export default defineNuxtPlugin((app) => {
+  const route = useRouter().currentRoute
   const user = useState<AuthUser | null>('auth-user', () => null)
   const snapshot = useState<NotificationSnapshot>('alert-notifications', () => ({
     items: [],
@@ -13,7 +14,7 @@ export default defineNuxtPlugin((app) => {
   const loading = useState('alert-notifications-loading', () => true)
   const toast = useNotifications()
   watch(
-    () => user.value?.id,
+    () => (isDocumentationRoute(route.value.path) ? undefined : user.value?.id),
     (id, _previous, cleanup) => {
       snapshot.value = {
         items: [],

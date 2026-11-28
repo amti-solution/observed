@@ -1,6 +1,10 @@
 import { canAccessModule, canAccessResource, canCreateResource } from '#shared/domain/permissions'
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (isDocumentationRoute(to.path)) {
+    return
+  }
+
   const auth = useAuthentication()
   await auth.initialize()
 

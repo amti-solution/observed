@@ -17,7 +17,7 @@ export default defineNuxtPlugin<{ workspaceApi: WorkspaceApi }>((app) => {
         useState('auth-user').value = null
         clearNuxtData()
 
-        if (useRoute().path !== '/sign-in') {
+        if (useRoute().path !== '/sign-in' && !isDocumentationRoute(useRoute().path)) {
           await navigateTo('/sign-in')
         }
       })

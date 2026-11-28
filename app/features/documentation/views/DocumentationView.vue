@@ -1,145 +1,138 @@
 <script setup lang="ts">
+import { useClipboard } from '@vueuse/core'
+import { useScrollspy } from '@nuxt/ui/composables/useScrollspy'
+import type { DocumentationHeading } from '../domain/catalog'
+import { documentationSections, flattenDocumentationHeadings } from '../domain/catalog'
 import { documentation, findDocumentationPage } from '../infrastructure/documentation-catalog'
 
 const route = useRoute()
-const path = route.path.replace(/\/$/, '')
-const home = path === '/docs'
-const page = findDocumentationPage(path)
-
-const search = ref('')
-const selected = ref(page?.path)
-const pages = documentation.filter(item => item.markdown && item.path !== '/docs')
-const sections = [
-  'Overview',
-  'User guides',
-  'Installation',
-  'Configuration',
-  'Operations',
-  'Architecture',
-  'Development',
-  'Reference',
-  'AI agents'
+const page = findDocumentationPage(route.path)!
+let disposed = false
+onScopeDispose(() => {
+  disposed = true
+})
+const headings = shallowRef<DocumentationHeading[]>([])
+const { activeHeadings, updateHeadings } = useScrollspy()
+const toc = computed(() =>
+  flattenDocumentationHeadings(headings.value).map(heading => ({
+    label: heading.text,
+    to: '#' + heading.id,
+    active: activeHeadings.value.includes(heading.id),
+    class: heading.depth > 2 ? 'ps-space-md' : undefined
+  }))
+)
+const siblings = [
+  documentation.find(item => item.path === '/docs')!,
+  ...documentationSections.flatMap(section =>
+    documentation.filter(item => item.markdown && item.path !== '/docs' && item.section === section)
+  )
 ]
-const groups = computed(() =>
-  sections
-    .map(title => ({
-      title,
-      pages: pages.filter(
-        item =>
-          item.section === title && item.searchable.includes(search.value.trim().toLowerCase())
-      )
-    }))
-    .filter(group => group.pages.length)
-)
-const heading = home ? 'Documentation' : page!.title
-usePageSeo(
-  heading,
-  home
-    ? 'Guides and references for using and administering Observed.'
-    : page!.description || heading
-)
-useBreadcrumbTitle(heading)
+const position = siblings.findIndex(item => item.path === page.path)
+const previous = siblings[position - 1]
+const next = siblings[position + 1]
+const { copy, copied } = useClipboard({ legacy: true })
+const { add } = useNotifications()
+usePageSeo(page.title, page.description || 'Observed documentation')
+
+async function acceptHeadings(value: DocumentationHeading[]) {
+  headings.value = value
+  await nextTick()
+
+  if (disposed) {
+    return
+  }
+
+  updateHeadings(
+    flattenDocumentationHeadings(value)
+      .map(heading => document.getElementById(heading.id))
+      .filter((element): element is HTMLElement => !!element)
+  )
+}
+
+async function copyPage() {
+  try {
+    await copy('# ' + page.title + '\n\n' + page.body)
+  } catch {
+    add({
+      title: 'Could not copy page',
+      description: 'Allow clipboard access in your browser and try again.',
+      color: 'error'
+    })
+  }
+}
 </script>
 
 <template>
-  <WorkspacePage
-    compact
-    :title="heading"
-    icon="i-lucide-book-open"
-  >
-    <template #actions>
-      <UInput
-        v-if="home"
-        v-model="search"
-        icon="i-lucide-search"
-        placeholder="Search documentation"
-        aria-label="Search documentation"
-        class="w-full sm:w-search"
-      />
-      <template v-else>
-        <USelectMenu
-          v-model="selected"
-          :items="pages"
-          value-key="path"
-          label-key="title"
-          placeholder="Open a page"
-          aria-label="Open documentation page"
-          class="w-full sm:w-search"
-          @update:model-value="navigateTo($event!)"
+  <UPage :ui="{ root: 'lg:gap-space-xxl', center: 'min-w-none' }">
+    <main
+      id="documentation-content"
+      class="min-w-none pb-space-page"
+      tabindex="-1"
+    >
+      <UPageHeader
+        :title="page.title"
+        :headline="page.section"
+        :ui="{ root: 'py-space-xl', title: 'font-heading text-display', headline: 'text-primary' }"
+      >
+        <template #links>
+          <UButton
+            :label="copied ? 'Copied' : 'Copy page'"
+            :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            @click="copyPage"
+          />
+        </template>
+      </UPageHeader>
+      <UPageBody class="min-w-none">
+        <DocumentationArticle
+          :page="page"
+          @headings="acceptHeadings"
         />
+      </UPageBody>
+      <USeparator class="my-space-xxl" />
+      <div
+        class="flex flex-wrap justify-between gap-space-md"
+        aria-label="Adjacent documentation pages"
+      >
         <UButton
-          to="/docs"
-          label="All documentation"
+          v-if="previous"
+          :to="previous.path"
+          :label="previous.title"
           icon="i-lucide-arrow-left"
           color="neutral"
-          variant="outline"
-          size="sm"
+          variant="link"
+          class="min-w-none whitespace-normal text-start"
         />
-      </template>
-    </template>
-    <template v-if="home">
-      <p class="text-sm text-muted">
-        Guides and references for using Observed.
-      </p>
-      <UEmpty
-        v-if="!groups.length"
-        icon="i-lucide-search"
-        title="No matching documents"
-        description="Try another search term."
-      />
-      <UPageColumns
-        v-else
-        class="gap-space-lg"
-      >
-        <UCard
-          v-for="group in groups"
-          :key="group.title"
-          class="mb-space-lg break-inside-avoid"
-          :ui="{ header: 'px-space-lg py-space-md', body: 'p-space-sm' }"
+        <UButton
+          v-if="next"
+          :to="next.path"
+          :label="next.title"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="link"
+          class="ms-auto min-w-none whitespace-normal text-end"
+        />
+      </div>
+    </main>
+    <template #right>
+      <UPageAside :ui="{ root: 'py-space-xl' }">
+        <nav
+          v-if="toc.length"
+          aria-label="On this page"
         >
-          <template #header>
-            <h2 class="font-heading text-sm font-semibold">
-              {{ group.title }}
-            </h2>
-          </template>
-          <ul class="space-y-space-xxs">
-            <li
-              v-for="item in group.pages"
-              :key="item.file"
-            >
-              <ULink
-                :to="item.path"
-                class="group flex items-start gap-space-md rounded-md p-space-md hover:bg-elevated focus-visible:outline-primary"
-              >
-                <UIcon
-                  name="i-lucide-file-text"
-                  class="mt-space-xxs size-icon-md shrink-none text-muted group-hover:text-primary"
-                />
-                <div class="min-w-none">
-                  <p
-                    class="text-sm font-medium text-highlighted group-hover:text-primary"
-                  >{{ item.title }}</p>
-                  <p
-                    class="line-clamp-summary mt-space-xs text-xs text-muted"
-                  >{{ item.description }}</p>
-                </div>
-              </ULink>
-            </li>
-          </ul>
-        </UCard>
-      </UPageColumns>
+          <p class="mb-space-md text-sm font-semibold text-highlighted">
+            On this page
+          </p>
+          <UPageAnchors
+            as="div"
+            class="border-s border-default ps-space-md"
+            :links="toc"
+            :ui="{ list: 'space-y-space-xs', link: 'text-sm' }"
+          />
+        </nav>
+      </UPageAside>
     </template>
-    <div
-      v-else-if="page"
-      class="documentation-reader"
-    >
-      <UBadge
-        :label="page.section"
-        color="neutral"
-        variant="subtle"
-        class="mb-space-xl"
-      />
-      <DocumentationArticle :page="page" />
-    </div>
-  </WorkspacePage>
+  </UPage>
 </template>

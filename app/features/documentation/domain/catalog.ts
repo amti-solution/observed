@@ -1,3 +1,31 @@
+export interface DocumentationHeading {
+  id: string
+  text: string
+  depth: number
+  children?: DocumentationHeading[]
+}
+
+export const documentationSections = [
+  'Overview',
+  'User guides',
+  'Installation',
+  'Configuration',
+  'Operations',
+  'Architecture',
+  'Development',
+  'Reference',
+  'AI agents'
+]
+
+export function flattenDocumentationHeadings(
+  headings: DocumentationHeading[]
+): DocumentationHeading[] {
+  return headings.flatMap(heading => [
+    heading,
+    ...flattenDocumentationHeadings(heading.children || [])
+  ])
+}
+
 export interface DocumentationPage {
   file: string
   path: string

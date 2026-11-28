@@ -1,15 +1,16 @@
-.documentation-reader {
-  align-self: center;
-  width: calc(100% - var(--spacing-space-xxl));
-  max-width: var(--spacing-content);
-  margin-inline: auto;
-  padding-block: var(--spacing-space-lg) var(--spacing-space-page);
+.documentation-shell {
+  --ui-header-height: var(--spacing-header);
+}
+.documentation-shell h1 {
+  font-size: var(--text-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
 }
 .documentation-article {
   overflow-wrap: anywhere;
 }
 .documentation-article :is(h2, h3, h4, h5, h6) {
-  scroll-margin-top: var(--spacing-space-xl);
+  scroll-margin-top: calc(var(--ui-header-height) + var(--spacing-space-xl));
 }
 .documentation-article :is(pre, table) {
   font-size: var(--text-sm);

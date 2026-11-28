@@ -22,15 +22,18 @@ import {
   ProseStrong,
   ProseEm
 } from '#components'
-import { Markdown } from '@comark/vue'
-import security from '@comark/vue/plugins/security'
-import mermaid, { Mermaid } from '@comark/vue/plugins/mermaid'
+import { MarkdownDocument } from '@comark/vue'
+import { Mermaid } from '@comark/vue/plugins/mermaid'
 import type { NodeTransform } from 'comark'
-import type { DocumentationPage } from '../domain/catalog'
+import type { DocumentationPage, DocumentationHeading } from '../domain/catalog'
 import { resolveDocumentationLink } from '../domain/catalog'
 import { documentation } from '../infrastructure/documentation-catalog'
 
 const props = defineProps<{ page: DocumentationPage }>()
+const emit = defineEmits<{ headings: [DocumentationHeading[]] }>()
+const { document, headings, error, loading } = useDocumentationDocument(() => props.page.body)
+useErrorToast(error, 'Could not load documentation')
+watch(headings, value => emit('headings', value), { flush: 'post' })
 const components = {
   h1: ProseH1,
   h2: ProseH2,
@@ -55,45 +58,6 @@ const components = {
   em: ProseEm,
   mermaid: Mermaid
 }
-const plugins = [
-  security({
-    allowedTags: [
-      'h1',
-      'h2',
-      'h3',
-      'h4',
-      'h5',
-      'h6',
-      'p',
-      'a',
-      'ul',
-      'ol',
-      'li',
-      'pre',
-      'code',
-      'table',
-      'thead',
-      'tbody',
-      'tr',
-      'th',
-      'td',
-      'blockquote',
-      'hr',
-      'strong',
-      'em',
-      'span',
-      'br',
-      'del',
-      'img',
-      'mermaid',
-      'div'
-    ]
-  }),
-  mermaid({
-    theme: 'github-light',
-    themeDark: 'github-dark'
-  })
-]
 const transformNode: NodeTransform = ({ tag, props: attributes }) => {
   if (tag === 'a' && typeof attributes.href === 'string') {
     const href = resolveDocumentationLink(attributes.href, props.page.file, documentation)
@@ -113,25 +77,21 @@ const transformNode: NodeTransform = ({ tag, props: attributes }) => {
     class="documentation-article min-w-none"
     aria-label="Document content"
   >
-    <Suspense>
-      <Markdown
-        :key="page.file"
-        :value="page.body"
-        :components="components"
-        :plugins="plugins"
-        :transform-node="transformNode"
-      />
-      <template #fallback>
-        <div
-          class="space-y-space-md"
-          role="status"
-          aria-label="Loading documentation"
-        >
-          <USkeleton class="h-control-md w-full" />
-          <USkeleton class="h-control-md w-full" />
-          <USkeleton class="h-control-md w-summary max-w-full" />
-        </div>
-      </template>
-    </Suspense>
+    <div
+      v-if="loading"
+      class="space-y-space-md"
+      role="status"
+      aria-label="Loading documentation"
+    >
+      <USkeleton class="h-control-md w-full" />
+      <USkeleton class="h-control-md w-full" />
+      <USkeleton class="h-control-md w-summary max-w-full" />
+    </div>
+    <MarkdownDocument
+      v-else-if="document"
+      :value="document"
+      :components="components"
+      :transform-node="transformNode"
+    />
   </article>
 </template>

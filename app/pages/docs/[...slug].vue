@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'workspace',
+  layout: 'documentation',
   key: route => route.path,
   validate: async (route) => {
     const { findDocumentationPage } =

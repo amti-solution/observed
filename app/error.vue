@@ -2,6 +2,7 @@
 import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
+const documentation = isDocumentationRoute(useRequestURL().pathname)
 const missing = computed(() => props.error.statusCode === 404)
 const forbidden = computed(() => props.error.statusCode === 403)
 usePageSeo(() =>
@@ -24,11 +25,11 @@ usePageSeo(() =>
         </p>
         <UButton
           size="sm"
-          label="Back to overview"
+          :label="documentation ? 'Back to documentation' : 'Back to overview'"
           color="neutral"
           variant="outline"
           class="mt-space-xl"
-          @click="clearError({ redirect: '/' })"
+          @click="clearError({ redirect: documentation ? '/docs' : '/' })"
         />
       </div>
     </main>
