@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ensurePanelFieldOptions } from '#shared/utils/panel-field-options'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 
 const props = defineProps<{
@@ -8,15 +9,18 @@ const props = defineProps<{
 const options = defineModel<PanelOptions>({ required: true })
 const selected = ref('')
 const field = computed(() =>
-  selected.value ? options.value.fieldOptions?.[selected.value] : undefined
+  selected.value
+  && options.value.fieldOptions
+  && Object.hasOwn(options.value.fieldOptions, selected.value)
+    ? options.value.fieldOptions[selected.value]
+    : undefined
 )
 watch(selected, (name) => {
   if (!name) {
     return
   }
 
-  options.value.fieldOptions ??= {}
-  options.value.fieldOptions[name] ??= {}
+  ensurePanelFieldOptions(options.value, name)
 })
 const ordered = computed(() => [...new Set([...(options.value.fieldOrder ?? []), ...props.fields])])
 

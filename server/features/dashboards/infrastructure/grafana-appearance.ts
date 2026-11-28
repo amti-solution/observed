@@ -1,3 +1,4 @@
+import { ensurePanelFieldOptions } from '#shared/utils/panel-field-options'
 import { grafanaValueMappings } from './grafana-value-mappings'
 import { defaultPanelOptions } from '#shared/domain/panel'
 import type { PanelOptions } from '#shared/domain/panel'
@@ -184,13 +185,14 @@ export function grafanaAppearance(item: Record<string, unknown>, notes: string[]
     ? (custom.align as NonNullable<PanelOptions['tableAlign']>)
     : 'auto'
   options.tableCellMode = cellMode(object(custom.cellOptions).type ?? custom.displayMode)
-  options.fieldOptions = {}
+  options.fieldOptions = Object.create(null)
+  options.fieldUnits = Object.create(null)
 
   for (const [name, color] of Object.entries(object(item.aliasColors))) {
     const resolved = grafanaColor(color)
 
     if (resolved) {
-      options.fieldOptions[name] = { color: resolved }
+      ensurePanelFieldOptions(options, name).color = resolved
     }
   }
 
@@ -205,7 +207,7 @@ export function grafanaAppearance(item: Record<string, unknown>, notes: string[]
     }
 
     const name = string(matcher.options).slice(0, 500)
-    const style = (options.fieldOptions[name] ??= {})
+    const style = ensurePanelFieldOptions(options, name)
 
     for (const property of Array.isArray(override.properties)
       ? override.properties.map(object)

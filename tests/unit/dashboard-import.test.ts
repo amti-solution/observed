@@ -784,3 +784,58 @@ test('dashboard import accepts JSON and rejects the removed remote-ID contract',
     false
   )
 })
+
+test('untrusted field override names cannot mutate JavaScript prototypes', async () => {
+  const { grafanaAppearance } =
+    await import('~~/server/features/dashboards/infrastructure/grafana-appearance')
+  const original = Object.getOwnPropertyDescriptor(Object.prototype, 'unit')
+
+  try {
+    const options = grafanaAppearance(
+      {
+        fieldConfig: {
+          overrides: [
+            {
+              matcher: {
+                id: 'byName',
+                options: '__proto__'
+              },
+              properties: [
+                {
+                  id: 'unit',
+                  value: 'percent'
+                }
+              ]
+            },
+            {
+              matcher: {
+                id: 'byName',
+                options: 'constructor'
+              },
+              properties: [
+                {
+                  id: 'decimals',
+                  value: 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      []
+    )
+    assert.equal(Object.getOwnPropertyDescriptor(Object.prototype, 'unit'), original)
+    assert.equal(Object.hasOwn(options.fieldOptions!, '__proto__'), true)
+    assert.equal(options.fieldOptions!['__proto__']!.unit, 'percent')
+    assert.equal(options.fieldOptions!['constructor']!.decimals, 3)
+    assert.equal(Object.hasOwn(Object, 'decimals'), false)
+  } finally {
+    if (original) {
+      Object.defineProperty(Object.prototype, 'unit', original)
+    } else {
+      Reflect.deleteProperty(Object.prototype, 'unit')
+    }
+
+    Reflect.deleteProperty(Object, 'decimals')
+  }
+})
