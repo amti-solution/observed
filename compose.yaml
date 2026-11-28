@@ -3,6 +3,10 @@ name: observed
 services:
   app:
     image: ${OBSERVE_IMAGE:-amtisolustion/observed:latest}
+    depends_on:
+      database:
+        condition: service_healthy
+        required: false
     init: true
     restart: unless-stopped
     environment:
@@ -44,3 +48,53 @@ services:
       options:
         max-size: 10m
         max-file: '3'
+
+  database:
+    profiles: [postgres]
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-observed}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-}
+      OBSERVE_DB_USER: ${POSTGRES_USER:-observed}
+      OBSERVE_DB_PASSWORD: ${POSTGRES_PASSWORD:-}
+      OBSERVE_DB_NAME: ${POSTGRES_DB:-observed}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    configs:
+      - source: database_init
+        target: /docker-entrypoint-initdb.d/observed.sh
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  postgres_data:
+
+configs:
+  database_init:
+    content: |
+      #!/bin/sh
+      set -eu
+
+      : "$${OBSERVE_DB_PASSWORD:?Set POSTGRES_PASSWORD for bundled PostgreSQL}"
+
+      # The app owns its database but cannot create roles/databases or act as a superuser.
+      psql --set=ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" \
+        --set=app_user="$$OBSERVE_DB_USER" --set=app_password="$$OBSERVE_DB_PASSWORD" --set=app_database="$$OBSERVE_DB_NAME" <<'SQL'
+      SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_user', :'app_password') \gexec
+      SELECT format('ALTER DATABASE %I OWNER TO %I', :'app_database', :'app_user') \gexec
+      SQL

@@ -1,6 +1,0 @@
-services:
-  app:
-    build:
-      context: .
-      args:
-        BUN_VERSION: ${BUN_VERSION:-1.4.4}
