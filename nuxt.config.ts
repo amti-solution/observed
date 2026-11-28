@@ -110,6 +110,7 @@ export default defineNuxtConfig({
     sourceMap: false
   },
   vite: {
+    optimizeDeps: { include: ['beautiful-mermaid > elkjs/lib/elk.bundled.js'] },
     build: {
       minify: true,
       sourcemap: false

@@ -144,3 +144,5 @@ Formatting checks run the same Prettier/ESLint pipeline without modifying source
 ## Built-in documentation
 
 Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, direct sign-in protection, search, code/tables/diagrams, hidden global navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
+
+For development-mode coverage, point `BROWSER_BASE_URL` at an isolated Nuxt development server and run `node --test tests/browser/documentation.test.mjs`. Check a cold dependency cache and an architecture-page reload as well as production output. The ELK CommonJS dependency used by Mermaid must remain in Vite's explicit dependency optimization list; a successful production build does not prove development-module interop.
