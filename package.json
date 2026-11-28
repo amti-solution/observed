@@ -19,7 +19,9 @@
     "docs:check": "bun tooling/docs/check.mjs",
     "test:docker": "node --test --test-concurrency=1 tests/container/*.test.mjs",
     "release:docker": "node tooling/release/docker-bundle.mjs",
-    "verify:output": "node tooling/release/verify-output.mjs"
+    "verify:output": "node tooling/release/verify-output.mjs",
+    "format": "node tooling/format/source.mjs",
+    "format:check": "node tooling/format/source.mjs --check"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.147",
@@ -40,9 +42,11 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/smtp-server": "^3.5.13",
+    "@vue/compiler-sfc": "3.5.45",
     "eslint": "^10.13.0",
     "eslint-plugin-better-tailwindcss": "^4.10.0",
     "playwright-core": "^1.65.1",
+    "prettier": "^3.10.1",
     "smtp-server": "^3.21.7",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.13"

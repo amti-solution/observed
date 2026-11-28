@@ -14,6 +14,10 @@ Use TypeScript, shared schemas/types, descriptive names, structured errors, and 
 
 Feature views orchestrate UI; composables handle state/lifecycle; server application services own business rules; handlers validate/map HTTP only. Database/HTTP infrastructure stays in adapters. Remove dead code, dependencies, and imports after a change instead of maintaining duplicate legacy paths.
 
+Run `bun run format` to apply the shared Prettier and ESLint rules, or `bun run format:check` to check without writing. The formatter covers application/server/shared code, Vue templates and their script/style blocks, CSS, tests, tooling, Docker JavaScript helpers, and root JavaScript/TypeScript configuration files. It does not rewrite Markdown, environment files, SQL strings, or release data.
+
+Use two-space indentation, single quotes, no semicolons, and no trailing commas. Target 100-character code lines; long literal values may exceed this width. Write one variable declaration per statement, use braces for control flow, keep multi-property objects/types on separate lines, and separate methods and control-flow blocks with blank lines. Group related declarations together. Preserve text whitespace in SVG labels with a local formatter directive when necessary.
+
 Follow repository ESLint formatting, including no trailing commas. Prefer Nuxt UI and semantic tokens. Public/persisted endpoint names, JSON fields, and SQL columns require migrations and contract updates when changed. Write comments, examples, documentation, and application-owned copy in English.
 
 ## Database and API changes
