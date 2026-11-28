@@ -37,7 +37,7 @@ test('documentation links resolve relative guides, indexes, anchors and examples
   assert.equal(link('../installation/docker.md#updates'), '/docs/installation/docker#updates')
   assert.equal(link('../README.md'), '/docs')
   assert.equal(link('../ai/README.md'), '/docs/ai')
-  assert.equal(link('../examples/query.json'), '/docs/examples/query.json')
+  assert.equal(link('../examples/query.json'), '/docs/examples/query')
   assert.equal(link('#states'), '#states')
   assert.equal(link('/docs/guides/alerts#states'), '/docs/guides/alerts#states')
   assert.equal(

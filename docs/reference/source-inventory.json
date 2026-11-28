@@ -465,12 +465,12 @@
     },
     {
       "path": "app/features/documentation/infrastructure/documentation-catalog.ts",
-      "lines": 16,
+      "lines": 20,
       "reachable": true
     },
     {
       "path": "app/features/documentation/views/DocumentationView.vue",
-      "lines": 152,
+      "lines": 145,
       "reachable": true
     },
     {
@@ -685,12 +685,12 @@
     },
     {
       "path": "app/pages/docs/[...slug].vue",
-      "lines": 10,
+      "lines": 16,
       "reachable": true
     },
     {
       "path": "app/pages/docs/index.vue",
-      "lines": 10,
+      "lines": 11,
       "reachable": true
     },
     {

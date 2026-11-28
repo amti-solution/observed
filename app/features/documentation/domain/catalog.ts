@@ -29,7 +29,7 @@ function plainText(value: string) {
 }
 
 export function documentationPath(file: string) {
-  const slug = file.replace(/\.md$/i, '').replace(/(?:^|\/)README$/i, '')
+  const slug = file.replace(/\.(?:md|json)$/i, '').replace(/(?:^|\/)README$/i, '')
 
   return '/docs' + (slug ? '/' + slug : '')
 }

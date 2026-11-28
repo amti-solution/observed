@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import { documentation } from '../infrastructure/documentation-catalog'
+import { documentation, findDocumentationPage } from '../infrastructure/documentation-catalog'
 
 const route = useRoute()
 const path = route.path.replace(/\/$/, '')
 const home = path === '/docs'
-const page = documentation.find(item => item.path === path)
-
-if (!home && !page) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Documentation page not found'
-  })
-}
+const page = findDocumentationPage(path)
 
 const search = ref('')
 const selected = ref(page?.path)

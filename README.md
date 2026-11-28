@@ -8,7 +8,7 @@ This guide deploys the ready-to-run image from [Docker Hub](https://hub.docker.c
 
 - Install Docker Engine. For Compose deployments, use Docker Compose **2.23.1 or later**.
 - Choose PostgreSQL in Docker Compose or an existing PostgreSQL database.
-- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.4`.
+- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.5`.
 - Generate an application key once with `openssl rand -base64 32`. Keep this key with your database backups and reuse it when updating the same installation.
 
 The examples bind to `127.0.0.1:3000`. Use your existing infrastructure to serve a public domain with HTTPS. To expose the port directly on the server, change the bind address to `0.0.0.0`.

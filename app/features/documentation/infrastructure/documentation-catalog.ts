@@ -14,3 +14,7 @@ export const documentation = createDocumentationCatalog(
     ])
   )
 )
+
+export function findDocumentationPage(path: string) {
+  return documentation.find(page => page.path === path.replace(/\/$/, ''))
+}

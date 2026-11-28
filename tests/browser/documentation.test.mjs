@@ -73,6 +73,14 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
+      page.on('console', (message) => {
+        if (
+          ['error', 'warning'].includes(message.type())
+          && /SyntaxError|does not provide an export/.test(message.text())
+        ) {
+          errors.push(message.text())
+        }
+      })
       await page.goto(baseUrl + '/docs')
       await page
         .getByRole('heading', {
@@ -133,7 +141,9 @@ test('hidden documentation reads bundled Markdown, follows local links and fits 
       assert.ok(bounds.scroll <= bounds.width + 1, JSON.stringify(bounds))
       await page.goto(baseUrl + '/docs/architecture/overview')
       await page.getByRole('article').locator('svg').first().waitFor()
-      await page.goto(baseUrl + '/docs/examples/query.json')
+      await page.reload()
+      await page.getByRole('article').locator('svg').first().waitFor()
+      await page.goto(baseUrl + '/docs/examples/query')
       await page
         .getByRole('heading', {
           name: 'query.json',
