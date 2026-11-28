@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 287,
+  "runtimeModules": 289,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -555,7 +555,7 @@
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 256,
+      "lines": 260,
       "reachable": true
     },
     {
@@ -1175,7 +1175,7 @@
     },
     {
       "path": "server/features/dashboards/infrastructure/grafana-appearance.ts",
-      "lines": 307,
+      "lines": 309,
       "reachable": true
     },
     {
@@ -1265,7 +1265,7 @@
     },
     {
       "path": "server/http/request-validation.ts",
-      "lines": 78,
+      "lines": 87,
       "reachable": true
     },
     {
@@ -1276,6 +1276,11 @@
     {
       "path": "server/middleware/authorization.ts",
       "lines": 55,
+      "reachable": true
+    },
+    {
+      "path": "server/middleware/security-headers.ts",
+      "lines": 11,
       "reachable": true
     },
     {
@@ -1471,6 +1476,11 @@
     {
       "path": "shared/utils/import-appearance.ts",
       "lines": 76,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/panel-field-options.ts",
+      "lines": 13,
       "reachable": true
     },
     {

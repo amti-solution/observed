@@ -30,7 +30,7 @@ Developers can build the same production image directly without an extra Compose
 docker build --tag observed:local .
 ```
 
-Set `OBSERVE_IMAGE=observed:local` in your test environment file, then use Compose normally. To use another Bun version, pass `--build-arg BUN_VERSION=VERSION` explicitly to `docker build`. Image builds exclude local environment files, source maps, and development tooling from the final runtime. The runtime includes LICENSE and NOTICE.
+Set `OBSERVE_IMAGE=observed:local` in your test environment file, then use Compose normally. To use another Bun version, pass `--build-arg BUN_VERSION=VERSION` explicitly to `docker build`. Image builds exclude local environment files, source maps, and development tooling from the final runtime. The minimal Alpine runtime includes LICENSE and NOTICE, applies available distribution security updates during the runtime build stage, and runs as the non-root Bun user. To refresh distribution patches in a local rebuild, use `docker build --pull --no-cache-filter runtime --tag observed:local .`.
 
 ## Environment and networking
 

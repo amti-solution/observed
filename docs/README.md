@@ -55,6 +55,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Backup and recovery](operations/backup-and-recovery.md)
 - [Troubleshooting](operations/troubleshooting.md)
 - [Security and trust boundaries](security.md)
+- [Security review and retained risks](development/security-review.md)
 - [Contribution workflow](development/contributing.md)
 - [Testing and quality checks](development/testing.md)
 - [Extending the application](development/extension-guide.md)

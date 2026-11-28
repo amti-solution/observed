@@ -5,6 +5,7 @@ Run from the repository root after installing dependencies and preparing Nuxt. D
 ## Core checks
 
 ```sh
+bun run audit:dependencies
 bun run format:check
 bun run lint
 bun run typecheck
@@ -146,3 +147,6 @@ Formatting checks run the same Prettier/ESLint pipeline without modifying source
 Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, public access without application API requests, search, code/tables/diagrams, separate documentation layout and unchanged application navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
 
 For development-mode coverage, point `BROWSER_BASE_URL` at an isolated Nuxt development server and run `node --test tests/browser/documentation.test.mjs`. Check a cold dependency cache and an architecture-page reload as well as production output. The ELK CommonJS dependency used by Mermaid must remain in Vite's explicit dependency optimization list; a successful production build does not prove development-module interop.
+
+
+Security regressions cover reserved field names in imported/editor options, browser anti-framing and MIME headers, and HTTP 415 responses for non-JSON form bodies. `audit:dependencies` checks all locked dependencies against the current advisory database and runs in CI and release verification. The published runtime uses Alpine with distribution updates; image publication refreshes the runtime build stage rather than reusing its package-update cache. Release verification scans its local verification image with a commit-pinned Trivy action and blocks publication on reported advisories, including unfixed ones. Re-run image vulnerability scans for each release. See the [security review](security-review.md) for the retained origin/proxy policies and verification limits.
