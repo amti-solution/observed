@@ -62,4 +62,4 @@ Update the relevant guides, contracts, and examples whenever behavior changes. R
 
 ## License
 
-Observed is proprietary software owned by AMTI. Use requires prior written permission from AMTI. See the [license](../LICENSE).
+Observed is licensed under the [Apache License 2.0](../LICENSE). The [NOTICE](../NOTICE) retains the Observed identity and AMTI copyright attribution. Distributions include both files.

@@ -1,7 +1,7 @@
 {
   "name": "observed",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "build": "nuxt build && node tooling/release/prepare-output.mjs",

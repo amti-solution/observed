@@ -16,7 +16,8 @@ WORKDIR /app
 LABEL org.opencontainers.image.title="Observed" \
       org.opencontainers.image.description="Structural health monitoring dashboards and sensor alerts" \
       org.opencontainers.image.source="https://github.com/amti-solution/observed" \
-      org.opencontainers.image.licenses="LicenseRef-AMTI-Proprietary"
+      org.opencontainers.image.vendor="AMTI" \
+      org.opencontainers.image.licenses="Apache-2.0"
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
@@ -24,7 +25,7 @@ ENV NODE_ENV=production \
     NITRO_PORT=3000 \
     TZ=UTC
 COPY --from=build --chown=bun:bun /app/.output ./.output
-COPY --from=build --chown=bun:bun /app/LICENSE ./
+COPY --from=build --chown=bun:bun /app/LICENSE /app/NOTICE ./
 COPY --chown=bun:bun docker/environment.mjs docker/preload.mjs docker/healthcheck.mjs ./docker/
 USER bun
 EXPOSE 3000
