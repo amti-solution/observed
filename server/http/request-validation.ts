@@ -2,6 +2,15 @@ import { z } from 'zod'
 import type { H3Event } from 'h3'
 
 export async function validateBody<T>(event: Parameters<typeof readBody>[0], schema: z.ZodType<T>) {
+  const contentType = getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase()
+
+  if (contentType !== 'application/json') {
+    throw createError({
+      statusCode: 415,
+      statusMessage: 'Send the request body as application/json'
+    })
+  }
+
   const limit = 2 * 1024 * 1024
   const request = getRequestWebStream(event)
 

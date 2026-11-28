@@ -1,6 +1,6 @@
 # Data contracts and examples
 
-Zod schemas in [shared/domain](../../shared/domain) are the source of truth. TypeScript types are inferred where applicable; frontend validation alone is insufficient. The API uses UUIDs, ISO 8601 timestamps, and JSON. `z.object` generally strips unknown properties; import and some request schemas use strict objects and reject extras.
+Zod schemas in [shared/domain](../../shared/domain) are the source of truth. TypeScript types are inferred where applicable; frontend validation alone is insufficient. The API uses UUIDs, ISO 8601 timestamps, and JSON. Endpoints with validated bodies require `Content-Type: application/json`, reject form/plain-text payloads with HTTP 415, and enforce a 2 MiB body limit. `z.object` generally strips unknown properties; import and some request schemas use strict objects and reject extras.
 
 ## Validated examples
 

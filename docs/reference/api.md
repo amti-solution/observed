@@ -1,6 +1,6 @@
 # HTTP API
 
-The application API base path is `/api/observe`. Requests use JSON and UUID identifiers. There is no generated OpenAPI/Swagger specification; the catalog below maps every current handler. `:id` and `:provider` are path parameters, not literal URL segments.
+The application API base path is `/api/observe`. Validated request bodies require `Content-Type: application/json` (an optional charset parameter is accepted) and UUID identifiers. There is no generated OpenAPI/Swagger specification; the catalog below maps every current handler. `:id` and `:provider` are path parameters, not literal URL segments.
 
 ## Authentication and cross-origin requests
 
@@ -43,6 +43,7 @@ Collections generally return arrays; get/create/update returns the record define
 | 404 | Resource or provider unavailable |
 | 409 | Revision conflict, occupied lock, duplicate name, or referenced resource |
 | 413 | Body exceeds 2 MiB |
+| 415 | A validated request body is not application/json |
 | 422 | Invalid payload, UUID, variable, or time range |
 | 429 | Authentication throttling |
 | 502 | Remote connection/response failure |

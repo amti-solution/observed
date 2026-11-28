@@ -50,3 +50,41 @@ test('API accepts all origins and preflights while retaining authentication', as
   assert.ok(preflight.headers.get('access-control-allow-methods').includes('POST'))
   assert.ok(preflight.headers.get('access-control-allow-headers').includes('authorization'))
 })
+
+test('responses prevent framing and MIME sniffing, and JSON endpoints reject form payloads', async () => {
+  for (const path of ['/', '/docs', '/api/observe/auth/config']) {
+    const response = await fetch(baseUrl + path)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    assert.equal(response.headers.get('x-frame-options'), 'DENY')
+    assert.ok(response.headers.get('content-security-policy').includes('frame-ancestors \'none\''))
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin')
+  }
+
+  for (const contentType of [
+    'text/plain',
+    'application/x-www-form-urlencoded',
+    'multipart/form-data'
+  ]) {
+    const response = await fetch(baseUrl + '/api/observe/auth/sign-in', {
+      method: 'POST',
+      headers: { 'Content-Type': contentType },
+      body: '{}'
+    })
+    assert.equal(response.status, 415)
+  }
+})
+
+test('JSON parsing rejects malformed and oversized bodies while accepting charset parameters', async () => {
+  for (const [body, contentType, status] of [
+    ['{}', 'application/json; charset=utf-8', 422],
+    ['{', 'application/json', 400],
+    [JSON.stringify({ padding: 'x'.repeat(2 * 1024 * 1024) }), 'application/json', 413]
+  ]) {
+    const response = await fetch(baseUrl + '/api/observe/auth/sign-in', {
+      method: 'POST',
+      headers: { 'Content-Type': contentType },
+      body
+    })
+    assert.equal(response.status, status)
+  }
+})
