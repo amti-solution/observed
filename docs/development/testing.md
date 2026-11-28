@@ -5,6 +5,7 @@ Run from the repository root after installing dependencies and preparing Nuxt. D
 ## Core checks
 
 ```sh
+bun run format:check
 bun run lint
 bun run typecheck
 bun run test
@@ -91,24 +92,21 @@ These tests initialize/sign in the fixture account `notifications@example.test` 
 
 The test host needs development dependencies, Node.js, and Chrome in addition to Docker. Create an isolated environment/stack:
 
-```sh
-sh docker/setup.sh /tmp/observed-smoke.env
-```
-
-Set `COMPOSE_PROJECT_NAME=observed-smoke` and `OBSERVE_HTTP_PORT=3113` in that file, then run:
+Copy `.env.docker.example` to `/tmp/observed-smoke.env` and fill it with newly generated test passwords and a test key. Set `COMPOSE_PROJECT_NAME=observed-smoke`, `COMPOSE_PROFILES=postgres`, `OBSERVE_IMAGE=observed:smoke`, and `OBSERVE_HTTP_PORT=3113`. Do not reuse an active installation's settings.
 
 ```sh
-OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh up -d --build --wait
+docker build -t observed:smoke .
+docker compose --env-file /tmp/observed-smoke.env up -d --wait
 DOCKER_TEST_URL=http://127.0.0.1:3113 \
 DOCKER_TEST_PROJECT=observed-smoke \
 DOCKER_TEST_ENV_FILE=/tmp/observed-smoke.env \
 node --test tests/docker/runtime.test.mjs
 ```
 
-The test requires a local origin and a project name ending in `-smoke`. Use a fixed host port for this suite; Docker assigns a new random port when a container published on port `0` is recreated. The runtime test explicitly loads both the application and PostgreSQL Compose files. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
+The test requires a local origin and a project name ending in `-smoke`. Use a fixed host port for this suite; Docker assigns a new random port when a container published on port `0` is recreated. The runtime test enables the PostgreSQL profile in the single Compose file. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
 
 ```sh
-OBSERVE_ENV_FILE=/tmp/observed-smoke.env sh docker/compose.sh down --volumes
+docker compose --env-file /tmp/observed-smoke.env down --volumes
 ```
 
 ## Choosing checks
@@ -127,7 +125,7 @@ Requires Docker and Compose. The test builds the current image and creates uniqu
 
 ## Docker Hub distribution bundle
 
-The unit suite builds and extracts a client archive, verifies that its image is pinned, runs setup from the extracted package, rejects invalid image names and archive replacement, and checks that source/build files and local secrets are absent. Container-mode tests run the bundled Compose files and initialization script, so published-image installation is verified without a source checkout. `bun run release:docker NAMESPACE/observed:VERSION OUTPUT.tar.gz` only creates a local archive; it never logs in or pushes an image.
+The unit suite builds and extracts a client archive, verifies that its image is pinned, rejects invalid image names and archive replacement, and checks that source/build files and local secrets are absent. Container-mode tests run the bundled Compose file and inline database initialization, so published-image installation is verified without a source checkout. `bun run release:docker NAMESPACE/observed:VERSION OUTPUT.tar.gz` only creates a local archive; it never logs in or pushes an image.
 
 Docker Hub publication itself requires configured GitHub Actions variables/secrets and a release tag. Local Docker testing verifies the host architecture; the publish workflow builds AMD64 and ARM64 images through Buildx/QEMU. Do not report registry publication or remote CI success without observing a completed run.
 
@@ -140,3 +138,5 @@ Docker publish metadata tests execute the workflow validation script with stable
 ## Failure-path regressions
 
 Unit tests simulate failed transaction rollback and advisory unlock without opening a real database connection, checking that broken connections are destroyed and original application errors survive. Query-runner tests cover partial failure, stable aliases, request cancellation, and stale result suppression. Upstream tests cover malformed responses and interrupted bodies; notification tests cover JSON fallback when a readable stream is unavailable. Browser coverage verifies that a surviving query keeps its own legend on desktop and mobile. Dashboard tests reject duplicate identities and verify restore behavior for panels sharing a title.
+
+Formatting checks run the same Prettier/ESLint pipeline without modifying source files. Release checks also verify that both LICENSE and the AMTI/Observed NOTICE are included in the client archive and application image, with Apache-2.0 image metadata.

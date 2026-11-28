@@ -60,7 +60,7 @@ All authenticated users can query every source. Dashboard permission is not a so
 
 ## Alerts and notifications
 
-The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required Email messages. Evaluation state and in-app notification events are committed atomically through the repository. email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
+The scheduler always runs while the server process is alive. Every 10 seconds it obtains due rules, attempts per-rule PostgreSQL locks, queries/reduces values, computes pending/state, and sends required email messages. Evaluation state and in-app notification events are committed atomically through the repository. Email delivery state is tracked per recipient; external delivery is not part of the SQL transaction.
 
 Persistent notification events use a global sequence. The server stream checks database changes, filters user access, and sends SSE. The HTTP event-stream adapter owns timers, backpressure, and disconnect cleanup; the thin controller rechecks authentication and permissions before each read. The client resumes with a cursor and falls back to polling, including when streaming is unsupported or malformed. There is no process-local-only pub/sub source of truth.
 

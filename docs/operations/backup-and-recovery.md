@@ -9,20 +9,23 @@ Keep the `OBSERVE_SECRET_KEY` matching each backup. Without it, saved credential
 ## Container PostgreSQL
 
 ```sh
-sh docker/backup.sh
-sh docker/backup.sh backups/observed-before-update.dump
+mkdir -p backups
+umask 077
+docker compose --env-file .env.docker exec -T database sh -c \
+  'exec pg_dump --format=custom --no-owner --no-acl --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"' \
+  > backups/observed-before-update.dump
 ```
 
-The helper targets the `database` service from `compose.postgres.yaml`. Application-only deployments use the external database procedure below. The helper uses custom-format `pg_dump` without ownership/ACLs, private files, atomic publication after success, and refuses overwrite. Backups are Git-ignored. Copy them to separate storage according to your operational policy; a backup on the same disk is insufficient for host-loss recovery.
+Use a new filename for each backup and verify command success. The command targets the `database` service enabled by `COMPOSE_PROFILES=postgres`. Copy completed backups to separate storage; a backup on the same disk is insufficient for host-loss recovery. Remove incomplete output after a failed dump. External deployments use the procedure below.
 
 The following restore replaces the target database contents. Confirm the stack/dump and matching key before running:
 
 ```sh
-sh docker/compose.sh stop app
-sh docker/compose.sh exec -T database sh -c \
+docker compose --env-file .env.docker stop app
+docker compose --env-file .env.docker exec -T database sh -c \
   'exec pg_restore --clean --if-exists --single-transaction --exit-on-error --no-owner --no-acl --username="$POSTGRES_USER" --role="$OBSERVE_DB_USER" --dbname="$POSTGRES_DB"' \
   < backups/observed-before-update.dump
-sh docker/compose.sh up -d --wait app
+docker compose --env-file .env.docker up -d --wait app
 ```
 
 For a new deployment, start the database first, restore, then start the app. Restoring as the application role preserves object ownership for future migrations.

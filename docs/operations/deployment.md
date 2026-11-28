@@ -21,9 +21,9 @@ Domains and TLS belong to infrastructure outside the application. OAuth callback
 `GET /api/health` is public, uses `Cache-Control: no-store`, and returns `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). The probe checks database connectivity and migration readiness. It does not establish the health of every InfluxDB source, SMTP server, or OAuth provider. Test source and SMTP connections through Configuration and inspect alert evaluations separately.
 
 ```sh
-sh docker/compose.sh ps
-sh docker/compose.sh logs --tail=100 app
-sh docker/compose.sh logs --tail=100 database
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs --tail=100 app
+docker compose --env-file .env.docker logs --tail=100 database
 curl --fail http://localhost:3000/api/health
 ```
 

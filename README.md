@@ -1,23 +1,21 @@
 # Observed
 
-Observed is a dashboard and monitoring application for visualizing data and receiving alerts.
+Observed brings your metrics into custom dashboards, with visualizations, threshold alerts, and notifications.
 
-Run Observed using Docker Compose with PostgreSQL included, or use `docker run` with an existing PostgreSQL database.
+This guide deploys the ready-to-run image from [Docker Hub](https://hub.docker.com/r/amtisolustion/observed). Images support Linux AMD64 and ARM64.
 
-Docker image: **[amtisolustion/observed](https://hub.docker.com/r/amtisolustion/observed)**. Available for **Linux AMD64 and ARM64**.
+## Before you start
 
-## Requirements
+- Install Docker Engine. For Compose deployments, use Docker Compose **2.23.1 or later**.
+- Choose PostgreSQL in Docker Compose or an existing PostgreSQL database.
+- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.3`.
+- Generate an application key once with `openssl rand -base64 32`. Keep this key with your database backups and reuse it when updating the same installation.
 
-- Docker Engine. Docker Compose v2.20 or later is also required for Compose installations.
-- An existing PostgreSQL database if you choose `docker run` or external database mode.
+The examples bind to `127.0.0.1:3000`. Use your existing infrastructure to serve a public domain with HTTPS. To expose the port directly on the server, change the bind address to `0.0.0.0`.
 
-The examples use `amtisolustion/observed:latest`. Replace `latest` with a specific version to control which release is installed. If your installation uses a private repository, run `docker login` with an account that has pull access.
+## Option 1: Docker run
 
-## Run with docker run
-
-Use this option when PostgreSQL is already running and reachable from Docker.
-
-Create a file named `observed.env`:
+Use this option with an existing PostgreSQL database. Create `observed.env`:
 
 ```dotenv
 DATABASE_URL=postgresql://observed:YOUR_ENCODED_PASSWORD@db.example.com:5432/observed
@@ -25,205 +23,230 @@ OBSERVE_SECRET_KEY=YOUR_32_BYTE_BASE64_KEY
 OBSERVE_TIMEZONE=UTC
 ```
 
-Replace the database URL with your own connection details. Generate the application key once with:
+Replace the example database connection and key with your own values. Protect the file, then start Observed:
 
 ```sh
-openssl rand -base64 32
-```
-
-Copy the result into `OBSERVE_SECRET_KEY`, then run:
-
-```sh
+chmod 600 observed.env
+docker pull amtisolustion/observed:latest
 docker run -d \
   --name observed \
   --restart unless-stopped \
   --init \
+  --read-only \
+  --tmpfs /tmp:size=64m,mode=1777 \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
+  --stop-timeout 45 \
+  --log-opt max-size=10m \
+  --log-opt max-file=3 \
   --add-host host.docker.internal:host-gateway \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   --env-file observed.env \
   amtisolustion/observed:latest
 ```
 
-Open **http://localhost:3000**, or `http://YOUR_SERVER_IP:3000` from another machine.
-
-Environment settings can also be supplied directly with `-e`:
+You can also supply environment variables directly using `-e`:
 
 ```sh
-docker run -d \
-  --name observed \
-  --restart unless-stopped \
-  -p 3000:3000 \
+docker run -d --name observed --restart unless-stopped --init \
+  -p 127.0.0.1:3000:3000 \
   -e DATABASE_URL='postgresql://observed:YOUR_ENCODED_PASSWORD@db.example.com:5432/observed' \
   -e OBSERVE_SECRET_KEY='YOUR_32_BYTE_BASE64_KEY' \
   -e OBSERVE_TIMEZONE=Asia/Jakarta \
   amtisolustion/observed:latest
 ```
 
-Use your generated key in either example. Choose one method to create the container. To change environment values later, remove and recreate the application container with the updated settings. The database and its data remain on your PostgreSQL server.
+Choose one of these creation commands. `-e` overrides the same setting from `--env-file`. For another host port, use `-p 127.0.0.1:8003:3000`, for example. The container listens on port 3000.
 
-## Run with Docker Compose
+## Option 2: Docker Compose
 
-Create an empty folder for your installation. Choose **one** of the following configurations and create the files shown in that folder. Nothing needs to be downloaded from the application repository.
+Create an installation folder and save the following as `compose.yaml`. Everything needed is included below; no GitHub download or source checkout is required. The same file supports bundled or external PostgreSQL.
 
-### Option A: PostgreSQL included
-
-This starts Observed and PostgreSQL in separate containers. Database data is stored in a persistent Docker volume.
-
-**1. Create `.env`:**
-
-```dotenv
-OBSERVE_IMAGE=amtisolustion/observed:latest
-POSTGRES_DB=observed
-POSTGRES_USER=observed
-POSTGRES_PASSWORD=YOUR_DATABASE_PASSWORD
-POSTGRES_ADMIN_PASSWORD=YOUR_SEPARATE_ADMIN_PASSWORD
-OBSERVE_SECRET_KEY=YOUR_32_BYTE_BASE64_KEY
-OBSERVE_TIMEZONE=UTC
-OBSERVE_HTTP_PORT=3000
-OBSERVE_BIND_ADDRESS=0.0.0.0
-```
-
-Replace the three secret placeholders. Run `openssl rand -hex 32` separately for each database password and `openssl rand -base64 32` for the application key. Keep the application role named `observed`; the separate administrator role is `postgres`.
-
-**2. Create `init-database.sh`:**
-
-```sh
-#!/bin/sh
-set -eu
-
-# The app owns its database but cannot create roles/databases or act as a superuser.
-psql --set=ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-  --set=app_user="$OBSERVE_DB_USER" --set=app_password="$OBSERVE_DB_PASSWORD" --set=app_database="$OBSERVE_DB_NAME" <<'SQL'
-SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_user', :'app_password') \gexec
-SELECT format('ALTER DATABASE %I OWNER TO %I', :'app_database', :'app_user') \gexec
-SQL
-```
-
-This initializes a dedicated application account without PostgreSQL superuser permissions. It runs only when the database volume is first created.
-
-**3. Create `compose.yaml`:**
-
+<!-- compose-example:start -->
 ```yaml
 name: observed
 
 services:
   app:
     image: ${OBSERVE_IMAGE:-amtisolustion/observed:latest}
-    restart: unless-stopped
-    init: true
-    ports:
-      - '${OBSERVE_BIND_ADDRESS:-0.0.0.0}:${OBSERVE_HTTP_PORT:-3000}:3000'
-    environment:
-      POSTGRES_HOST: database
-      POSTGRES_PORT: '5432'
-      POSTGRES_DB: ${POSTGRES_DB:-observed}
-      POSTGRES_USER: ${POSTGRES_USER:-observed}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      OBSERVE_SECRET_KEY: ${OBSERVE_SECRET_KEY:?Set OBSERVE_SECRET_KEY in .env}
-      OBSERVE_TIMEZONE: ${OBSERVE_TIMEZONE:-UTC}
     depends_on:
       database:
         condition: service_healthy
+        required: false
+    init: true
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      DATABASE_URL_FILE: ${DATABASE_URL_FILE:-}
+      POSTGRES_HOST: ${POSTGRES_HOST:-database}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-observed}
+      POSTGRES_USER: ${POSTGRES_USER:-observed}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_PASSWORD_FILE: ${POSTGRES_PASSWORD_FILE:-}
+      OBSERVE_SECRET_KEY: ${OBSERVE_SECRET_KEY:-}
+      OBSERVE_SECRET_KEY_FILE: ${OBSERVE_SECRET_KEY_FILE:-}
+      OBSERVE_TIMEZONE: ${OBSERVE_TIMEZONE:-UTC}
+      OBSERVE_GOOGLE_ENABLED: ${OBSERVE_GOOGLE_ENABLED:-false}
+      OBSERVE_GOOGLE_CLIENT_ID: ${OBSERVE_GOOGLE_CLIENT_ID:-}
+      OBSERVE_GOOGLE_CLIENT_SECRET: ${OBSERVE_GOOGLE_CLIENT_SECRET:-}
+      OBSERVE_GOOGLE_CLIENT_SECRET_FILE: ${OBSERVE_GOOGLE_CLIENT_SECRET_FILE:-}
+      OBSERVE_MICROSOFT_ENABLED: ${OBSERVE_MICROSOFT_ENABLED:-false}
+      OBSERVE_MICROSOFT_CLIENT_ID: ${OBSERVE_MICROSOFT_CLIENT_ID:-}
+      OBSERVE_MICROSOFT_CLIENT_SECRET: ${OBSERVE_MICROSOFT_CLIENT_SECRET:-}
+      OBSERVE_MICROSOFT_CLIENT_SECRET_FILE: ${OBSERVE_MICROSOFT_CLIENT_SECRET_FILE:-}
+      OBSERVE_MICROSOFT_TENANT_ID: ${OBSERVE_MICROSOFT_TENANT_ID:-}
+      OBSERVE_OAUTH_ALLOW_SIGNUP: ${OBSERVE_OAUTH_ALLOW_SIGNUP:-false}
+    ports:
+      - '${OBSERVE_BIND_ADDRESS:-127.0.0.1}:${OBSERVE_HTTP_PORT:-3000}:3000'
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
 
   database:
+    profiles: [postgres]
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
       POSTGRES_DB: ${POSTGRES_DB:-observed}
-      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-}
       OBSERVE_DB_USER: ${POSTGRES_USER:-observed}
-      OBSERVE_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      OBSERVE_DB_PASSWORD: ${POSTGRES_PASSWORD:-}
       OBSERVE_DB_NAME: ${POSTGRES_DB:-observed}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./init-database.sh:/docker-entrypoint-initdb.d/observed.sh:ro
+    configs:
+      - source: database_init
+        target: /docker-entrypoint-initdb.d/observed.sh
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d "$$POSTGRES_DB"']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
 
 volumes:
   postgres_data:
-```
 
-**4. Start Observed:**
+configs:
+  database_init:
+    content: |
+      #!/bin/sh
+      set -eu
+
+      : "$${OBSERVE_DB_PASSWORD:?Set POSTGRES_PASSWORD for bundled PostgreSQL}"
+
+      # The app owns its database but cannot create roles/databases or act as a superuser.
+      psql --set=ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" \
+        --set=app_user="$$OBSERVE_DB_USER" --set=app_password="$$OBSERVE_DB_PASSWORD" --set=app_database="$$OBSERVE_DB_NAME" <<'SQL'
+      SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_user', :'app_password') \gexec
+      SELECT format('ALTER DATABASE %I OWNER TO %I', :'app_database', :'app_user') \gexec
+      SQL
+```
+<!-- compose-example:end -->
+
+Next, create `.env.docker` beside `compose.yaml` using **one** of the database configurations below. Replace all placeholder credentials before starting and protect the file:
 
 ```sh
-docker compose pull
-docker compose up -d --wait
+chmod 600 .env.docker
 ```
 
-Open **http://localhost:3000**, or use your server address and the port configured in `.env`.
+### PostgreSQL included
 
-### Option B: Existing PostgreSQL
-
-This starts only Observed and connects it to your existing database. Use this example instead of Option A.
-
-**1. Create `.env`:**
+Create `.env.docker` with:
 
 ```dotenv
+COMPOSE_PROJECT_NAME=observed
+COMPOSE_PROFILES=postgres
+OBSERVE_IMAGE=amtisolustion/observed:latest
+DATABASE_URL=
+POSTGRES_DB=observed
+POSTGRES_USER=observed
+POSTGRES_PASSWORD=YOUR_APPLICATION_DATABASE_PASSWORD
+POSTGRES_ADMIN_PASSWORD=YOUR_SEPARATE_DATABASE_ADMIN_PASSWORD
+OBSERVE_SECRET_KEY=YOUR_32_BYTE_BASE64_KEY
+OBSERVE_TIMEZONE=UTC
+OBSERVE_HTTP_PORT=3000
+OBSERVE_BIND_ADDRESS=127.0.0.1
+```
+
+Use different, randomly generated database passwords. You can generate each with `openssl rand -hex 32`. Generate the application key separately with `openssl rand -base64 32`.
+
+```sh
+docker compose --env-file .env.docker pull
+docker compose --env-file .env.docker up -d --wait
+```
+
+This starts Observed and PostgreSQL. Database data is stored in a named volume, and the application uses a dedicated database account without superuser privileges. PostgreSQL is reachable only inside the Compose network by default. Initialization runs only when the volume is first created.
+
+### Existing PostgreSQL
+
+For an external database, create `.env.docker` with `COMPOSE_PROFILES` empty and your connection URL:
+
+```dotenv
+COMPOSE_PROJECT_NAME=observed
+COMPOSE_PROFILES=
 OBSERVE_IMAGE=amtisolustion/observed:latest
 DATABASE_URL=postgresql://observed:YOUR_ENCODED_PASSWORD@db.example.com:5432/observed
 OBSERVE_SECRET_KEY=YOUR_32_BYTE_BASE64_KEY
 OBSERVE_TIMEZONE=UTC
 OBSERVE_HTTP_PORT=3000
-OBSERVE_BIND_ADDRESS=0.0.0.0
+OBSERVE_BIND_ADDRESS=127.0.0.1
 ```
 
-Replace the connection details and application key. For a new installation, generate a key with `openssl rand -base64 32`. When connecting to an existing Observed database, keep its existing key.
+Run the same `pull` and `up` commands. This starts only Observed; no PostgreSQL container is created. Compose may report the disabled optional database dependency; the external connection is used normally.
 
-**2. Create `compose.yaml`:**
+These examples describe new installations. Changing the database mode does not move existing data. For migration, back up and restore your database and retain its matching application key.
 
-```yaml
-name: observed
+### Environment settings in Compose
 
-services:
-  app:
-    image: ${OBSERVE_IMAGE:-amtisolustion/observed:latest}
-    restart: unless-stopped
-    init: true
-    env_file:
-      - .env
-    ports:
-      - '${OBSERVE_BIND_ADDRESS:-0.0.0.0}:${OBSERVE_HTTP_PORT:-3000}:3000'
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
-```
-
-**3. Start Observed:**
+The supplied Compose file maps settings from `.env.docker` or exported shell variables into the container. For another settings file, change `--env-file`. You may also edit `app.environment` in your own Compose file. Shell values override matching values in the interpolation file:
 
 ```sh
-docker compose pull
-docker compose up -d --wait
+OBSERVE_HTTP_PORT=8003 docker compose --env-file .env.docker up -d --wait
 ```
-
-No database container is started in this configuration.
 
 ## Configuration
 
 | Setting | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Connection URL for existing PostgreSQL |
-| `OBSERVE_SECRET_KEY` | Required application key; keep the same key for an existing installation |
-| `OBSERVE_TIMEZONE` | Display time zone, such as `UTC` or `Asia/Jakarta`; defaults to UTC |
-| `OBSERVE_IMAGE` | Image and version used by Docker Compose |
-| `OBSERVE_HTTP_PORT` | Host port used by Docker Compose; defaults to 3000 |
-| `OBSERVE_BIND_ADDRESS` | Host interface used by Compose; use `0.0.0.0` for remote access or `127.0.0.1` for local access |
+| `DATABASE_URL` | Connection URL for existing PostgreSQL; takes precedence over individual PostgreSQL fields |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Alternative database connection settings; also used for bundled PostgreSQL |
+| `OBSERVE_SECRET_KEY` | Required application key; keep it unchanged for an existing database |
+| `OBSERVE_TIMEZONE` | Display time zone; defaults to UTC, for example `Asia/Jakarta` |
+| `OBSERVE_IMAGE` | Image/version selected by the supplied Compose file |
+| `COMPOSE_PROFILES` | Set to `postgres` for bundled PostgreSQL, or leave empty for an external database |
+| `OBSERVE_HTTP_PORT`, `OBSERVE_BIND_ADDRESS` | Published port and interface for the supplied Compose file |
 
-For `docker run`, change `-p 3000:3000` to `-p 8003:3000`, for example, to use host port 8003. The application container listens on port 3000.
+The external database must already exist, and its account must be able to create and migrate Observed's tables. Percent-encode special characters in URL passwords. Follow your database provider's TLS requirements.
 
-Instead of `DATABASE_URL`, you may supply `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. The URL takes precedence when both are supplied. Use the database's network address rather than `localhost` inside the application container. For PostgreSQL on the Docker host, the `docker run` example provides `host.docker.internal`.
+Inside a container, `localhost` refers to that container. For a database on the Docker host, use `host.docker.internal`; the examples include its host mapping. For a separate database container, use a shared Docker network and its service/container name.
 
-The external database must already exist, and its account must be allowed to create and update Observed's tables. Percent-encode special characters in URL passwords and follow your database provider's connection requirements.
+### Google and Microsoft sign-in
 
-### Optional Google and Microsoft sign-in
-
-After creating the first administrator, you can enable Google or Microsoft sign-in. Add the relevant variables to `observed.env` for `docker run`, or `.env` for Compose Option B:
+Add the relevant settings to your environment file or pass them with `-e`:
 
 ```dotenv
 OBSERVE_GOOGLE_ENABLED=false
@@ -236,67 +259,72 @@ OBSERVE_MICROSOFT_TENANT_ID=
 OBSERVE_OAUTH_ALLOW_SIGNUP=false
 ```
 
-Set a provider's `ENABLED` value to `true` after entering its client credentials. Microsoft also needs your specific tenant ID. Set `OBSERVE_OAUTH_ALLOW_SIGNUP=true` if new provider users may create Viewer accounts; otherwise users must link the provider from their existing account's Profile.
+Set a provider's enabled value to `true` after entering its credentials. Microsoft also requires your specific tenant ID. New provider accounts are allowed only when `OBSERVE_OAUTH_ALLOW_SIGNUP=true`; existing accounts can link a provider from Profile.
 
-For Compose Option A, add the variables under `app.environment` too, for example:
-
-```yaml
-      OBSERVE_GOOGLE_ENABLED: ${OBSERVE_GOOGLE_ENABLED:-false}
-      OBSERVE_GOOGLE_CLIENT_ID: ${OBSERVE_GOOGLE_CLIENT_ID:-}
-      OBSERVE_GOOGLE_CLIENT_SECRET: ${OBSERVE_GOOGLE_CLIENT_SECRET:-}
-```
-
-Register the matching callback URL with your provider:
+Register the appropriate callback URL:
 
 - Google: `https://YOUR_DOMAIN/api/observe/auth/oauth/google/callback`
 - Microsoft: `https://YOUR_DOMAIN/api/observe/auth/oauth/microsoft/callback`
 
-Domains and HTTPS are configured through your external reverse proxy. Forward the public host and protocol so callbacks match the address users open in their browser.
+Your infrastructure must forward the public host and protocol so callbacks match the address users open.
 
 ## First sign-in
 
-Open the application address and create the first administrator account. There is no default username or password.
+Open **http://localhost:3000/sign-in**, or your configured address. Create the first administrator account; there is no default username or password. Setup cannot be repeated once completed.
 
-Add data sources in **Configuration**, then create your dashboards and alert rules. In-app notifications are automatic. Add an SMTP account if you want email notifications. InfluxDB is connected separately and is not included in the installation.
+Add data sources in **Configuration**, then create dashboards and alert rules. In-app notifications are automatic. Add an SMTP account for optional email delivery. InfluxDB is connected separately and is not included in this deployment.
 
-## Update
+## Check the deployment
 
-Back up your database and keep its matching `OBSERVE_SECRET_KEY` before updating. Choose the image version you want to install.
-
-For `docker run`, pull the image, stop and remove the application container, then run the same creation command with the new image version and the existing configuration:
+For Compose:
 
 ```sh
-docker pull amtisolustion/observed:latest
-docker stop observed
-docker rm observed
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs --tail=100 -f app
 ```
 
-For Compose, update `OBSERVE_IMAGE` in `.env`, then run `docker compose pull` and `docker compose up -d --wait` from your installation folder. Environment changes also require recreating the container; restarting alone does not apply new values.
-
-Do not change the application key or delete the PostgreSQL volume during an update. **`docker compose down --volumes` deletes the container database data.**
-
-## Check your installation
-
-For Compose, run these commands from the folder containing `compose.yaml`:
-
-```sh
-docker compose ps
-docker compose logs --tail=100 -f app
-```
-
-For `docker run`:
+For Docker run:
 
 ```sh
 docker ps --filter name=observed
 docker logs --tail=100 -f observed
 ```
 
-If the application cannot connect to PostgreSQL, check the database address, credentials, and network access. Inside a container, `localhost` points to that container. Keep your existing database credentials and application key when recreating containers.
+Readiness is available at `http://localhost:3000/api/health`. If the application cannot connect, check the database address, credentials, and network access.
 
-## Support
+## Backup and update
 
-For installation assistance, contact [AMTI](https://amti.co.id/).
+Back up PostgreSQL and preserve the matching `OBSERVE_SECRET_KEY` before updating. For bundled PostgreSQL, create a new backup file from your installation folder:
 
-## License
+```sh
+mkdir -p backups
+umask 077
+docker compose --env-file .env.docker exec -T database sh -c \
+  'exec pg_dump --format=custom --no-owner --no-acl --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"' \
+  > backups/observed-before-update.dump
+```
 
-Observed is proprietary software owned by AMTI. Use requires prior written permission from AMTI. The license is included in the application image.
+Use a new filename for each backup. Check that the command succeeded before relying on the dump. External databases should use your database provider's backup tools. Restore instructions are in the [backup guide](https://github.com/amti-solution/observed/blob/main/docs/operations/backup-and-recovery.md).
+
+For Compose, update `OBSERVE_IMAGE` in `.env.docker`, then run:
+
+```sh
+docker compose --env-file .env.docker pull
+docker compose --env-file .env.docker up -d --wait
+```
+
+For Docker run, pull the desired version, stop and remove the application container, then run its original creation command with the new image and existing environment file:
+
+```sh
+docker pull amtisolustion/observed:latest
+docker stop --time 45 observed
+docker rm observed
+```
+
+Environment changes also require recreating the container. Restarting alone does not apply them. Do not replace the application key or upgrade PostgreSQL's major version as part of a routine application update. **`docker compose down --volumes` deletes the bundled database data.**
+
+## Documentation and support
+
+See the [complete documentation](https://github.com/amti-solution/observed/tree/main/docs) for usage, administration, and development. For assistance, contact [AMTI](https://amti.co.id/).
+
+Observed is licensed under the Apache License 2.0. Copyright and attribution to AMTI are retained in LICENSE and NOTICE, which are included in the application image.

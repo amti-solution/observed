@@ -19,12 +19,12 @@
   "files": [
     {
       "path": "app/app.config.ts",
-      "lines": 49,
+      "lines": 187,
       "reachable": true
     },
     {
       "path": "app/app.vue",
-      "lines": 14,
+      "lines": 19,
       "reachable": true
     },
     {
@@ -34,27 +34,27 @@
     },
     {
       "path": "app/assets/styles/auth.css",
-      "lines": 93,
+      "lines": 302,
       "reachable": null
     },
     {
       "path": "app/assets/styles/base.css",
-      "lines": 31,
+      "lines": 49,
       "reachable": null
     },
     {
       "path": "app/assets/styles/tokens.css",
-      "lines": 140,
+      "lines": 208,
       "reachable": null
     },
     {
       "path": "app/assets/styles/visualizations.css",
-      "lines": 25,
+      "lines": 92,
       "reachable": null
     },
     {
       "path": "app/assets/styles/workspace.css",
-      "lines": 67,
+      "lines": 220,
       "reachable": null
     },
     {
@@ -64,7 +64,7 @@
     },
     {
       "path": "app/components/layout/WorkspaceHeader.vue",
-      "lines": 49,
+      "lines": 65,
       "reachable": true
     },
     {
@@ -74,17 +74,17 @@
     },
     {
       "path": "app/components/ui/ColorField.vue",
-      "lines": 37,
+      "lines": 41,
       "reachable": true
     },
     {
       "path": "app/components/ui/ConfirmDeleteDialog.vue",
-      "lines": 64,
+      "lines": 81,
       "reachable": true
     },
     {
       "path": "app/components/ui/ContentPanel.vue",
-      "lines": 26,
+      "lines": 31,
       "reachable": true
     },
     {
@@ -94,12 +94,12 @@
     },
     {
       "path": "app/components/ui/ContentToolbar.vue",
-      "lines": 37,
+      "lines": 42,
       "reachable": true
     },
     {
       "path": "app/components/ui/FormDialog.vue",
-      "lines": 47,
+      "lines": 53,
       "reachable": true
     },
     {
@@ -109,87 +109,87 @@
     },
     {
       "path": "app/components/ui/WorkspacePage.vue",
-      "lines": 31,
+      "lines": 37,
       "reachable": true
     },
     {
       "path": "app/core/composables/createFeatureContext.ts",
-      "lines": 17,
+      "lines": 23,
       "reachable": true
     },
     {
       "path": "app/core/composables/useAccessPermissions.ts",
-      "lines": 21,
+      "lines": 38,
       "reachable": true
     },
     {
       "path": "app/core/composables/useApi.ts",
-      "lines": 8,
+      "lines": 9,
       "reachable": true
     },
     {
       "path": "app/core/composables/useAppBreadcrumb.ts",
-      "lines": 35,
+      "lines": 68,
       "reachable": true
     },
     {
       "path": "app/core/composables/useAppNavigation.ts",
-      "lines": 21,
+      "lines": 53,
       "reachable": true
     },
     {
       "path": "app/core/composables/useAsyncAction.ts",
-      "lines": 15,
-      "reachable": true
-    },
-    {
-      "path": "app/core/composables/useNotifications.ts",
-      "lines": 52,
-      "reachable": true
-    },
-    {
-      "path": "app/core/composables/usePageSeo.ts",
-      "lines": 16,
-      "reachable": true
-    },
-    {
-      "path": "app/core/composables/useResourceCollection.ts",
-      "lines": 16,
-      "reachable": true
-    },
-    {
-      "path": "app/core/http/api-error.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "app/core/http/session-renewal.ts",
-      "lines": 16,
-      "reachable": true
-    },
-    {
-      "path": "app/core/http/workspace-api.ts",
       "lines": 27,
       "reachable": true
     },
     {
+      "path": "app/core/composables/useNotifications.ts",
+      "lines": 95,
+      "reachable": true
+    },
+    {
+      "path": "app/core/composables/usePageSeo.ts",
+      "lines": 19,
+      "reachable": true
+    },
+    {
+      "path": "app/core/composables/useResourceCollection.ts",
+      "lines": 30,
+      "reachable": true
+    },
+    {
+      "path": "app/core/http/api-error.ts",
+      "lines": 31,
+      "reachable": true
+    },
+    {
+      "path": "app/core/http/session-renewal.ts",
+      "lines": 26,
+      "reachable": true
+    },
+    {
+      "path": "app/core/http/workspace-api.ts",
+      "lines": 53,
+      "reachable": true
+    },
+    {
       "path": "app/core/utils/create-uuid.ts",
-      "lines": 8,
+      "lines": 9,
       "reachable": true
     },
     {
       "path": "app/core/utils/date-time.ts",
-      "lines": 20,
+      "lines": 42,
       "reachable": true
     },
     {
       "path": "app/core/utils/downloads.ts",
-      "lines": 20,
+      "lines": 31,
       "reachable": true
     },
     {
       "path": "app/error.vue",
-      "lines": 34,
+      "lines": 36,
       "reachable": true
     },
     {
@@ -199,12 +199,12 @@
     },
     {
       "path": "app/features/alerts/components/AlertRuleEditor.vue",
-      "lines": 203,
+      "lines": 237,
       "reachable": true
     },
     {
       "path": "app/features/alerts/components/AlertRuleSettings.vue",
-      "lines": 133,
+      "lines": 137,
       "reachable": true
     },
     {
@@ -214,202 +214,202 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 153,
+      "lines": 399,
       "reachable": true
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 204,
+      "lines": 295,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AccountMenu.vue",
-      "lines": 30,
+      "lines": 49,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthIllustration.vue",
-      "lines": 197,
+      "lines": 202,
       "reachable": true
     },
     {
       "path": "app/features/auth/components/AuthLayout.vue",
-      "lines": 59,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/components/AuthProviderButton.vue",
-      "lines": 66,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/components/ProfileSessions.vue",
-      "lines": 92,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/components/ResourcePermissionFields.vue",
-      "lines": 71,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/components/UserPermissionsEditor.vue",
-      "lines": 102,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/composables/useAuthentication.ts",
-      "lines": 51,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/composables/useProfile.ts",
-      "lines": 51,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/composables/useSignIn.ts",
-      "lines": 30,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/composables/useUsers.ts",
-      "lines": 65,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/views/ProfileView.vue",
-      "lines": 153,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/views/SignInView.vue",
-      "lines": 119,
-      "reachable": true
-    },
-    {
-      "path": "app/features/auth/views/UsersView.vue",
-      "lines": 182,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/components/DataSourceEditor.vue",
-      "lines": 120,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/components/SmtpAccountEditor.vue",
-      "lines": 136,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/components/SmtpAccounts.vue",
-      "lines": 121,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/composables/useConfiguration.ts",
-      "lines": 72,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/composables/useConfigurationResources.ts",
-      "lines": 7,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/composables/useDataSourceRequirement.ts",
-      "lines": 17,
-      "reachable": true
-    },
-    {
-      "path": "app/features/configuration/composables/useSmtpAccountsController.ts",
       "lines": 62,
       "reachable": true
     },
     {
-      "path": "app/features/configuration/views/ConfigurationView.vue",
+      "path": "app/features/auth/components/AuthProviderButton.vue",
+      "lines": 71,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/ProfileSessions.vue",
+      "lines": 106,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/ResourcePermissionFields.vue",
+      "lines": 114,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/UserPermissionsEditor.vue",
+      "lines": 131,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useAuthentication.ts",
+      "lines": 98,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useProfile.ts",
+      "lines": 133,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useSignIn.ts",
+      "lines": 63,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useUsers.ts",
+      "lines": 143,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/views/ProfileView.vue",
       "lines": 172,
       "reachable": true
     },
     {
-      "path": "app/features/dashboards/components/DashboardDiagnostics.vue",
-      "lines": 141,
+      "path": "app/features/auth/views/SignInView.vue",
+      "lines": 139,
       "reachable": true
     },
     {
-      "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
-      "lines": 147,
+      "path": "app/features/auth/views/UsersView.vue",
+      "lines": 240,
       "reachable": true
     },
     {
-      "path": "app/features/dashboards/components/DashboardGrid.vue",
-      "lines": 132,
+      "path": "app/features/configuration/components/DataSourceEditor.vue",
+      "lines": 127,
       "reachable": true
     },
     {
-      "path": "app/features/dashboards/components/DashboardImportDialog.vue",
+      "path": "app/features/configuration/components/SmtpAccountEditor.vue",
+      "lines": 160,
+      "reachable": true
+    },
+    {
+      "path": "app/features/configuration/components/SmtpAccounts.vue",
+      "lines": 144,
+      "reachable": true
+    },
+    {
+      "path": "app/features/configuration/composables/useConfiguration.ts",
+      "lines": 163,
+      "reachable": true
+    },
+    {
+      "path": "app/features/configuration/composables/useConfigurationResources.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "app/features/configuration/composables/useDataSourceRequirement.ts",
+      "lines": 35,
+      "reachable": true
+    },
+    {
+      "path": "app/features/configuration/composables/useSmtpAccountsController.ts",
       "lines": 142,
       "reachable": true
     },
     {
+      "path": "app/features/configuration/views/ConfigurationView.vue",
+      "lines": 201,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/components/DashboardDiagnostics.vue",
+      "lines": 176,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
+      "lines": 189,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/components/DashboardGrid.vue",
+      "lines": 185,
+      "reachable": true
+    },
+    {
+      "path": "app/features/dashboards/components/DashboardImportDialog.vue",
+      "lines": 164,
+      "reachable": true
+    },
+    {
       "path": "app/features/dashboards/components/DashboardImportSources.vue",
-      "lines": 119,
+      "lines": 145,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 149,
+      "lines": 269,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardPanelGrid.vue",
-      "lines": 123,
+      "lines": 239,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardSectionEditor.vue",
-      "lines": 64,
+      "lines": 67,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardSettingsDrawer.vue",
-      "lines": 281,
+      "lines": 325,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/DashboardVariables.vue",
-      "lines": 52,
+      "lines": 54,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/components/NewDashboardMenu.vue",
-      "lines": 26,
+      "lines": 40,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 103,
+      "lines": 296,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardImport.ts",
-      "lines": 122,
+      "lines": 271,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardKiosk.ts",
-      "lines": 17,
+      "lines": 37,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 93,
+      "lines": 217,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardPanelEditing.ts",
-      "lines": 69,
+      "lines": 150,
       "reachable": true
     },
     {
@@ -419,62 +419,62 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSections.ts",
-      "lines": 64,
+      "lines": 116,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardSettings.ts",
-      "lines": 66,
+      "lines": 143,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardTimeState.ts",
-      "lines": 68,
+      "lines": 152,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/composables/useDashboardVariables.ts",
-      "lines": 82,
+      "lines": 124,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 117,
+      "lines": 175,
       "reachable": true
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 222,
+      "lines": 277,
       "reachable": true
     },
     {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
-      "lines": 121,
+      "lines": 133,
       "reachable": true
     },
     {
       "path": "app/features/notifications/composables/useAlertNotifications.ts",
-      "lines": 16,
+      "lines": 30,
       "reachable": true
     },
     {
       "path": "app/features/notifications/utils/notification-stream.ts",
-      "lines": 60,
+      "lines": 113,
       "reachable": true
     },
     {
       "path": "app/features/overview/components/OverviewDashboardLink.vue",
-      "lines": 39,
+      "lines": 40,
       "reachable": true
     },
     {
       "path": "app/features/overview/composables/useOverview.ts",
-      "lines": 49,
+      "lines": 188,
       "reachable": true
     },
     {
       "path": "app/features/overview/views/OverviewView.vue",
-      "lines": 264,
+      "lines": 308,
       "reachable": true
     },
     {
@@ -494,32 +494,32 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 160,
+      "lines": 186,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
-      "lines": 236,
+      "lines": 256,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelImage.vue",
-      "lines": 36,
+      "lines": 43,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelImageOptions.vue",
-      "lines": 126,
+      "lines": 147,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelNumberField.vue",
-      "lines": 24,
+      "lines": 34,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelPaletteOptions.vue",
-      "lines": 56,
+      "lines": 61,
       "reachable": true
     },
     {
@@ -529,102 +529,102 @@
     },
     {
       "path": "app/features/panels/components/PanelThresholdOptions.vue",
-      "lines": 89,
+      "lines": 98,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelUnitField.vue",
-      "lines": 34,
+      "lines": 36,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelValueMappings.vue",
-      "lines": 143,
+      "lines": 186,
       "reachable": true
     },
     {
       "path": "app/features/panels/composables/usePanelEditor.ts",
-      "lines": 123,
+      "lines": 234,
       "reachable": true
     },
     {
       "path": "app/features/panels/infrastructure/panel-image-file.ts",
-      "lines": 24,
+      "lines": 43,
       "reachable": true
     },
     {
       "path": "app/features/panels/utils/panel-options.ts",
-      "lines": 47,
+      "lines": 197,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryChart.vue",
-      "lines": 178,
+      "lines": 254,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryEditor.vue",
-      "lines": 194,
+      "lines": 212,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 80,
+      "lines": 86,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 261,
+      "lines": 345,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryWorkbench.vue",
-      "lines": 89,
-      "reachable": true
-    },
-    {
-      "path": "app/features/queries/components/TimeRangePicker.vue",
-      "lines": 125,
-      "reachable": true
-    },
-    {
-      "path": "app/features/queries/composables/useQueryBuilder.ts",
       "lines": 101,
       "reachable": true
     },
     {
+      "path": "app/features/queries/components/TimeRangePicker.vue",
+      "lines": 144,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/composables/useQueryBuilder.ts",
+      "lines": 205,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/composables/useQueryExecution.ts",
-      "lines": 6,
+      "lines": 12,
       "reachable": true
     },
     {
       "path": "app/features/queries/composables/useQueryRunner.ts",
-      "lines": 27,
+      "lines": 38,
       "reachable": true
     },
     {
       "path": "app/features/queries/domain/query-result.ts",
-      "lines": 4,
+      "lines": 7,
       "reachable": true
     },
     {
       "path": "app/features/queries/utils/chart-curves.ts",
-      "lines": 23,
-      "reachable": true
-    },
-    {
-      "path": "app/features/queries/utils/chart-definition.ts",
-      "lines": 72,
-      "reachable": true
-    },
-    {
-      "path": "app/features/queries/utils/query-runner.ts",
       "lines": 39,
       "reachable": true
     },
     {
+      "path": "app/features/queries/utils/chart-definition.ts",
+      "lines": 267,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/utils/query-runner.ts",
+      "lines": 67,
+      "reachable": true
+    },
+    {
       "path": "app/features/queries/utils/visualization.ts",
-      "lines": 189,
+      "lines": 515,
       "reachable": true
     },
     {
@@ -634,7 +634,7 @@
     },
     {
       "path": "app/middleware/auth.global.ts",
-      "lines": 20,
+      "lines": 70,
       "reachable": true
     },
     {
@@ -649,7 +649,7 @@
     },
     {
       "path": "app/pages/dashboards/[id].vue",
-      "lines": 7,
+      "lines": 10,
       "reachable": true
     },
     {
@@ -659,7 +659,7 @@
     },
     {
       "path": "app/pages/index.vue",
-      "lines": 7,
+      "lines": 10,
       "reachable": true
     },
     {
@@ -679,7 +679,7 @@
     },
     {
       "path": "app/plugins/alert-notifications.client.ts",
-      "lines": 52,
+      "lines": 119,
       "reachable": true
     },
     {
@@ -689,17 +689,17 @@
     },
     {
       "path": "app/plugins/workspace-api.client.ts",
-      "lines": 17,
+      "lines": 32,
       "reachable": true
     },
     {
       "path": "server/api/health.get.ts",
-      "lines": 13,
+      "lines": 19,
       "reachable": true
     },
     {
       "path": "server/api/observe/alert-rules/[id].delete.ts",
-      "lines": 10,
+      "lines": 11,
       "reachable": true
     },
     {
@@ -709,32 +709,32 @@
     },
     {
       "path": "server/api/observe/alert-rules/[id].put.ts",
-      "lines": 9,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/alert-rules/[id]/evaluate.post.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/alert-rules/index.get.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/alert-rules/index.post.ts",
       "lines": 10,
       "reachable": true
     },
     {
+      "path": "server/api/observe/alert-rules/[id]/evaluate.post.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-rules/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/alert-rules/index.post.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
       "path": "server/api/observe/alert-rules/preview.post.ts",
-      "lines": 9,
+      "lines": 10,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/config.get.ts",
-      "lines": 8,
+      "lines": 9,
       "reachable": true
     },
     {
@@ -744,147 +744,147 @@
     },
     {
       "path": "server/api/observe/auth/notification-preferences.put.ts",
-      "lines": 7,
+      "lines": 12,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/oauth/[provider]/callback.get.ts",
-      "lines": 30,
+      "lines": 67,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/oauth/[provider]/index.get.ts",
-      "lines": 16,
+      "lines": 40,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/profile.put.ts",
-      "lines": 12,
+      "lines": 16,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/providers.get.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/refresh.post.ts",
-      "lines": 12,
+      "lines": 18,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/session.get.ts",
-      "lines": 16,
+      "lines": 27,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/sessions.delete.ts",
-      "lines": 13,
+      "lines": 17,
       "reachable": true
     },
     {
       "path": "server/api/observe/auth/sessions.get.ts",
-      "lines": 8,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/setup.post.ts",
-      "lines": 12,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/sign-in.post.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/sign-out.post.ts",
-      "lines": 16,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/auth/time-zone.get.ts",
-      "lines": 6,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/[id].delete.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/index.get.ts",
-      "lines": 12,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-folders/index.post.ts",
-      "lines": 6,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-imports/check.post.ts",
-      "lines": 6,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboard-imports/preview.post.ts",
-      "lines": 6,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].delete.ts",
-      "lines": 10,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].get.ts",
-      "lines": 5,
-      "reachable": true
-    },
-    {
-      "path": "server/api/observe/dashboards/[id].put.ts",
       "lines": 9,
       "reachable": true
     },
     {
-      "path": "server/api/observe/dashboards/[id]/diagnostics.post.ts",
-      "lines": 5,
+      "path": "server/api/observe/auth/setup.post.ts",
+      "lines": 16,
       "reachable": true
     },
     {
-      "path": "server/api/observe/dashboards/[id]/restore-import.post.ts",
-      "lines": 6,
+      "path": "server/api/observe/auth/sign-in.post.ts",
+      "lines": 19,
       "reachable": true
     },
     {
-      "path": "server/api/observe/dashboards/[id]/versions.get.ts",
-      "lines": 5,
+      "path": "server/api/observe/auth/sign-out.post.ts",
+      "lines": 24,
       "reachable": true
     },
     {
-      "path": "server/api/observe/dashboards/index.get.ts",
-      "lines": 5,
+      "path": "server/api/observe/auth/time-zone.get.ts",
+      "lines": 7,
       "reachable": true
     },
     {
-      "path": "server/api/observe/dashboards/index.post.ts",
+      "path": "server/api/observe/dashboard-folders/[id].delete.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboard-folders/index.get.ts",
+      "lines": 20,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboard-folders/index.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboard-imports/check.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboard-imports/preview.post.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/[id].delete.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/[id].get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/[id].put.ts",
       "lines": 10,
       "reachable": true
     },
     {
+      "path": "server/api/observe/dashboards/[id]/diagnostics.post.ts",
+      "lines": 9,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/[id]/restore-import.post.ts",
+      "lines": 17,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/[id]/versions.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/dashboards/index.post.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
       "path": "server/api/observe/data-sources/[id].delete.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
       "path": "server/api/observe/data-sources/[id].put.ts",
-      "lines": 6,
+      "lines": 11,
       "reachable": true
     },
     {
       "path": "server/api/observe/data-sources/[id]/test.post.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
@@ -894,42 +894,42 @@
     },
     {
       "path": "server/api/observe/data-sources/index.post.ts",
-      "lines": 6,
+      "lines": 8,
       "reachable": true
     },
     {
       "path": "server/api/observe/notifications/index.get.ts",
-      "lines": 11,
+      "lines": 21,
       "reachable": true
     },
     {
       "path": "server/api/observe/notifications/read.post.ts",
-      "lines": 10,
+      "lines": 14,
       "reachable": true
     },
     {
       "path": "server/api/observe/notifications/stream.get.ts",
-      "lines": 23,
+      "lines": 38,
       "reachable": true
     },
     {
       "path": "server/api/observe/queries/index.post.ts",
-      "lines": 6,
+      "lines": 8,
       "reachable": true
     },
     {
       "path": "server/api/observe/smtp-accounts/[id].delete.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
       "path": "server/api/observe/smtp-accounts/[id].put.ts",
-      "lines": 6,
+      "lines": 8,
       "reachable": true
     },
     {
       "path": "server/api/observe/smtp-accounts/[id]/test.post.ts",
-      "lines": 8,
+      "lines": 9,
       "reachable": true
     },
     {
@@ -939,22 +939,22 @@
     },
     {
       "path": "server/api/observe/smtp-accounts/index.post.ts",
-      "lines": 6,
+      "lines": 8,
       "reachable": true
     },
     {
       "path": "server/api/observe/smtp-accounts/options.get.ts",
-      "lines": 12,
+      "lines": 29,
       "reachable": true
     },
     {
       "path": "server/api/observe/users/[id].delete.ts",
-      "lines": 9,
+      "lines": 10,
       "reachable": true
     },
     {
       "path": "server/api/observe/users/[id].put.ts",
-      "lines": 7,
+      "lines": 13,
       "reachable": true
     },
     {
@@ -964,7 +964,7 @@
     },
     {
       "path": "server/api/observe/users/[id]/permissions.put.ts",
-      "lines": 6,
+      "lines": 11,
       "reachable": true
     },
     {
@@ -974,22 +974,22 @@
     },
     {
       "path": "server/api/observe/users/index.post.ts",
-      "lines": 7,
+      "lines": 12,
       "reachable": true
     },
     {
       "path": "server/api/observe/variables/resolve.post.ts",
-      "lines": 6,
+      "lines": 8,
       "reachable": true
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 14,
+      "lines": 49,
       "reachable": true
     },
     {
       "path": "server/bootstrap/resources.ts",
-      "lines": 26,
+      "lines": 27,
       "reachable": true
     },
     {
@@ -999,147 +999,147 @@
     },
     {
       "path": "server/bootstrap/workspace.ts",
-      "lines": 54,
+      "lines": 96,
       "reachable": true
     },
     {
       "path": "server/domain/ports.ts",
-      "lines": 20,
-      "reachable": true
-    },
-    {
-      "path": "server/domain/resource-repository.ts",
-      "lines": 26,
-      "reachable": true
-    },
-    {
-      "path": "server/domain/resources.ts",
-      "lines": 18,
-      "reachable": true
-    },
-    {
-      "path": "server/domain/workspace-error.ts",
-      "lines": 21,
-      "reachable": true
-    },
-    {
-      "path": "server/features/alerts/application/alert-email-delivery.ts",
-      "lines": 26,
-      "reachable": true
-    },
-    {
-      "path": "server/features/alerts/application/alert-email-template.ts",
-      "lines": 102,
-      "reachable": true
-    },
-    {
-      "path": "server/features/alerts/application/alert-scheduler.ts",
-      "lines": 31,
-      "reachable": true
-    },
-    {
-      "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 107,
-      "reachable": true
-    },
-    {
-      "path": "server/features/alerts/application/evaluate-threshold.ts",
       "lines": 49,
       "reachable": true
     },
     {
-      "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 40,
+      "path": "server/domain/resource-repository.ts",
+      "lines": 45,
       "reachable": true
     },
     {
-      "path": "server/features/auth/application/auth.service.ts",
-      "lines": 112,
+      "path": "server/domain/resources.ts",
+      "lines": 25,
       "reachable": true
     },
     {
-      "path": "server/features/auth/domain/access-policy.ts",
-      "lines": 20,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/domain/authentication.ports.ts",
-      "lines": 29,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/infrastructure/authentication.repository.ts",
-      "lines": 176,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/infrastructure/jwt-access-tokens.ts",
+      "path": "server/domain/workspace-error.ts",
       "lines": 23,
       "reachable": true
     },
     {
+      "path": "server/features/alerts/application/alert-email-delivery.ts",
+      "lines": 63,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert-email-template.ts",
+      "lines": 140,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert-scheduler.ts",
+      "lines": 47,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/alert.service.ts",
+      "lines": 237,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/evaluate-threshold.ts",
+      "lines": 104,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/format-alert-notification.ts",
+      "lines": 95,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/application/auth.service.ts",
+      "lines": 273,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/domain/access-policy.ts",
+      "lines": 64,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/domain/authentication.ports.ts",
+      "lines": 77,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/infrastructure/authentication.repository.ts",
+      "lines": 457,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/infrastructure/jwt-access-tokens.ts",
+      "lines": 49,
+      "reachable": true
+    },
+    {
       "path": "server/features/auth/infrastructure/oidc-providers.ts",
-      "lines": 68,
+      "lines": 156,
       "reachable": true
     },
     {
       "path": "server/features/auth/infrastructure/scrypt-password-hasher.ts",
-      "lines": 24,
+      "lines": 46,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/application/dashboard-diagnostics.ts",
-      "lines": 40,
+      "lines": 108,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/application/dashboard.service.ts",
-      "lines": 83,
+      "lines": 212,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/infrastructure/dashboard-json-importer.ts",
-      "lines": 168,
+      "lines": 385,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/infrastructure/grafana-appearance.ts",
-      "lines": 126,
+      "lines": 307,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/infrastructure/grafana-query.ts",
-      "lines": 51,
+      "lines": 129,
       "reachable": true
     },
     {
       "path": "server/features/dashboards/infrastructure/grafana-value-mappings.ts",
-      "lines": 48,
+      "lines": 130,
       "reachable": true
     },
     {
       "path": "server/features/data-sources/application/data-source.service.ts",
-      "lines": 60,
+      "lines": 96,
       "reachable": true
     },
     {
       "path": "server/features/email/application/smtp-account.service.ts",
-      "lines": 42,
+      "lines": 85,
       "reachable": true
     },
     {
       "path": "server/features/email/infrastructure/smtp-gateway.ts",
-      "lines": 37,
+      "lines": 80,
       "reachable": true
     },
     {
       "path": "server/features/health/application/health.service.ts",
-      "lines": 11,
+      "lines": 14,
       "reachable": true
     },
     {
       "path": "server/features/notifications/application/notification.service.ts",
-      "lines": 16,
+      "lines": 27,
       "reachable": true
     },
     {
@@ -1149,72 +1149,72 @@
     },
     {
       "path": "server/features/notifications/infrastructure/notification.repository.ts",
-      "lines": 43,
+      "lines": 68,
       "reachable": true
     },
     {
       "path": "server/features/permissions/application/permission.service.ts",
-      "lines": 69,
+      "lines": 149,
       "reachable": true
     },
     {
       "path": "server/features/permissions/domain/permission.repository.ts",
-      "lines": 7,
+      "lines": 10,
       "reachable": true
     },
     {
       "path": "server/features/permissions/infrastructure/permission.repository.ts",
-      "lines": 38,
+      "lines": 91,
       "reachable": true
     },
     {
       "path": "server/features/queries/application/variable-resolver.ts",
-      "lines": 85,
+      "lines": 193,
       "reachable": true
     },
     {
       "path": "server/features/queries/domain/read-only-influxql.ts",
-      "lines": 47,
+      "lines": 74,
       "reachable": true
     },
     {
       "path": "server/features/queries/infrastructure/influx-client.ts",
-      "lines": 140,
+      "lines": 262,
       "reachable": true
     },
     {
       "path": "server/http/authentication.ts",
-      "lines": 35,
+      "lines": 92,
       "reachable": true
     },
     {
       "path": "server/http/event-stream.ts",
-      "lines": 58,
+      "lines": 88,
       "reachable": true
     },
     {
       "path": "server/http/request-validation.ts",
-      "lines": 45,
+      "lines": 78,
       "reachable": true
     },
     {
       "path": "server/http/workspace-handler.ts",
-      "lines": 21,
-      "reachable": true
-    },
-    {
-      "path": "server/middleware/authorization.ts",
       "lines": 27,
       "reachable": true
     },
     {
+      "path": "server/middleware/authorization.ts",
+      "lines": 55,
+      "reachable": true
+    },
+    {
       "path": "server/platform/database/database-error.ts",
-      "lines": 12,
+      "lines": 45,
       "reachable": true
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 113,
+      "lines": 160,
       "reachable": true
     },
     {
@@ -1249,22 +1249,22 @@
     },
     {
       "path": "server/platform/database/repositories/alert.repository.ts",
-      "lines": 33,
+      "lines": 73,
       "reachable": true
     },
     {
       "path": "server/platform/database/repositories/dashboard.repository.ts",
-      "lines": 30,
+      "lines": 81,
       "reachable": true
     },
     {
       "path": "server/platform/database/repositories/resource-store.ts",
-      "lines": 115,
+      "lines": 234,
       "reachable": true
     },
     {
       "path": "server/platform/database/resource-mapping.ts",
-      "lines": 49,
+      "lines": 187,
       "reachable": true
     },
     {
@@ -1274,12 +1274,12 @@
     },
     {
       "path": "server/platform/http/remote-transport.ts",
-      "lines": 49,
+      "lines": 95,
       "reachable": true
     },
     {
       "path": "server/platform/security/credential-vault.ts",
-      "lines": 30,
+      "lines": 42,
       "reachable": true
     },
     {
@@ -1289,87 +1289,87 @@
     },
     {
       "path": "server/plugins/alert-scheduler.ts",
-      "lines": 14,
+      "lines": 18,
       "reachable": true
     },
     {
       "path": "shared/config/product.ts",
-      "lines": 17,
+      "lines": 18,
       "reachable": true
     },
     {
       "path": "shared/domain/alert-rule.ts",
-      "lines": 40,
+      "lines": 76,
       "reachable": true
     },
     {
       "path": "shared/domain/auth.ts",
-      "lines": 25,
+      "lines": 57,
       "reachable": true
     },
     {
       "path": "shared/domain/common.ts",
-      "lines": 8,
+      "lines": 14,
       "reachable": true
     },
     {
       "path": "shared/domain/dashboard-refresh.ts",
-      "lines": 41,
+      "lines": 100,
       "reachable": true
     },
     {
       "path": "shared/domain/dashboard.ts",
-      "lines": 55,
+      "lines": 132,
       "reachable": true
     },
     {
       "path": "shared/domain/data-source.ts",
-      "lines": 27,
+      "lines": 45,
       "reachable": true
     },
     {
       "path": "shared/domain/notification.ts",
-      "lines": 23,
-      "reachable": true
-    },
-    {
-      "path": "shared/domain/panel-image.ts",
-      "lines": 39,
-      "reachable": true
-    },
-    {
-      "path": "shared/domain/panel.ts",
-      "lines": 107,
-      "reachable": true
-    },
-    {
-      "path": "shared/domain/permissions.ts",
-      "lines": 44,
-      "reachable": true
-    },
-    {
-      "path": "shared/domain/query-builder.ts",
       "lines": 34,
       "reachable": true
     },
     {
+      "path": "shared/domain/panel-image.ts",
+      "lines": 77,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/panel.ts",
+      "lines": 208,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/permissions.ts",
+      "lines": 112,
+      "reachable": true
+    },
+    {
+      "path": "shared/domain/query-builder.ts",
+      "lines": 75,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/query.ts",
-      "lines": 47,
+      "lines": 84,
       "reachable": true
     },
     {
       "path": "shared/domain/smtp-account.ts",
-      "lines": 17,
+      "lines": 40,
       "reachable": true
     },
     {
       "path": "shared/domain/value-mapping.ts",
-      "lines": 15,
+      "lines": 38,
       "reachable": true
     },
     {
       "path": "shared/domain/variable.ts",
-      "lines": 45,
+      "lines": 69,
       "reachable": true
     },
     {
@@ -1379,42 +1379,42 @@
     },
     {
       "path": "shared/utils/dashboard-layout.ts",
-      "lines": 103,
+      "lines": 222,
       "reachable": true
     },
     {
       "path": "shared/utils/dashboard-source-mapping.ts",
-      "lines": 75,
+      "lines": 167,
       "reachable": true
     },
     {
       "path": "shared/utils/dashboard-variables.ts",
-      "lines": 30,
+      "lines": 67,
       "reachable": true
     },
     {
       "path": "shared/utils/grid-layout.ts",
-      "lines": 21,
+      "lines": 46,
       "reachable": true
     },
     {
       "path": "shared/utils/import-appearance.ts",
-      "lines": 21,
+      "lines": 76,
       "reachable": true
     },
     {
       "path": "shared/utils/query-interpolation.ts",
-      "lines": 125,
+      "lines": 228,
       "reachable": true
     },
     {
       "path": "shared/utils/time-zone.ts",
-      "lines": 28,
+      "lines": 56,
       "reachable": true
     },
     {
       "path": "shared/utils/value-mappings.ts",
-      "lines": 10,
+      "lines": 29,
       "reachable": true
     }
   ]
