@@ -62,13 +62,28 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Verify code and documentation
         run: |
+          bun run audit:dependencies
           bun run format:check
           bun run lint
           bun run typecheck
           bun run test
           bun run docs:check
+      - name: Build verification image
+        run: docker build --pull --no-cache-filter runtime --tag observed:release-check .
       - name: Test Docker database modes
+        env:
+          DOCKER_TEST_IMAGE: observed:release-check
         run: bun run test:docker
+      - name: Audit runtime image advisories
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: observed:release-check
+          scanners: vuln
+          format: table
+          exit-code: '1'
+          ignore-unfixed: false
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
 
   publish:
     needs: verify
@@ -98,6 +113,7 @@ jobs:
           labels: |
             org.opencontainers.image.version=${{ needs.verify.outputs.version }}
             org.opencontainers.image.revision=${{ needs.verify.outputs.revision }}
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Update stable latest tag

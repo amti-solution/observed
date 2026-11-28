@@ -11,7 +11,9 @@ COPY . .
 ENV NUXT_TELEMETRY_DISABLED=1
 RUN bun run --bun build
 
-FROM oven/bun:${BUN_VERSION}-slim AS runtime
+FROM oven/bun:${BUN_VERSION}-alpine AS runtime
+# Apply available distribution security fixes before dropping runtime privileges.
+RUN apk upgrade --no-cache
 WORKDIR /app
 LABEL org.opencontainers.image.title="Observed" \
       org.opencontainers.image.description="Structural health monitoring dashboards and sensor alerts" \
