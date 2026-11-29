@@ -98,3 +98,13 @@ Avoid editing the same dashboard in several tabs or with several people at once.
 ## Present a dashboard on a display
 
 Set a suitable time range and refresh interval, then enter kiosk. Keep the display signed in using an account with only the required access. Kiosk changes presentation; it does not bypass sign-in or grant public access. Use **Exit kiosk** in its toolbar to return to the normal application.
+
+## Save a visual snapshot
+
+Open **Dashboard actions → Save as → PNG** or **SVG** to download the current dashboard view. For one panel, open its three-dot menu and choose **Save as**. This is available to readers as well as editors; it does not change the saved dashboard or run new metric queries. There is no row export action.
+
+A snapshot freezes the displayed values, colors, units, legends, tables, current variables, and layout. The dashboard image includes its title and time controls, without the global application header/sidebar or editing actions. Collapsed rows stay collapsed; expand them before exporting if you want their panels included. Scrollable tables and legends preserve the currently visible portion. Mobile exports use the mobile layout. Draft changes appear as currently rendered, even before saving.
+
+PNG is a raster image. SVG is a self-contained browser-renderable snapshot containing embedded HTML, fonts, and images; it is not a live dashboard or a chart-only vector/data export. Some document editors do not support SVG `foreignObject`; use PNG in those applications. Filenames include the capture time. Neither format updates when readings change. Use JSON export to reuse configuration or CSV from the inspector for query values.
+
+Wait for queries to finish before exporting. Very large dashboards may exceed browser image limits; export individual panels or reduce the layout. Uploaded images are included. Linked images must permit browser cross-origin access to be embedded; if one cannot be included, the export reports an error instead of silently omitting it. Review snapshots before sharing because they contain the values and labels visible to your account.

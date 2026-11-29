@@ -81,3 +81,9 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 ## Production build pipeline
 
 Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
+
+
+## Visual dashboard snapshots
+
+The dashboard snapshot composable presents PNG/SVG actions to permitted readers. Its browser adapter synchronously clones rendered DOM text, values, computed appearance, and scroll offsets before asynchronous asset embedding. It neither requests new readings nor saves a dashboard revision. Captures exclude the application shell and editing controls; collapsed rows and the current responsive layout are preserved. PNG uses a bounded-resolution canvas; SVG contains a self-contained HTML foreignObject, so PNG is preferable for editors without foreignObject support. Linked images require browser CORS access and are read with a size/timeout limit; no server image proxy is added. Temporary capture DOM is removed on success or failure.
+

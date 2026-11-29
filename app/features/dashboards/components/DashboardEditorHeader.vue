@@ -22,6 +22,10 @@ const {
   healthOpen,
   exportDashboard
 } = useDashboardEditor()
+const snapshot = useDashboardSnapshot(
+  () => document.querySelector<HTMLElement>('[data-dashboard-snapshot]'),
+  () => draft.value.name
+)
 const addItems = computed(() => [
   {
     label: 'Add panel',
@@ -36,7 +40,8 @@ const addItems = computed(() => [
     onSelect: () => editSection()
   }
 ])
-const editItems = [
+const editItems = computed(() => [
+  [snapshot.menu.value],
   [
     {
       label: 'Compact layout',
@@ -51,7 +56,7 @@ const editItems = [
       onSelect: openSettings
     }
   ]
-]
+])
 </script>
 
 <template>
@@ -73,6 +78,7 @@ const editItems = [
     </template>
     <div
       v-if="editing && !kiosk"
+      data-snapshot-ignore
       class="dashboard-primary-controls dashboard-editing-controls flex shrink-none items-center gap-space-sm"
     >
       <UDropdownMenu
@@ -123,6 +129,7 @@ const editItems = [
     </div>
     <div
       v-else
+      data-snapshot-ignore
       class="dashboard-primary-controls flex shrink-none items-center gap-space-sm"
     >
       <UButton
@@ -150,7 +157,7 @@ const editItems = [
       <UDropdownMenu
         v-if="!kiosk"
         :content="{ align: 'end' }"
-        :items="[...(canWrite ? [{ label: 'Dashboard settings', icon: 'i-lucide-settings', onSelect: openSettings }] : []), { label: 'Check panel data', icon: 'i-lucide-stethoscope', onSelect: () => healthOpen = true }, { label: 'Export JSON', icon: 'i-lucide-download', onSelect: exportDashboard }]"
+        :items="[...(canWrite ? [{ label: 'Dashboard settings', icon: 'i-lucide-settings', onSelect: openSettings }] : []), { label: 'Check panel data', icon: 'i-lucide-stethoscope', onSelect: () => healthOpen = true }, { label: 'Export JSON', icon: 'i-lucide-download', onSelect: exportDashboard }, snapshot.menu.value]"
       >
         <UButton
           size="sm"

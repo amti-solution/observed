@@ -26,6 +26,13 @@ const emit = defineEmits<{
   move: [sectionId: string | null]
 }>()
 const { results, failures, loading, run } = useQueryRunner()
+const snapshot = useDashboardSnapshot(
+  () =>
+    document.querySelector<HTMLElement>(
+      '[data-panel-snapshot="' + CSS.escape(props.panel.id) + '"]'
+    ),
+  () => props.panel.title
+)
 const inspector = ref(false)
 const { data: sources } = useDataSources()
 const effectiveSourceId = computed(() => panelDataSourceId(props.panel, props.variables))
@@ -64,6 +71,7 @@ const appearance = computed(() =>
     : undefined
 )
 const menu = computed(() => [
+  [snapshot.menu.value],
   [
     ...(canWrite.value
       ? [
@@ -167,12 +175,15 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
 <template>
   <UCard
     :as="'section'"
+    :data-panel-snapshot="panel.id"
+    :data-snapshot-loading="loading"
     :ui="{ root: 'panel-surface relative', header: 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg', body: 'panel-body px-space-md pt-space-xs pb-space-md sm:px-space-md sm:pt-space-xs sm:pb-space-md' }"
   >
     <template #header>
       <div class="flex min-w-none items-center gap-space-sm">
         <UIcon
           v-if="editing && draggable !== false"
+          data-snapshot-ignore
           name="i-lucide-grip-vertical"
           class="size-icon-xs shrink-none text-dimmed"
         />
@@ -192,14 +203,17 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
           />
         </UTooltip>
       </div>
-      <div class="absolute top-space-xs right-space-xs flex shrink-none items-center">
+      <div
+        data-snapshot-ignore
+        class="absolute top-space-xs right-space-xs flex shrink-none items-center"
+      >
         <UIcon
           v-if="loading"
           name="i-lucide-loader-circle"
           class="mr-space-sm size-icon-xs animate-spin text-muted"
         />
         <UDropdownMenu
-          v-if="!kiosk && (canWrite || panelUsesQueries(panel.type))"
+          v-if="!kiosk"
           :items="menu"
           :content="{ align: 'end' }"
         >
