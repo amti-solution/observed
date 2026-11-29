@@ -2,11 +2,19 @@
 
 ## Authentication
 
-Passwords use scrypt hashes. HS256 access JWTs last 10 minutes and bind to sessions; each authenticated request checks current database account/session state. The signing key is derived from the application key with usage separation. Random refresh tokens are stored as SHA-256 hashes, rotate on refresh, and revoke their session on replay. Sessions have an absolute 30-day lifetime.
+Passwords use scrypt hashes. HS256 access JWTs last 10 minutes and bind to sessions; each authenticated request checks current database account/session state. The signing key is derived from the application key with usage separation. Random refresh tokens are stored as SHA-256 hashes, rotate on refresh, and revoke their session on replay. Sessions have an absolute 30-day lifetime. Local password sign-in defaults to non-persistent browser-session cookies; Remember me opts into persistent cookies. The preference is stored on the database session and MFA challenge, retained on refresh, and cannot be selected by the MFA verification payload. Session-cookie removal depends on browser shutdown/session-restore behavior; it is not server-side revocation. Existing sessions and provider/setup sign-in persistence are preserved.
 
 Cookies use HttpOnly, SameSite Lax, and Secure for HTTPS request URLs. Refresh cookies are restricted to the authentication path. Browsers do not store tokens in localStorage. Sign-out, revocation, and account disabling revoke database sessions rather than merely clearing UI state. Authentication throttles are persisted in PostgreSQL.
 
 First-administrator bootstrap is one-time and uses a durable database marker. OIDC verifies PKCE/state/nonce/issuer/audience and provider identity; accounts are never silently linked by matching email.
+
+## Optional authenticator MFA
+
+MFA is opt-in per user and applies only to email/password authentication. Provider sign-ins retain OIDC verification and use provider-managed MFA. Password success for an enrolled user returns a five-minute opaque challenge, without creating a session, JWT, or refresh cookie. Challenge hashes bind to the account's password hash and MFA revision; completion consumes the challenge once before issuing a guarded session. Password and MFA changes cannot race into an unverified local session.
+
+Authenticator secrets are AES-GCM encrypted, including ten-minute pending enrollments. Six-digit SHA-1 TOTP uses thirty-second periods with a one-period clock tolerance and monotonic replay prevention. Ten random recovery codes contain eighty bits of entropy each; only user-scoped SHA-256 hashes are stored. Proof consumption and recovery-code replacement run under database account locks. Recovery codes are returned only at activation or regeneration, never by status/list endpoints. Management requires the current password; disabling or regenerating also requires a current second-factor proof. MFA changes revoke other sessions and pending challenges.
+
+Password, account/challenge, verification, and management throttles apply. MFA has no enforcement setting, administrator toggle, or environment requirement. The Users API exposes only the enabled flag; profile endpoints operate on the current principal. Preserve the encryption key and database backups. Lost authenticators and exhausted/lost recovery codes do not introduce a password-only bypass.
 
 ## Authorization
 

@@ -34,8 +34,9 @@ This is repository context, not an instruction to implement every idea mentioned
 - Preserve Observed branding and the AMTI logo. Keep documentation general: dashboards, metrics, alerts, and notifications, without restricting it to a specific industry or audience. User guides should explain tasks in plain language; keep implementation details in technical references. Do not alter application copy, metadata, sidebar/header/palette without clear scope.
 - Admin has full access. Editor can create, edits existing resources by grant, and deletes own resources with Edit access. Viewer reads assigned resources. All users can query every source.
 - Notifications follow alert access; the bell is available without alert grants. There are no separate source/notification ACLs.
+- Authenticator MFA is optional, owned by each user, and applies only to email/password sign-in. Provider sign-ins use provider security. Do not issue password sessions before MFA verification, expose stored secrets/recovery hashes, or add administrator enforcement.
 - Administrator setup is atomic and one-time. Session revocation, refresh rotation/replay protection, and explicit OAuth linking remain enforced.
-- Secrets never leave APIs or enter logs/fixtures/Git as plaintext. The key must match encrypted data.
+- Saved credentials and stored MFA secrets/recovery hashes must not enter general API payloads, logs, fixtures, or Git as plaintext. Only new MFA provisioning material and newly generated recovery codes are returned to their authenticated owner through the dedicated enrollment/replacement flows. The key must match encrypted data.
 - Preserve dashboard revisions, 12/24-column geometry, row membership, and desktop layout when presenting mobile.
 - Kiosk retains toolbar/variables/time/refresh/exit while hiding edit/actions and the global shell.
 - Firing/recovery follows transitions; no_data/error is not recovery; preview never notifies. The scheduler always runs; pause is per rule. Do not reintroduce global scheduler or domain/network environment switches.

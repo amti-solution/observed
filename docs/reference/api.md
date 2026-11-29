@@ -4,7 +4,7 @@ The application API base path is `/api/observe`. Validated request bodies requir
 
 ## Authentication and cross-origin requests
 
-Browsers use HttpOnly cookies. Scripts may send `Authorization: Bearer <accessToken>` obtained from sign-in/setup. Sign-in/refresh returns `{user, accessToken, expiresIn: 600}`; refresh tokens are sent only through cookies, not response JSON.
+Browsers use HttpOnly cookies. Scripts may send `Authorization: Bearer <accessToken>` obtained from sign-in/setup. A completed sign-in/refresh returns `{user, accessToken, expiresIn: 600}`; MFA-enabled password sign-in instead returns `{mfaRequired: true, challengeToken, expiresIn: 300}` until verification succeeds; refresh tokens are sent only through cookies, not response JSON.
 
 Requests are accepted from any origin, with or without Origin/Sec-Fetch-Site headers. API CORS responses reflect the requesting origin and allow credentials. OPTIONS preflights with Origin and Access-Control-Request-Method return 204 without authentication. Actual requests still require the documented authentication and permissions. Browser cookie delivery follows the existing SameSite Lax policy; cross-site clients can use an access Bearer token.
 
@@ -67,6 +67,12 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `POST /api/observe/alert-rules/preview` | Create alert | alertPreviewSchema; evaluation with queryResult; no notification delivery | [handler](../../server/api/observe/alert-rules/preview.post.ts) |
 | `GET /api/observe/auth/time-zone` | Public | Configured display timeZone; defaults to UTC; no credentials | [handler](../../server/api/observe/auth/time-zone.get.ts) |
 | `GET /api/observe/auth/config` | Public | setupRequired and enabled providers | [handler](../../server/api/observe/auth/config.get.ts) |
+| `GET /api/observe/auth/mfa` | Signed-in, own account | {enabled, hasPassword, recoveryCodesRemaining}; no secrets | [handler](../../server/api/observe/auth/mfa/index.get.ts) |
+| `POST /api/observe/auth/mfa/enroll` | Signed-in, own account | {password}; pending ten-minute QR/key enrollment, not activation | [handler](../../server/api/observe/auth/mfa/enroll.post.ts) |
+| `POST /api/observe/auth/mfa/confirm` | Signed-in, own account | {code}; activate pending authenticator, return ten recovery codes once, revoke other sessions | [handler](../../server/api/observe/auth/mfa/confirm.post.ts) |
+| `POST /api/observe/auth/mfa/disable` | Signed-in, own account | {password, code}; remove MFA and revoke other sessions/challenges | [handler](../../server/api/observe/auth/mfa/disable.post.ts) |
+| `POST /api/observe/auth/mfa/recovery-codes` | Signed-in, own account | {password, code}; replace all recovery codes, return new codes once | [handler](../../server/api/observe/auth/mfa/recovery-codes.post.ts) |
+| `POST /api/observe/auth/mfa/verify` | Public, valid password challenge and MFA proof | {challengeToken, code}; consume proof/challenge and issue full session cookies | [handler](../../server/api/observe/auth/mfa/verify.post.ts) |
 | `GET /api/observe/auth/me` | Signed-in | Current AuthUser including permissions and pop-up preference | [handler](../../server/api/observe/auth/me.get.ts) |
 | `PUT /api/observe/auth/notification-preferences` | Signed-in, own account | {realtimeAlertToasts: boolean}; persist preference and return AuthUser without revoking sessions | [handler](../../server/api/observe/auth/notification-preferences.put.ts) |
 | `GET /api/observe/auth/oauth/:provider/callback` | Enabled provider; linking requires a session | OIDC authorization-code callback | [handler](../../server/api/observe/auth/oauth/[provider]/callback.get.ts) |
@@ -78,7 +84,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `DELETE /api/observe/auth/sessions` | Signed-in | {id: UUID}; revoke an owned session | [handler](../../server/api/observe/auth/sessions.delete.ts) |
 | `GET /api/observe/auth/sessions` | Signed-in | Own active sessions | [handler](../../server/api/observe/auth/sessions.get.ts) |
 | `POST /api/observe/auth/setup` | Public, before setup completion only | setupSchema: name/email/password; create the first Admin | [handler](../../server/api/observe/auth/setup.post.ts) |
-| `POST /api/observe/auth/sign-in` | Public | signInSchema: email/password; issue session and cookies | [handler](../../server/api/observe/auth/sign-in.post.ts) |
+| `POST /api/observe/auth/sign-in` | Public | signInSchema: email/password, optional rememberMe (false by default); return an MFA challenge when enabled, otherwise issue session cookies | [handler](../../server/api/observe/auth/sign-in.post.ts) |
 | `POST /api/observe/auth/sign-out` | Public | Revoke the available session and clear cookies | [handler](../../server/api/observe/auth/sign-out.post.ts) |
 | `DELETE /api/observe/dashboard-folders/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/dashboard-folders/[id].delete.ts) |
 | `GET /api/observe/dashboard-folders` | Signed-in, filtered list | Folders relevant to visible resources | [handler](../../server/api/observe/dashboard-folders/index.get.ts) |
@@ -123,3 +129,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 ## Adding an endpoint
 
 Update role/resource policy, controller, client, schema, tests, and this catalog together. `bun run docs:check` compares METHOD/path signatures against handler files so endpoints cannot be silently omitted. Check linked handlers/services for exact action-specific responses instead of inferring them from route names.
+
+### Notification history
+
+`GET /api/observe/notifications?history=true` returns `{ items, nextBefore }` with up to 25 visible events, newest first. Pass the returned string cursor as `before` with `history=true` to fetch the next page. `nextBefore: null` marks the end. History requests cannot also pass `after`; invalid cursors return 422. The existing snapshot, polling `after`, and SSE contracts are unchanged.

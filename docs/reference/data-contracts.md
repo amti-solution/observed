@@ -119,3 +119,14 @@ AuthUser includes `realtimeAlertToasts: boolean`, default true in the database. 
 ## Dashboard identity and appearance validation
 
 Panel IDs must be unique within a dashboard, and row IDs must be unique within its rows. Maximum values must exceed minimum values in panel defaults and field overrides. Threshold starting values must be unique. These checks apply to both editor saves and JSON imports through the shared schemas. Restoring imported configuration matches repeated panel titles one at a time, preserving distinct saved panel IDs and explicit row membership when retaining the existing layout.
+
+
+## Authenticator MFA
+
+`AuthUser.mfaEnabled` is a read-only local-authenticator status, also returned in administrator user lists. UserInput has no MFA setting. [mfa.ts](../../shared/domain/mfa.ts) defines current-password management inputs, six-digit enrollment codes, authenticator/recovery proofs, and opaque sixty-four-character challenge tokens. MFA-enabled password sign-in returns a challenge instead of session credentials. Verification accepts only the challenge and proof; profile management accepts no target-user identifiers. Status returns only the enabled/password flags and remaining recovery-code count. Enrollment returns its QR/setup key only during password-confirmed setup; recovery codes are returned only on activation or replacement.
+
+### Notification history pages
+
+`NotificationPage` contains `items: AlertNotification[]` and `nextBefore: string | null`. Pages use exclusive descending sequence cursors, with a fixed size of 25 and no offset. Cursors are bigint decimal strings throughout the API; clients must not convert them to JavaScript numbers. Unread totals and realtime resumption cursors remain part of the snapshot contract, separate from history pagination.
+
+Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls cookie persistence, not JWT lifetime or permissions. The MFA verification input remains `{challengeToken, code}`; persistence comes from the stored password challenge.

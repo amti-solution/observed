@@ -17,3 +17,7 @@ New events appear automatically while you are signed in. Alert pop-ups are enabl
 Turning pop-ups back on shows future events rather than replaying old ones. Signing out clears the previous account's notification display.
 
 If an administrator removes your access to an alert, its notifications are no longer available to you. email delivery is optional and separate from the inbox; see [Email configuration](../configuration/email.md).
+
+## Load older notifications
+
+Scroll down inside the inbox to load older notifications automatically, 25 at a time. Realtime events continue to appear at the top without discarding the history you have loaded. A retry action appears if loading fails. Opening the inbox again starts from the latest events. Access checks apply to every history request, and timestamps and event cursors retain their original ordering.

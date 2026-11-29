@@ -21,3 +21,9 @@ Folders and tags help organize dashboards by project, location, device group, or
 The action menu offers options such as open, duplicate, export, and remove, depending on your access. Administrators can also manage folders. Organizing a dashboard into a folder does not change who can access it.
 
 Continue with [dashboard editing](dashboards.md) or [import and export](json-import.md).
+
+## Browse longer lists
+
+Dashboard, alert, data source, SMTP account, and user lists share pagination. The Showing range reports the visible records and filtered total, for example “Showing 1–25 of 80 records”. **Rows per page** offers 10, 25, 50, or 100 items (25 by default); use the page controls to move through results. Searching, filtering, sorting, or changing the limit returns to the first page. Dashboard grid and list views use the same page. Pagination is hidden when the list or filtered results are empty.
+
+On small screens, tables keep their columns and scroll horizontally within their container. Bottom navigation gives access to the pages allowed by your account. The appearance toggle is in the mobile header. Desktop navigation remains in the sidebar. Kiosk mode hides both navigation areas.

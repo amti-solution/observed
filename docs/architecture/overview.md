@@ -46,6 +46,10 @@ Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shar
 
 Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
 
+## Password sign-in and optional MFA
+
+`AuthService` validates local passwords and delegates enrolled accounts to the injected `PasswordSecondFactor` port. `MfaService` owns enrollment, proof verification, recovery codes, and challenge lifecycle; `PostgresMfaRepository` serializes changes on the account row. `TotpAuthenticator` implements standard TOTP and renders setup QR codes locally, while the credential vault encrypts active/pending secrets. Password sessions use a current password/MFA-revision guard before issuance. OAuth callbacks issue provider-verified sessions without entering the local MFA challenge. The Profile feature owns only presentation and API calls; Users shows the read-only enabled flag.
+
 ## Panel query flow
 
 1. A panel composable builds QueryRequest from source, variables, and time state.

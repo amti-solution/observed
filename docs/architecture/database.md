@@ -14,11 +14,13 @@ PostgreSQL stores application state in the `observe` schema. Sensor time-series 
 | `dashboard_versions` | Previous snapshots |
 | `dashboard_data_sources` | Source references enforcing dashboard integrity |
 | `alert_rules` | JSONB configuration/runtime, SMTP account reference, recipient list, enabled state, next evaluation, creator |
-| `users` | Account identity, role, enabled state, optional password hash, alert pop-up preference |
+| `users` | Account identity, role, enabled state, optional password hash, MFA status, alert pop-up preference |
 | `auth_setup` | Durable singleton setup-completion marker |
 | `auth_identities` | Provider + subject bindings to users |
-| `auth_sessions` | Sessions, expiration, revocation, user agent |
+| `auth_sessions` | Sessions, expiration, revocation, user agent, cookie persistence |
 | `auth_refresh_tokens` | Hashed refresh tokens and consumed state |
+| `auth_mfa` | Encrypted active/pending authenticator secrets, MFA revision, replay counter, and hashed recovery codes |
+| `auth_mfa_challenges` | Hashed short-lived password-login challenges bound to password and MFA revision |
 | `auth_throttles` | Authentication attempt counters |
 | `user_access` | Dashboard/alert scope and base access level per user |
 | `user_dashboard_permissions` | Individual dashboard grants |
@@ -67,3 +69,8 @@ Migration 12 repairs the intermediate development `smtp_accounts` table that con
 Dashboard versions retain up to 100 snapshots; evaluation history retains 50 entries per rule. Notifications are not automatically capped at 50 database rows: 50 is the inbox display limit. No configurable notification-retention job is implemented. Plan database maintenance for event volume.
 
 Back up the database and its matching encryption key, storing them securely and separately. [Backup and recovery](../operations/backup-and-recovery.md) covers ownership restoration and credential verification.
+
+
+Migration 13 adds optional local MFA, defaulting every existing user to disabled. It adds `users.mfa_enabled`, encrypted authenticator state, and short-lived challenge tables with cascading user references. MFA state changes and proof consumption serialize on the user row. Password session issuance checks the current password/MFA revision under the same account lock discipline. See [mfa.ts](../../server/platform/database/migrations/mfa.ts).
+
+Migration 14 stores Remember me on sessions and pending MFA challenges. Existing sessions retain persistent-cookie behavior; new local-password logins opt in explicitly. Session rotation preserves the stored preference and original absolute expiration. See [remember-me.ts](../../server/platform/database/migrations/remember-me.ts).

@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 289,
+  "runtimeModules": 308,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -60,8 +60,13 @@
     },
     {
       "path": "app/assets/styles/workspace.css",
-      "lines": 220,
+      "lines": 340,
       "reachable": null
+    },
+    {
+      "path": "app/components/layout/WorkspaceBottomNavigation.vue",
+      "lines": 25,
+      "reachable": true
     },
     {
       "path": "app/components/layout/WorkspaceBrand.vue",
@@ -70,12 +75,12 @@
     },
     {
       "path": "app/components/layout/WorkspaceHeader.vue",
-      "lines": 65,
+      "lines": 72,
       "reachable": true
     },
     {
       "path": "app/components/layout/WorkspaceSidebar.vue",
-      "lines": 45,
+      "lines": 38,
       "reachable": true
     },
     {
@@ -106,6 +111,11 @@
     {
       "path": "app/components/ui/FormDialog.vue",
       "lines": 53,
+      "reachable": true
+    },
+    {
+      "path": "app/components/ui/ListPagination.vue",
+      "lines": 39,
       "reachable": true
     },
     {
@@ -149,6 +159,11 @@
       "reachable": true
     },
     {
+      "path": "app/core/composables/useListPagination.ts",
+      "lines": 29,
+      "reachable": true
+    },
+    {
       "path": "app/core/composables/useNotifications.ts",
       "lines": 95,
       "reachable": true
@@ -175,7 +190,7 @@
     },
     {
       "path": "app/core/http/workspace-api.ts",
-      "lines": 53,
+      "lines": 54,
       "reachable": true
     },
     {
@@ -230,7 +245,7 @@
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 295,
+      "lines": 301,
       "reachable": true
     },
     {
@@ -254,6 +269,16 @@
       "reachable": true
     },
     {
+      "path": "app/features/auth/components/AuthenticatorCodeInput.vue",
+      "lines": 39,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/components/ProfileMfa.vue",
+      "lines": 264,
+      "reachable": true
+    },
+    {
       "path": "app/features/auth/components/ProfileSessions.vue",
       "lines": 106,
       "reachable": true
@@ -270,7 +295,12 @@
     },
     {
       "path": "app/features/auth/composables/useAuthentication.ts",
-      "lines": 98,
+      "lines": 119,
+      "reachable": true
+    },
+    {
+      "path": "app/features/auth/composables/useMfa.ts",
+      "lines": 154,
       "reachable": true
     },
     {
@@ -280,7 +310,7 @@
     },
     {
       "path": "app/features/auth/composables/useSignIn.ts",
-      "lines": 63,
+      "lines": 106,
       "reachable": true
     },
     {
@@ -290,17 +320,17 @@
     },
     {
       "path": "app/features/auth/views/ProfileView.vue",
-      "lines": 172,
+      "lines": 173,
       "reachable": true
     },
     {
       "path": "app/features/auth/views/SignInView.vue",
-      "lines": 139,
+      "lines": 212,
       "reachable": true
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 240,
+      "lines": 257,
       "reachable": true
     },
     {
@@ -315,7 +345,7 @@
     },
     {
       "path": "app/features/configuration/components/SmtpAccounts.vue",
-      "lines": 144,
+      "lines": 150,
       "reachable": true
     },
     {
@@ -340,7 +370,7 @@
     },
     {
       "path": "app/features/configuration/views/ConfigurationView.vue",
-      "lines": 201,
+      "lines": 208,
       "reachable": true
     },
     {
@@ -350,7 +380,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
-      "lines": 189,
+      "lines": 191,
       "reachable": true
     },
     {
@@ -455,7 +485,7 @@
     },
     {
       "path": "app/features/dashboards/views/DashboardLibraryView.vue",
-      "lines": 277,
+      "lines": 288,
       "reachable": true
     },
     {
@@ -505,12 +535,12 @@
     },
     {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
-      "lines": 133,
+      "lines": 191,
       "reachable": true
     },
     {
       "path": "app/features/notifications/composables/useAlertNotifications.ts",
-      "lines": 30,
+      "lines": 134,
       "reachable": true
     },
     {
@@ -690,7 +720,7 @@
     },
     {
       "path": "app/layouts/workspace.vue",
-      "lines": 28,
+      "lines": 32,
       "reachable": true
     },
     {
@@ -811,6 +841,36 @@
     {
       "path": "server/api/observe/auth/me.get.ts",
       "lines": 4,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/confirm.post.ts",
+      "lines": 12,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/disable.post.ts",
+      "lines": 18,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/enroll.post.ts",
+      "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/index.get.ts",
+      "lines": 7,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/recovery-codes.post.ts",
+      "lines": 18,
+      "reachable": true
+    },
+    {
+      "path": "server/api/observe/auth/mfa/verify.post.ts",
+      "lines": 19,
       "reachable": true
     },
     {
@@ -970,7 +1030,7 @@
     },
     {
       "path": "server/api/observe/notifications/index.get.ts",
-      "lines": 21,
+      "lines": 43,
       "reachable": true
     },
     {
@@ -1070,7 +1130,7 @@
     },
     {
       "path": "server/bootstrap/workspace.ts",
-      "lines": 96,
+      "lines": 110,
       "reachable": true
     },
     {
@@ -1125,27 +1185,42 @@
     },
     {
       "path": "server/features/auth/application/auth.service.ts",
-      "lines": 273,
+      "lines": 306,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/application/mfa.service.ts",
+      "lines": 275,
       "reachable": true
     },
     {
       "path": "server/features/auth/domain/access-policy.ts",
-      "lines": 64,
+      "lines": 82,
       "reachable": true
     },
     {
       "path": "server/features/auth/domain/authentication.ports.ts",
-      "lines": 77,
+      "lines": 85,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/domain/mfa.ports.ts",
+      "lines": 73,
       "reachable": true
     },
     {
       "path": "server/features/auth/infrastructure/authentication.repository.ts",
-      "lines": 457,
+      "lines": 497,
       "reachable": true
     },
     {
       "path": "server/features/auth/infrastructure/jwt-access-tokens.ts",
       "lines": 49,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/infrastructure/mfa.repository.ts",
+      "lines": 177,
       "reachable": true
     },
     {
@@ -1155,6 +1230,11 @@
     },
     {
       "path": "server/features/auth/infrastructure/scrypt-password-hasher.ts",
+      "lines": 46,
+      "reachable": true
+    },
+    {
+      "path": "server/features/auth/infrastructure/totp-authenticator.ts",
       "lines": 46,
       "reachable": true
     },
@@ -1210,17 +1290,17 @@
     },
     {
       "path": "server/features/notifications/application/notification.service.ts",
-      "lines": 27,
+      "lines": 31,
       "reachable": true
     },
     {
       "path": "server/features/notifications/domain/notification.repository.ts",
-      "lines": 7,
+      "lines": 12,
       "reachable": true
     },
     {
       "path": "server/features/notifications/infrastructure/notification.repository.ts",
-      "lines": 68,
+      "lines": 88,
       "reachable": true
     },
     {
@@ -1290,7 +1370,7 @@
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 160,
+      "lines": 164,
       "reachable": true
     },
     {
@@ -1301,6 +1381,11 @@
     {
       "path": "server/platform/database/migrations/email-delivery.ts",
       "lines": 13,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/migrations/mfa.ts",
+      "lines": 23,
       "reachable": true
     },
     {
@@ -1316,6 +1401,11 @@
     {
       "path": "server/platform/database/migrations/permissions.ts",
       "lines": 47,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/migrations/remember-me.ts",
+      "lines": 5,
       "reachable": true
     },
     {
@@ -1380,7 +1470,7 @@
     },
     {
       "path": "shared/domain/auth.ts",
-      "lines": 57,
+      "lines": 59,
       "reachable": true
     },
     {
@@ -1404,8 +1494,13 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/mfa.ts",
+      "lines": 37,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/notification.ts",
-      "lines": 34,
+      "lines": 39,
       "reachable": true
     },
     {

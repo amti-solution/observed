@@ -8,7 +8,7 @@ Server environment is read by [configuration.ts](../../server/bootstrap/configur
 | --- | --- | --- |
 | `DATABASE_URL` | Required | Application database URL using `postgresql://` or `postgres://` |
 | `OBSERVE_TIMEZONE` | `UTC` when omitted or empty | IANA display time zone shared by dashboards, date inputs, history, notifications, and alert emails, for example `Asia/Jakarta` |
-| `OBSERVE_SECRET_KEY` | Required | Base64 decoding to exactly 32 bytes; credential encryption and JWT signing-key derivation |
+| `OBSERVE_SECRET_KEY` | Required | Base64 decoding to exactly 32 bytes; credential/MFA-secret encryption and JWT signing-key derivation |
 | `OBSERVE_GOOGLE_ENABLED` | Only `true` enables it | Show and enable Google sign-in |
 | `OBSERVE_GOOGLE_CLIENT_ID` | Empty | Google client ID |
 | `OBSERVE_GOOGLE_CLIENT_SECRET` | Empty | Google client secret |

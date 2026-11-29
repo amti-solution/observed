@@ -150,3 +150,10 @@ For development-mode coverage, point `BROWSER_BASE_URL` at an isolated Nuxt deve
 
 
 Security regressions cover reserved field names in imported/editor options, browser anti-framing and MIME headers, and HTTP 415 responses for non-JSON form bodies. `audit:dependencies` checks all locked dependencies against the current advisory database and runs in CI and release verification. The published runtime uses Alpine with distribution updates; image publication refreshes the runtime build stage rather than reusing its package-update cache. Release verification scans its local verification image with a commit-pinned Trivy action and blocks publication on reported advisories, including unfixed ones. Re-run image vulnerability scans for each release. See the [security review](security-review.md) for the retained origin/proxy policies and verification limits.
+
+
+MFA regression coverage verifies standard TOTP vectors, pending enrollment, encrypted secrets, optional defaults, password-only challenges without sessions, expiry/rate limits, replay prevention, single-use and replaced recovery codes, concurrent completion, password-reset invalidation, other-session revocation, and provider-session behavior. Live browser coverage exercises Profile setup and code downloads, authenticator/recovery sign-in, the Users MFA column, regeneration/disable, and mobile bounds against an isolated database. Tests use synthetic secrets and never enroll a real account.
+
+Mobile list regression coverage exercises all five paginated collections, empty search results, page resets, bottom navigation, appearance controls, desktop table restoration, and scroll-triggered notification history. PostgreSQL notification integration coverage checks complete descending history traversal without duplicates and permission-filtered pages.
+
+Authentication coverage verifies session-cookie versus persistent-cookie behavior, preference retention through refresh and MFA, and six-digit PinInput entry/paste in sign-in and Profile dialogs.

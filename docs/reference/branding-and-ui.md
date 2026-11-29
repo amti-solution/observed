@@ -64,3 +64,9 @@ The desktop sign-in and setup layout pairs the existing form with a subtle grid 
 ## Standalone documentation
 
 `/docs` uses its own public `documentation` layout, separate from the application shell. Use Nuxt UI for a dedicated logo/header, guide navigation on the left, an article in the center, and an on-page outline on the right. Search belongs in the documentation sidebar; mobile navigation uses a drawer. Keep the Open Observed link in the documentation header, and do not add a Docs entry to application navigation. Reuse the AMTI logo, existing color palette, typography, semantic tokens, and prose components.
+
+## Mobile navigation and list controls
+
+Keep the application breadcrumb visible on mobile, truncating long labels within the available header space. Bottom navigation uses the same access rules and active routes as the desktop sidebar; the header includes the appearance toggle on desktop and mobile. The sidebar footer contains only its collapse control, labelled Collapse when expanded and shown as an icon when collapsed. Kiosk hides the global header and both navigation areas.
+
+Preserve tables on mobile, with horizontal scrolling confined to the table container. Do not convert table rows to cards. List pagination groups the visible record range and Rows per page selector on the left, with page controls on the right. The default is 25 rows, with 10, 25, 50, and 100 available. On narrow screens, the range and row selector share the first row, and page controls stay grouped in the center of the row below. Hide pagination when there are no matching records. Dashboard primary actions and time controls each fill their mobile toolbar row.
