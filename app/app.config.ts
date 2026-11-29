@@ -166,8 +166,14 @@ export default defineAppConfig({
         title: 'text-sm font-semibold leading-snug break-words text-highlighted',
         description: 'mt-space-xs text-xs leading-relaxed break-words text-muted',
         icon: 'size-icon-md shrink-none',
-        actions: 'mt-none flex gap-space-sm shrink-none',
+        actions: 'flex flex-wrap gap-space-sm shrink-none',
         close: 'p-none'
+      },
+      variants: {
+        orientation: {
+          vertical: { actions: 'mt-space-md' },
+          horizontal: { actions: 'mt-none' }
+        }
       }
     },
     badge: { slots: { base: 'rounded-sm font-medium' } },
