@@ -18,6 +18,8 @@ Sign in with a password or an enabled provider. Open an assigned dashboard, adju
 
 The header bell remains available even with no alert access. The inbox contains only notifications from permitted alerts. The account menu opens **Profile** and **Sign out**. Header Search opens available pages and dashboards.
 
+On desktop, the sidebar starts collapsed on the first visit. Use its expand icon or **Collapse** button to change it. Observed remembers your last choice in this browser across page reloads and later visits, independently of sign-in cookies. Mobile continues to use bottom navigation.
+
 ## Example workflow
 
 For temperature measurements, build a time-series panel using your temperature field and a device filter. Choose units matching the stored values. Create an alert with the value to check, a suitable summary method, and a threshold suited to the monitored metric. Test the preview and empty-data behavior before enabling delivery.

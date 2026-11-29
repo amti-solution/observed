@@ -96,6 +96,51 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
         issues.push(message.text())
       }
     })
+    await page.goto(baseUrl + '/')
+    const savedSidebar = page.locator('[id$="-sidebar-observe-navigation"]')
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Expand sidebar',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'true')
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Expand sidebar',
+        exact: true
+      })
+      .click()
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Collapse sidebar',
+        exact: true
+      })
+      .waitFor()
+    await context.clearCookies()
+    await page.reload()
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Collapse sidebar',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'false')
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Collapse sidebar',
+        exact: true
+      })
+      .click()
+    await page.reload()
+    await savedSidebar
+      .getByRole('button', {
+        name: 'Expand sidebar',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(await savedSidebar.getAttribute('data-collapsed'), 'true')
+
     const cases = [
       ['/', '/'],
       ['/dashboards', '/dashboards'],

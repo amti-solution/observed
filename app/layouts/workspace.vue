@@ -5,6 +5,8 @@ const { kiosk } = useDashboardKiosk()
 <template>
   <UDashboardGroup
     unit="rem"
+    storage="local"
+    storage-key="observed"
     class="relative inset-auto h-dvh flex-col bg-default text-default"
   >
     <WorkspaceHeader v-if="!kiosk" />
