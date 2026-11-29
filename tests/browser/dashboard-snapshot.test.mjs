@@ -261,7 +261,10 @@ test(
           exact: true
         })
         .click()
-      await page.getByText('An image could not be included.', { exact: false }).waitFor()
+      await page
+        .locator('[data-slot="description"]')
+        .filter({ hasText: 'An image could not be included.' })
+        .waitFor()
       allowImageExport = true
       assert.equal(queries, queryCount, 'Snapshot export must not requery readings')
 
