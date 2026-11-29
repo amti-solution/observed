@@ -14,10 +14,13 @@ const directory = mkdtempSync(path.join(tmpdir(), 'observed-production-'))
 const container = 'observed-production-' + randomUUID().slice(0, 8)
 const secret = randomBytes(32).toString('base64')
 const password = randomBytes(24).toString('hex')
+const loggingOnly = process.argv.includes('--logging-only')
 const environment = Object.fromEntries(
   Object.entries(process.env).filter(
     ([key]) =>
-      !/^(OBSERVE_|NITRO_|MFA_TEST_|DOCKER_TEST_|PERMISSION_TEST_|NOTIFICATION_TEST_)/.test(key)
+      !/^(OBSERVE_|NITRO_|MFA_TEST_|LOGGING_TEST_|DOCKER_TEST_|PERMISSION_TEST_|NOTIFICATION_TEST_)/.test(
+        key
+      )
       && ![
         'DATABASE_URL',
         'PORT',
@@ -98,7 +101,7 @@ async function stopServer() {
   }
 }
 
-async function browserPhase(name, database, specs, extraEnvironment = []) {
+async function browserPhase(name, database, specs, extraEnvironment = [], logging) {
   if (interrupted) {
     throw new Error('Production audit interrupted')
   }
@@ -108,6 +111,14 @@ async function browserPhase(name, database, specs, extraEnvironment = []) {
   const baseUrl = 'http://127.0.0.1:' + port
   const testEnvironment = {
     ...environment,
+    ...(logging === undefined
+      ? {}
+      : {
+          LOGGING_TEST_ENABLED: String(logging),
+          LOGGING_TEST_DIRECTORY: path.join(directory, name, 'records'),
+          OBSERVE_LOG_DIR: path.join(directory, name, 'records'),
+          ...(logging ? { OBSERVE_LOG_ENABLED: 'true' } : {})
+        }),
     DATABASE_URL: databaseUrl,
     OBSERVE_SECRET_KEY: secret,
     OBSERVE_GOOGLE_ENABLED: 'false',
@@ -194,6 +205,20 @@ async function browserPhase(name, database, specs, extraEnvironment = []) {
     await stopServer()
     closeSync(log)
   }
+
+  if (logging) {
+    const logs = path.join(directory, name, 'records')
+    const text = readdirSync(logs)
+      .filter(file => file.endsWith('.log'))
+      .map(file => readFileSync(path.join(logs, file), 'utf8'))
+      .join('')
+
+    if (!text.includes('application.stopped')) {
+      throw new Error('Graceful shutdown log was not flushed')
+    }
+
+    console.log('Graceful shutdown logging verified.')
+  }
 }
 
 let databasePort
@@ -251,70 +276,81 @@ try {
     ['exec', container, 'createdb', '-U', 'postgres', 'observed_integration_test'],
     true
   )
-  console.log('\nProduction audit: PostgreSQL integration')
 
-  for (const spec of readdirSync(path.join(root, 'tests/integration'))
-    .filter(file => file.endsWith('.test.ts'))
-    .sort()) {
-    await new Promise((resolve, reject) => {
-      testProcess = spawn(
-        'bun',
+  if (!loggingOnly) {
+    console.log('\nProduction audit: PostgreSQL integration')
+
+    for (const spec of readdirSync(path.join(root, 'tests/integration'))
+      .filter(file => file.endsWith('.test.ts'))
+      .sort()) {
+      await new Promise((resolve, reject) => {
+        testProcess = spawn(
+          'bun',
+          [
+            'test',
+            '--timeout',
+            '30000',
+            '--tsconfig-override',
+            '.nuxt/tsconfig.server.json',
+            'tests/integration/' + spec
+          ],
+          {
+            cwd: root,
+            env: {
+              ...environment,
+              TEST_DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:${databasePort}/observed_integration_test`
+            },
+            stdio: 'inherit'
+          }
+        )
+        testProcess.once('error', reject)
+        testProcess.once('close', code =>
+          code === 0 ? resolve() : reject(new Error('Integration audit failed: ' + spec))
+        )
+      })
+      testProcess = undefined
+    }
+
+    const liveSpecs = [
+      'mfa.test.mjs',
+      'permissions.test.mjs',
+      'alert-notifications.test.mjs',
+      'production-forms.test.mjs',
+      'file-logging.test.mjs'
+    ]
+    const fixtures = readdirSync(path.join(root, 'tests/browser'))
+      .filter(file => file.endsWith('.test.mjs') && !liveSpecs.includes(file))
+      .sort()
+      .map(file => 'tests/browser/' + file)
+    await browserPhase('browser-fixtures', 'observed_fixtures_test', fixtures, [])
+
+    for (const [spec, variable, database] of [
+      ['mfa.test.mjs', 'MFA_TEST_DATABASE_URL', 'observed_mfa_test'],
+      ['permissions.test.mjs', 'PERMISSION_TEST_DATABASE_URL', 'observed_permissions_test'],
+      [
+        'alert-notifications.test.mjs',
+        'NOTIFICATION_TEST_DATABASE_URL',
+        'observed_notifications_test'
+      ]
+    ]) {
+      run('docker', ['exec', container, 'createdb', '-U', 'postgres', database], true)
+      await browserPhase(
+        spec.replace('.test.mjs', ''),
+        database,
         [
-          'test',
-          '--timeout',
-          '30000',
-          '--tsconfig-override',
-          '.nuxt/tsconfig.server.json',
-          'tests/integration/' + spec
+          'tests/browser/' + spec,
+          ...(spec === 'permissions.test.mjs' ? ['tests/browser/production-forms.test.mjs'] : [])
         ],
-        {
-          cwd: root,
-          env: {
-            ...environment,
-            TEST_DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:${databasePort}/observed_integration_test`
-          },
-          stdio: 'inherit'
-        }
+        [variable]
       )
-      testProcess.once('error', reject)
-      testProcess.once('close', code =>
-        code === 0 ? resolve() : reject(new Error('Integration audit failed: ' + spec))
-      )
-    })
-    testProcess = undefined
+    }
   }
 
-  const liveSpecs = [
-    'mfa.test.mjs',
-    'permissions.test.mjs',
-    'alert-notifications.test.mjs',
-    'production-forms.test.mjs'
-  ]
-  const fixtures = readdirSync(path.join(root, 'tests/browser'))
-    .filter(file => file.endsWith('.test.mjs') && !liveSpecs.includes(file))
-    .sort()
-    .map(file => 'tests/browser/' + file)
-  await browserPhase('browser-fixtures', 'observed_fixtures_test', fixtures, [])
-
-  for (const [spec, variable, database] of [
-    ['mfa.test.mjs', 'MFA_TEST_DATABASE_URL', 'observed_mfa_test'],
-    ['permissions.test.mjs', 'PERMISSION_TEST_DATABASE_URL', 'observed_permissions_test'],
-    [
-      'alert-notifications.test.mjs',
-      'NOTIFICATION_TEST_DATABASE_URL',
-      'observed_notifications_test'
-    ]
-  ]) {
+  for (const enabled of [false, true]) {
+    const name = 'file-logging-' + (enabled ? 'enabled' : 'disabled')
+    const database = 'observed_logging_' + (enabled ? 'enabled' : 'disabled') + '_test'
     run('docker', ['exec', container, 'createdb', '-U', 'postgres', database], true)
-    await browserPhase(
-      spec.replace('.test.mjs', ''),
-      database,
-      [
-        'tests/browser/' + spec,
-        ...(spec === 'permissions.test.mjs' ? ['tests/browser/production-forms.test.mjs'] : [])
-      ],
-      [variable]
-    )
+    await browserPhase(name, database, ['tests/browser/file-logging.test.mjs'], [], enabled)
   }
 
   console.log('\nProduction browser and live API audits passed.')

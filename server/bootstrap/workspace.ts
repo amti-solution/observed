@@ -1,3 +1,4 @@
+import { getApplicationLogger } from './logging'
 import { MfaService } from '~~/server/features/auth/application/mfa.service'
 import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
 import { TotpAuthenticator } from '~~/server/features/auth/infrastructure/totp-authenticator'
@@ -28,11 +29,12 @@ import { AlertService } from '~~/server/features/alerts/application/alert.servic
 import { SmtpAccountService } from '~~/server/features/email/application/smtp-account.service'
 
 export function createWorkspace(configuration: WorkspaceConfiguration) {
-  const database = new PostgresDatabase(configuration.databaseUrl)
+  const logger = getApplicationLogger(configuration.environment)
+  const database = new PostgresDatabase(configuration.databaseUrl, undefined, logger)
   const health = new HealthService(() => database.query('SELECT 1'))
   const repository = createResourceRepository(database)
   const vault = new CredentialVault(configuration.secretKey)
-  const dataSources = new DataSourceService(repository, vault, new InfluxClient())
+  const dataSources = new DataSourceService(repository, vault, new InfluxClient(), logger)
   const email = new SmtpAccountService(repository, vault, new SmtpGateway())
   const variables = new VariableResolver(
     input => dataSources.query(input),
@@ -55,7 +57,8 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
     dataSources,
     email,
     new SystemClock(),
-    configuration.timeZone
+    configuration.timeZone,
+    logger
   )
   const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = new PostgresAuthenticationRepository(database)

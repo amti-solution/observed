@@ -70,6 +70,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 ## Operations and development
 
 - [Deployment and health](operations/deployment.md)
+- [Daily file logging and collection](operations/logging.md)
 - [Backup and recovery](operations/backup-and-recovery.md)
 - [Troubleshooting](operations/troubleshooting.md)
 - [Security and trust boundaries](security.md)

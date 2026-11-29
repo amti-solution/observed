@@ -42,6 +42,7 @@ export default defineWorkspaceHandler(async (event) => {
   }
 
   const principal = await getWorkspace().auth.authenticate(token)
+  event.context.principal = principal
 
   if (!isAllowed(principal.user.role, path, method)) {
     throw createError({
@@ -51,5 +52,4 @@ export default defineWorkspaceHandler(async (event) => {
   }
 
   getWorkspace().permissions.assertRoute(principal.user, path, method)
-  event.context.principal = principal
 })

@@ -1,3 +1,4 @@
+import type { ApplicationLogger } from '~~/server/domain/logging'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 import type { QueryRequest } from '#shared/domain/query'
@@ -18,7 +19,8 @@ export class DataSourceService {
   constructor(
     private readonly repository: ResourceStore,
     private readonly vault: SecretVault,
-    private readonly queries: QueryGateway
+    private readonly queries: QueryGateway,
+    private readonly logger?: ApplicationLogger
   ) {}
 
   async listSources() {
@@ -52,10 +54,29 @@ export class DataSourceService {
     }
   }
 
-  query(input: QueryRequest) {
-    return this.sourceCredentials(input.dataSourceId).then(source =>
-      this.queries.query(source, input)
-    )
+  async query(input: QueryRequest) {
+    const started = Date.now()
+
+    try {
+      const source = await this.sourceCredentials(input.dataSourceId)
+      const result = await this.queries.query(source, input)
+      this.logger?.write('info', 'data_source.query_completed', {
+        sourceId: input.dataSourceId,
+        durationMs: Date.now() - started,
+        rows: result.rows.length,
+        truncated: result.truncated
+      })
+
+      return result
+    } catch (error) {
+      this.logger?.write('error', 'data_source.query_failed', {
+        sourceId: input.dataSourceId,
+        durationMs: Date.now() - started,
+        error
+      })
+
+      throw error
+    }
   }
 
   async testSource(id: string) {

@@ -29,6 +29,7 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=bun:bun /app/.output ./.output
 COPY --from=build --chown=bun:bun /app/LICENSE /app/NOTICE ./
 COPY --chown=bun:bun docker/environment.mjs docker/preload.mjs docker/healthcheck.mjs ./docker/
+RUN mkdir -p /app/logs && chown bun:bun /app/logs && chmod 0750 /app/logs
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

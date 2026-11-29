@@ -1,3 +1,4 @@
+import type { ApplicationLogger } from '~~/server/domain/logging'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import type {
@@ -18,7 +19,8 @@ export class AlertService {
     private readonly dataSources: DataSourceAccess,
     private readonly email: EmailAccess,
     private readonly clock: Clock,
-    private readonly timeZone = 'UTC'
+    private readonly timeZone = 'UTC',
+    private readonly logger?: ApplicationLogger
   ) {}
 
   get(id: string) {
@@ -96,6 +98,7 @@ export class AlertService {
         return undefined
       }
 
+      const previousState = rule.evaluation?.state ?? null
       let evaluation: AlertEvaluation
       const time = this.clock.now().toISOString()
 
@@ -185,6 +188,29 @@ export class AlertService {
         notification
       )
 
+      this.logger?.write(
+        evaluation.state === 'error' || evaluation.deliveryError ? 'warn' : 'info',
+        'alert.evaluated',
+        {
+          alertId: id,
+          sourceId: rule.dataSourceId,
+          state: evaluation.state,
+          value: evaluation.value,
+          threshold: rule.threshold,
+          scheduled,
+          deliveryFailed: Boolean(evaluation.deliveryError),
+          deliveredRecipients: notifiedRecipients.length
+        }
+      )
+
+      if (previousState !== evaluation.state) {
+        this.logger?.write('info', 'alert.state_changed', {
+          alertId: id,
+          previousState,
+          state: evaluation.state
+        })
+      }
+
       return evaluation
     })
 
@@ -225,9 +251,18 @@ export class AlertService {
     const due = await this.repository.dueAlerts(this.clock.now())
 
     for (let offset = 0; offset < due.length; offset += 4) {
-      await Promise.allSettled(
-        due.slice(offset, offset + 4).map(rule => this.evaluateAlert(rule.id, true))
+      const batch = due.slice(offset, offset + 4)
+      const outcomes = await Promise.allSettled(
+        batch.map(rule => this.evaluateAlert(rule.id, true))
       )
+      outcomes.forEach((outcome, index) => {
+        if (outcome.status === 'rejected') {
+          this.logger?.write('error', 'alert.evaluation_failed', {
+            alertId: batch[index]!.id,
+            error: outcome.reason
+          })
+        }
+      })
     }
   }
 

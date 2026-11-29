@@ -24,6 +24,17 @@ Server environment is read by [configuration.ts](../../server/bootstrap/configur
 
 `OBSERVE_SETUP_TOKEN` and `MONITORING_SECRET_KEY` are not used by the current implementation. Preserve the encryption key throughout the lifetime of encrypted data; changing it without migrating credentials is not a supported rotation procedure.
 
+## Daily file logging
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `OBSERVE_LOG_ENABLED` | `false` | Enable daily JSON files only with `true` |
+| `OBSERVE_LOG_DIR` | `./logs` for direct processes; `/app/logs` in the supplied Compose file | Writable log directory |
+| `OBSERVE_LOG_LEVEL` | `info` | Minimum level: debug, info, warn, error |
+| `OBSERVE_LOG_RETENTION_DAYS` | `30` | Retain current day plus preceding days; `0` keeps all files |
+
+Daily filenames follow `OBSERVE_TIMEZONE`; record timestamps remain UTC. Disabled logging does not create files or perform retention. See [daily file logging](../operations/logging.md) for coverage, privacy, Docker volume setup, and Promtail configuration.
+
 ## Docker settings
 
 The complete template is [.env.docker.example](../../.env.docker.example).
@@ -46,7 +57,7 @@ The image entrypoint supports `DATABASE_URL_FILE`, `POSTGRES_PASSWORD_FILE`, `OB
 
 ## Testing
 
-Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `PERMISSION_TEST_DATABASE_URL`, and `DOCKER_TEST_*`) are documented in [testing](../development/testing.md). They are not production application settings.
+Testing variables (`TEST_DATABASE_URL`, `BROWSER_BASE_URL`, `BROWSER_EXECUTABLE`, `NOTIFICATION_TEST_DATABASE_URL`, `PERMISSION_TEST_DATABASE_URL`, `LOGGING_TEST_DIRECTORY`, `LOGGING_TEST_ENABLED`, and `DOCKER_TEST_*`) are documented in [testing](../development/testing.md). They are not production application settings.
 
 Restart/recreate the application process after changing environment values. Editing an environment password does not automatically change an initialized PostgreSQL role's password.
 

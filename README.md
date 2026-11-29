@@ -87,6 +87,10 @@ services:
       OBSERVE_SECRET_KEY: ${OBSERVE_SECRET_KEY:-}
       OBSERVE_SECRET_KEY_FILE: ${OBSERVE_SECRET_KEY_FILE:-}
       OBSERVE_TIMEZONE: ${OBSERVE_TIMEZONE:-UTC}
+      OBSERVE_LOG_ENABLED: ${OBSERVE_LOG_ENABLED:-false}
+      OBSERVE_LOG_DIR: ${OBSERVE_LOG_DIR:-/app/logs}
+      OBSERVE_LOG_LEVEL: ${OBSERVE_LOG_LEVEL:-info}
+      OBSERVE_LOG_RETENTION_DAYS: ${OBSERVE_LOG_RETENTION_DAYS:-30}
       OBSERVE_GOOGLE_ENABLED: ${OBSERVE_GOOGLE_ENABLED:-false}
       OBSERVE_GOOGLE_CLIENT_ID: ${OBSERVE_GOOGLE_CLIENT_ID:-}
       OBSERVE_GOOGLE_CLIENT_SECRET: ${OBSERVE_GOOGLE_CLIENT_SECRET:-}
@@ -101,6 +105,8 @@ services:
       - '${OBSERVE_BIND_ADDRESS:-127.0.0.1}:${OBSERVE_HTTP_PORT:-3000}:3000'
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+    volumes:
+      - app_logs:/app/logs
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
@@ -148,6 +154,7 @@ services:
         max-file: '3'
 
 volumes:
+  app_logs:
   postgres_data:
 
 configs:
@@ -291,6 +298,21 @@ docker logs --tail=100 -f observed
 ```
 
 Readiness is available at `http://localhost:3000/api/health`. If the application cannot connect, check the database address, credentials, and network access.
+
+## Optional daily log files
+
+File logging is disabled by default. To enable it in Compose, add this to `.env.docker` and recreate the app container:
+
+```dotenv
+OBSERVE_LOG_ENABLED=true
+OBSERVE_LOG_DIR=/app/logs
+OBSERVE_LOG_LEVEL=info
+OBSERVE_LOG_RETENTION_DAYS=30
+```
+
+The included Compose file persists logs in its `app_logs` volume. Files are named `observed-YYYY-MM-DD.log` and contain one JSON record per line. Mount that volume read-only in your collector. With `docker run`, add `--env OBSERVE_LOG_ENABLED=true --mount type=volume,source=observed_logs,target=/app/logs` to your existing command. Set retention to `0` to keep all files. Restart the process/container after changing settings.
+
+Read `/docs/operations/logging` on your installation for coverage, privacy, file permissions, and a Promtail configuration example. Credentials and request bodies are not logged.
 
 ## Backup and update
 

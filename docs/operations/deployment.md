@@ -38,3 +38,8 @@ Every instance runs its scheduler. Database locks coordinate individual rules. U
 ## Upgrades
 
 Back up the database/key, review schema/environment changes, build the new version, check readiness, and verify sign-in, source queries, dashboards, and alert previews. Automatic migration is not automatic rollback. Returning to an older binary needs a compatible database recovery plan. Do not upgrade PostgreSQL's major version merely by changing the image tag on an existing volume.
+
+
+## Optional daily file logs
+
+File logging defaults to off. Set `OBSERVE_LOG_ENABLED=true` to write JSON lines into daily files. The Compose configuration includes an application log volume without relaxing its read-only root filesystem. See [Daily file logging and collection](logging.md) for environment options, retention, private-data handling, and collector configuration. Terminal/Docker logs remain separate.

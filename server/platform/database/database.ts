@@ -1,3 +1,5 @@
+import { WorkspaceError } from '~~/server/domain/workspace-error'
+import type { ApplicationLogger } from '~~/server/domain/logging'
 import { rememberMeMigration } from './migrations/remember-me'
 import { mfaMigration } from './migrations/mfa'
 import { notificationPreferencesMigration } from './migrations/notification-preferences'
@@ -20,7 +22,8 @@ export class PostgresDatabase {
 
   constructor(
     connectionString: string,
-    createPool: (options: pg.PoolConfig) => pg.Pool = options => new pg.Pool(options)
+    createPool: (options: pg.PoolConfig) => pg.Pool = options => new pg.Pool(options),
+    private readonly logger?: ApplicationLogger
   ) {
     this.pool = createPool({
       connectionString,
@@ -34,7 +37,16 @@ export class PostgresDatabase {
     })
 
     for (const pool of [this.pool, this.lockPool]) {
-      pool.on('error', () => console.error('PostgreSQL connection failed'))
+      pool.on('error', (error) => {
+        this.logger?.write('error', 'database.connection_failed', { error })
+        console.error('PostgreSQL connection failed')
+      })
+    }
+  }
+
+  private reportError(error: unknown) {
+    if (!(error instanceof WorkspaceError)) {
+      this.logger?.write('error', 'database.operation_failed', { error })
     }
   }
 
@@ -75,6 +87,8 @@ export class PostgresDatabase {
     try {
       return await this.pool.query<T>(sql, parameters)
     } catch (error) {
+      this.reportError(error)
+
       throw databaseFailure(error)
     }
   }
@@ -102,6 +116,8 @@ export class PostgresDatabase {
       } catch {
         discard = true
       }
+
+      this.reportError(error)
 
       throw databaseFailure(error)
     } finally {
@@ -131,6 +147,8 @@ export class PostgresDatabase {
       // A failed lock request may have reached PostgreSQL before the connection failed.
       discard = !locked
 
+      this.reportError(error)
+
       throw databaseFailure(error)
     } finally {
       if (locked) {
@@ -154,6 +172,8 @@ export class PostgresDatabase {
     try {
       return await pool.connect()
     } catch (error) {
+      this.reportError(error)
+
       throw databaseFailure(error)
     }
   }

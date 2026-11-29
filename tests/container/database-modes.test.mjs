@@ -102,7 +102,7 @@ test(
     let internalStarted = false
     let externalStarted = false
     let rawStarted = false
-    writeSettings(internalFile, {
+    const internalSettings = {
       OBSERVE_IMAGE: image,
       COMPOSE_PROFILES: 'postgres',
       POSTGRES_DB: 'observed_internal_test',
@@ -112,7 +112,8 @@ test(
       OBSERVE_SECRET_KEY: secret,
       OBSERVE_HTTP_PORT: '0',
       OBSERVE_TIMEZONE: 'Asia/Jakarta'
-    })
+    }
+    writeSettings(internalFile, internalSettings)
     writeSettings(externalFile, {
       OBSERVE_IMAGE: image,
       DATABASE_URL: `postgresql://observed:${password}@database:5432/observed_external_test`,
@@ -345,6 +346,111 @@ test(
           assert.deepEqual(await (await fetch(url + '/api/observe/auth/time-zone')).json(), {
             timeZone: 'UTC'
           })
+        }
+      )
+      await suite.test(
+        'daily log volume stays writable with a read-only app, persists shutdown, and stops writing when disabled',
+        async () => {
+          writeSettings(internalFile, {
+            ...internalSettings,
+            OBSERVE_LOG_ENABLED: 'true'
+          })
+          compose(
+            internalFile,
+            internalProject,
+            internalFiles,
+            'up',
+            '--detach',
+            '--force-recreate',
+            '--wait',
+            '--wait-timeout',
+            '90',
+            'app'
+          )
+          const url = composeUrl(internalFile, internalProject, internalFiles)
+          await healthy(url)
+          const response = await fetch(url + '/api/observe/auth/config?code=private-logging-query')
+          const requestId = response.headers.get('x-request-id')
+          assert.ok(requestId)
+          const appId = compose(internalFile, internalProject, internalFiles, 'ps', '-q', 'app')
+          assert.equal(
+            docker('inspect', appId, '--format', '{{.HostConfig.ReadonlyRootfs}}'),
+            'true'
+          )
+          await delay(100)
+          const read = `const fs=require('node:fs'); const files=fs.readdirSync('/app/logs').filter(x=>/^observed-.*\\.log$/.test(x)); const text=files.map(x=>fs.readFileSync('/app/logs/'+x,'utf8')).join(''); const rows=text.trim().split('\\n').filter(Boolean).map(x=>JSON.parse(x)); console.log(JSON.stringify({count:rows.length,stopped:rows.some(x=>x.event==='application.stopped'),hasRequest:rows.some(x=>x.data.requestId===${JSON.stringify(requestId)}),leaked:text.includes('private-logging-query')}))`
+          const sample = JSON.parse(
+            compose(
+              internalFile,
+              internalProject,
+              internalFiles,
+              'exec',
+              '-T',
+              'app',
+              'bun',
+              '--no-env-file',
+              '-e',
+              read
+            )
+          )
+          assert.ok(sample.hasRequest)
+          assert.equal(sample.leaked, false)
+          compose(internalFile, internalProject, internalFiles, 'stop', 'app')
+          const volumeRead = read.replaceAll('/app/logs', '/logs')
+          const stopped = JSON.parse(
+            docker(
+              'run',
+              '--rm',
+              '--network',
+              'none',
+              '--mount',
+              'type=volume,source=' + internalProject + '_app_logs,target=/logs,readonly',
+              '--entrypoint',
+              'bun',
+              image,
+              '--no-env-file',
+              '-e',
+              volumeRead
+            )
+          )
+          assert.ok(stopped.stopped)
+          writeSettings(internalFile, {
+            ...internalSettings,
+            OBSERVE_LOG_ENABLED: 'false'
+          })
+          compose(
+            internalFile,
+            internalProject,
+            internalFiles,
+            'up',
+            '--detach',
+            '--force-recreate',
+            '--wait',
+            '--wait-timeout',
+            '90',
+            'app'
+          )
+          const disabledUrl = composeUrl(internalFile, internalProject, internalFiles)
+          await healthy(disabledUrl)
+          assert.equal(
+            (await fetch(disabledUrl + '/api/observe/auth/config')).headers.get('x-request-id'),
+            null
+          )
+          const disabled = JSON.parse(
+            compose(
+              internalFile,
+              internalProject,
+              internalFiles,
+              'exec',
+              '-T',
+              'app',
+              'bun',
+              '--no-env-file',
+              '-e',
+              read
+            )
+          )
+          assert.equal(disabled.count, stopped.count)
         }
       )
     } finally {
