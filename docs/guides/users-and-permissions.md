@@ -36,7 +36,7 @@ Open a user's action menu and choose **Permissions**. Set dashboard and alert ac
 - **Selected resources** assigns access to specific resources.
 - **All resources** applies to current and future resources.
 
-Choose View or Edit where available. Viewers remain read-only, and Administrators always have full access. Folders do not assign access automatically.
+For **Selected resources**, check the dashboards or alerts directly in the checklist. Uncheck an item to remove its grant. Longer lists include a search field. Choose View or Edit beside checked items where available. For Editor accounts in **All resources**, use the default permission and check individual items only to customize their permission; unchecking a customization restores the default. Viewers remain read-only, and Administrators always have full access. Folders do not assign access automatically.
 
 Saving permissions signs the user out so the new access takes effect at their next sign-in. Disabling an account also ends its sessions. The application prevents you from removing your own administrative access or leaving the installation without an active Administrator.
 
@@ -61,7 +61,7 @@ An Editor with no existing dashboard grants can still create a new dashboard usi
 1. Open **Users** and locate the account.
 2. Choose **Permissions** from its action menu.
 3. Select **Selected resources** for Dashboards or Alerts.
-4. Choose each required resource and its available access level.
+4. Check each required resource and choose its available access level.
 5. Leave unrelated resources unassigned.
 6. Save, then tell the user to sign in again and verify the expected list.
 

@@ -706,7 +706,7 @@ test(
       })
       await permissionDialog.waitFor()
       await permissionDialog
-        .getByRole('combobox', {
+        .getByRole('radiogroup', {
           name: 'Alerts access',
           exact: true
         })
@@ -723,6 +723,32 @@ test(
       await permissionDialog
         .getByText('Notifications follow alert access.', { exact: true })
         .waitFor()
+      const dashboardChecklist = permissionDialog.getByRole('group', {
+        name: 'Dashboards checklist',
+        exact: true
+      })
+      const allowedDashboard = dashboardChecklist.getByRole('checkbox', {
+        name: saved.name,
+        exact: true
+      })
+      const otherDashboard = dashboardChecklist.getByRole('checkbox', {
+        name: privateDashboard.name,
+        exact: true
+      })
+      assert.equal(await allowedDashboard.isChecked(), true)
+      assert.equal(await otherDashboard.isChecked(), false)
+      await allowedDashboard.uncheck()
+      await otherDashboard.check()
+      assert.equal(
+        await permissionDialog
+          .getByRole('combobox', {
+            name: 'Permission for ' + privateDashboard.name,
+            exact: true
+          })
+          .count(),
+        0,
+        'Viewers cannot receive Edit through the checklist'
+      )
 
       for (const width of [1440, 390]) {
         await adminPage.setViewportSize({
@@ -744,17 +770,15 @@ test(
 
       await adminPage.screenshot({ path: '/tmp/observed-permissions-editor.png' })
       await permissionDialog
-        .getByRole('combobox', {
+        .getByRole('radiogroup', {
           name: 'Alerts access',
           exact: true
         })
-        .click()
-      await adminPage
-        .getByRole('option', {
+        .getByRole('radio', {
           name: 'No access',
           exact: true
         })
-        .click()
+        .check()
       await permissionDialog
         .getByRole('button', {
           name: 'Save permissions',
@@ -765,6 +789,11 @@ test(
       assert.equal((await request(viewer, 'notifications')).status(), 401)
       await page.waitForURL(url => url.pathname === '/sign-in', { timeout: 15000 })
       await login(viewer, viewerUser)
+      assert.deepEqual(
+        (await api(viewer, 'dashboards')).map(item => item.id),
+        [privateDashboard.id],
+        'Checked resources persist and unchecked grants are removed'
+      )
       assert.deepEqual(await api(viewer, 'notifications'), {
         items: [],
         unread: 0,
@@ -809,7 +838,7 @@ test(
         })
         .click()
       await permissionDialog
-        .getByRole('combobox', {
+        .getByRole('radiogroup', {
           name: 'Dashboards access',
           exact: true
         })
