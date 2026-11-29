@@ -53,6 +53,7 @@ Have the installation address and your sign-in details ready. You do not need to
 | Configuration | Manage data sources and SMTP accounts as an Admin |
 | Users | Manage accounts and resource access as an Admin |
 | Search in the header | Find available pages and dashboards |
+| Book icon in the header | Open Docs in a new tab |
 | Bell in the header | Read firing and recovery notifications |
 | Appearance button in the header | Switch the color appearance |
 | Account menu | Open Profile or sign out |

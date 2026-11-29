@@ -4,7 +4,7 @@ Observed is a dashboard and monitoring application for visualizing metrics, conf
 
 ## Read in the application
 
-Open `/docs` on your Observed installation without signing in. Documentation uses its own header, guide navigation, article area, and table of contents. It lists and searches the Markdown guides from this folder without adding an entry to the application sidebar or header. It supports direct links such as `/docs/guides/alerts`, code copying, tables, diagrams, and local links between guides. JSON examples open as formatted code. Documentation is bundled at build time; rebuild the application after editing these files.
+Open `/docs` on your Observed installation without signing in. Documentation uses its own header, guide navigation, article area, and table of contents. It lists and searches the Markdown guides from this folder without adding an entry to the application sidebar. The book icon in the application header opens Docs in a new browser tab. It supports direct links such as `/docs/guides/alerts`, code copying, tables, diagrams, and local links between guides. JSON examples open as formatted code. Documentation is bundled at build time; rebuild the application after editing these files.
 
 ## Reading paths
 

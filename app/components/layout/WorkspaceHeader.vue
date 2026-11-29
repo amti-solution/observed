@@ -52,6 +52,21 @@ const groups = computed(() => [
         collapsed
         class="md:hidden"
       />
+      <UTooltip text="Docs">
+        <UButton
+          to="/docs"
+          external
+          target="_blank"
+          rel="noopener noreferrer"
+          icon="i-lucide-book-open"
+          aria-label="Documentation"
+          size="sm"
+          color="neutral"
+          variant="outline"
+          class="rounded-full"
+          square
+        />
+      </UTooltip>
       <UColorModeButton
         size="sm"
         color="neutral"

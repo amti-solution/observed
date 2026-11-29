@@ -63,7 +63,7 @@ The desktop sign-in and setup layout pairs the existing form with a subtle grid 
 
 ## Standalone documentation
 
-`/docs` uses its own public `documentation` layout, separate from the application shell. Use Nuxt UI for a dedicated logo/header, guide navigation on the left, an article in the center, and an on-page outline on the right. Search belongs in the documentation sidebar; mobile navigation uses a drawer. Keep the Open Observed link in the documentation header, and do not add a Docs entry to application navigation. Reuse the AMTI logo, existing color palette, typography, semantic tokens, and prose components.
+`/docs` uses its own public `documentation` layout, separate from the application shell. Use Nuxt UI for a dedicated logo/header, guide navigation on the left, an article in the center, and an on-page outline on the right. Search belongs in the documentation sidebar; mobile navigation uses a drawer. Keep the Open Observed link in the documentation header, and keep Docs out of the application sidebar and bottom navigation. The application header includes an icon-only, circular outline Docs link matching the appearance and notification controls; it opens `/docs` in a new tab. Reuse the AMTI logo, existing color palette, typography, semantic tokens, and prose components.
 
 ## Mobile navigation and list controls
 

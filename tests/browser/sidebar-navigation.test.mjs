@@ -97,6 +97,54 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       }
     })
     await page.goto(baseUrl + '/')
+    const docs = page.getByRole('link', {
+      name: 'Documentation',
+      exact: true
+    })
+    await docs.waitFor()
+    assert.equal(await docs.getAttribute('href'), '/docs')
+    assert.equal(await docs.getAttribute('target'), '_blank')
+    const [documentationPage] = await Promise.all([page.waitForEvent('popup'), docs.click()])
+    await documentationPage
+      .getByRole('heading', {
+        name: 'Observed documentation',
+        exact: true
+      })
+      .waitFor()
+    assert.equal(new URL(page.url()).pathname, '/')
+    await documentationPage.close()
+
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({
+        width,
+        height: 1000
+      })
+      const bounds = await docs.boundingBox()
+      const appearance = await page
+        .getByRole('button', {
+          name: 'Change appearance',
+          exact: true
+        })
+        .boundingBox()
+      const notification = await page
+        .getByRole('button', {
+          name: 'Notifications',
+          exact: true
+        })
+        .boundingBox()
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width)
+      assert.ok(Math.abs(bounds.width - bounds.height) <= 1)
+      assert.ok(Math.abs(bounds.height - appearance.height) <= 1)
+      assert.ok(Math.abs(bounds.height - notification.height) <= 1)
+      assert.equal(await page.getByRole('navigation', { name: 'Breadcrumb' }).isVisible(), true)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.screenshot({ path: '/tmp/observed-header-docs-' + width + '.png' })
+    }
+
+    await page.setViewportSize({
+      width: 1440,
+      height: 1000
+    })
     const savedSidebar = page.locator('[id$="-sidebar-observe-navigation"]')
     await savedSidebar
       .getByRole('button', {
