@@ -10,7 +10,8 @@ import {
   notificationPreferencesSchema,
   setupSchema,
   userInputSchema,
-  signInSchema
+  signInSchema,
+  profileFormSchema
 } from '#shared/domain/auth'
 
 test('authorization separates viewer, editor and administrator capabilities', () => {
@@ -367,6 +368,39 @@ test('Remember me is opt-in and accepts only a boolean in password sign-in', () 
     signInSchema.safeParse({
       ...input,
       rememberMe: 'false'
+    }).success,
+    false
+  )
+})
+
+test('profile password confirmation is required only when changing the password', () => {
+  const base = { name: 'Engineer' }
+  assert.equal(profileFormSchema.safeParse(base).success, true)
+  const input = {
+    ...base,
+    currentPassword: 'current-password',
+    password: 'new-password-long',
+    repeatPassword: 'new-password-long'
+  }
+  assert.equal(profileFormSchema.safeParse(input).success, true)
+  assert.equal(
+    profileFormSchema.safeParse({
+      ...input,
+      repeatPassword: 'different-password'
+    }).success,
+    false
+  )
+  assert.equal(
+    profileFormSchema.safeParse({
+      ...input,
+      repeatPassword: undefined
+    }).success,
+    false
+  )
+  assert.equal(
+    profileFormSchema.safeParse({
+      ...input,
+      currentPassword: undefined
     }).success,
     false
   )

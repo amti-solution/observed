@@ -123,10 +123,9 @@ function setSecurity(security: SmtpAccountInput['security']) {
       :required="!account?.hasPassword"
       :hint="account?.hasPassword ? 'Password stored' : undefined"
     >
-      <UInput
+      <PasswordInput
         :model-value="state.password"
         :placeholder="account?.hasPassword ? 'Leave blank to keep saved password' : 'Enter the SMTP password or app password'"
-        type="password"
         autocomplete="new-password"
         class="w-full"
         @update:model-value="$emit('change', { password: String($event || '') || undefined })"

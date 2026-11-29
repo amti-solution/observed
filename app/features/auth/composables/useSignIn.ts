@@ -17,7 +17,6 @@ export function useSignIn() {
     rememberMe: false
   })
   const settingUp = computed(() => configuration.value?.setupRequired)
-  const showPassword = ref(false)
   const challenge = ref<MfaChallenge>()
   const verification = reactive({ code: '' })
   const recovery = ref(false)
@@ -95,7 +94,6 @@ export function useSignIn() {
     error,
     form,
     settingUp,
-    showPassword,
     submit,
     challenge,
     verification,

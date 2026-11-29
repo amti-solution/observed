@@ -192,7 +192,7 @@ test(
         .getByRole('spinbutton', { name: /^Port/ })
         .fill(String(smtp.server.address().port))
       await accountDialog.getByRole('textbox', { name: /^Username/ }).fill('qa-user')
-      await accountDialog.getByLabel('Password', { exact: false }).fill('qa-smtp-password')
+      await accountDialog.getByLabel('Password', { exact: true }).fill('qa-smtp-password')
       await accountDialog
         .getByRole('textbox', { name: /^Sender email/ })
         .fill('alerts@example.test')

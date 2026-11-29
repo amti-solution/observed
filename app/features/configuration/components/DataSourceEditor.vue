@@ -108,11 +108,10 @@ useErrorToast(() => (open.value ? error.value : ''))
         :label="form.queryLanguage === 'influxql' && form.username ? 'Password' : 'API token'"
         :hint="editing?.hasSecret ? 'Saved credential' : undefined"
       >
-        <UInput
+        <PasswordInput
           v-model="form.secret"
           :placeholder="editing?.hasSecret ? 'Leave blank to keep saved credential' : 'Enter API token or password'"
           class="w-full"
-          type="password"
           autocomplete="new-password"
           :disabled="clearSecret"
         />

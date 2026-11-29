@@ -53,6 +53,32 @@ export const profileSchema = z.object({
   currentPassword: z.string().max(128).optional(),
   password: passwordSchema.optional()
 })
+export const profileFormSchema = profileSchema
+  .extend({ repeatPassword: z.string().max(128).optional() })
+  .superRefine((input, context) => {
+    if (input.password && !input.currentPassword) {
+      context.addIssue({
+        code: 'custom',
+        path: ['currentPassword'],
+        message: 'Enter your current password.'
+      })
+    }
+
+    if (input.password && !input.repeatPassword) {
+      context.addIssue({
+        code: 'custom',
+        path: ['repeatPassword'],
+        message: 'Repeat your new password.'
+      })
+    } else if (input.password !== input.repeatPassword && input.repeatPassword) {
+      context.addIssue({
+        code: 'custom',
+        path: ['repeatPassword'],
+        message: 'Passwords do not match.'
+      })
+    }
+  })
+
 export const canEdit = (role?: Role) => role === 'admin' || role === 'editor'
 
 export const notificationPreferencesSchema = z.strictObject({ realtimeAlertToasts: z.boolean() })

@@ -227,10 +227,9 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         :help="selected ? 'Password changes sign out all sessions.' : undefined"
         :required="!selected"
       >
-        <UInput
+        <PasswordInput
           v-model="password"
           :placeholder="selected ? 'Leave blank to keep current password' : 'At least 12 characters'"
-          type="password"
           autocomplete="new-password"
           class="w-full"
         />

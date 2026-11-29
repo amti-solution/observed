@@ -37,12 +37,14 @@ export function useProfile() {
   const form = reactive({
     name: auth.user.value?.name || '',
     currentPassword: '',
-    password: ''
+    password: '',
+    repeatPassword: ''
   })
   const state = computed(() => ({
     name: form.name,
     currentPassword: form.currentPassword || undefined,
-    password: form.password || undefined
+    password: form.password || undefined,
+    repeatPassword: form.repeatPassword || undefined
   }))
 
   async function save() {
@@ -53,7 +55,11 @@ export function useProfile() {
     await perform(async () => {
       const user = await apiRequest<AuthUser>('auth/profile', {
         method: 'PUT',
-        body: state.value
+        body: {
+          name: state.value.name,
+          currentPassword: state.value.currentPassword,
+          password: state.value.password
+        }
       })
 
       if (form.password) {

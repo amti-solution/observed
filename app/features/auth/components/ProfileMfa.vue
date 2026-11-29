@@ -193,9 +193,9 @@ useErrorToast(() => loadError.value || error.value, 'MFA action failed')
           label="Current password"
           required
         >
-          <UInput
+          <PasswordInput
             v-model="form.password"
-            type="password"
+            visibility-label="current password"
             placeholder="Enter your current password"
             autocomplete="current-password"
             class="w-full"

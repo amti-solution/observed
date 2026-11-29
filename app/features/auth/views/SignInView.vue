@@ -11,7 +11,6 @@ const {
   error,
   form,
   settingUp,
-  showPassword,
   submit,
   challenge,
   verification,
@@ -160,27 +159,12 @@ useNotice(() =>
           :help="settingUp ? 'At least 12 characters.' : undefined"
           required
         >
-          <UInput
+          <PasswordInput
             v-model="form.password"
             placeholder="Enter your password"
-            :type="showPassword ? 'text' : 'password'"
             :autocomplete="settingUp ? 'new-password' : 'current-password'"
             class="w-full"
-            :ui="{ trailing: 'pe-space-xs' }"
-          >
-            <template #trailing>
-              <UButton
-                :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                :aria-pressed="showPassword"
-                type="button"
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                @click="showPassword = !showPassword"
-              />
-            </template>
-          </UInput>
+          />
         </UFormField>
         <UCheckbox
           v-if="!settingUp"

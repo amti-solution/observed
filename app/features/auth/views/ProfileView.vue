@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { profileSchema } from '#shared/domain/auth'
+import { profileFormSchema } from '#shared/domain/auth'
 
 usePageSeo('Profile', 'Manage your Observed account, sign-in methods, and active sessions.')
 
@@ -50,7 +50,7 @@ useNotice(() =>
     <div class="space-y-space-lg">
       <ContentPanel title="Account">
         <UForm
-          :schema="profileSchema"
+          :schema="profileFormSchema"
           :state="state"
           class="space-y-space-lg p-space-lg"
           @submit="save"
@@ -79,16 +79,16 @@ useNotice(() =>
           </div>
           <div
             v-if="auth.user.value?.hasPassword"
-            class="grid items-start gap-space-lg sm:grid-cols-pair"
+            class="grid items-start gap-space-lg md:grid-cols-trio"
           >
             <UFormField
               name="currentPassword"
               label="Current password"
             >
-              <UInput
+              <PasswordInput
                 v-model="form.currentPassword"
+                visibility-label="current password"
                 placeholder="Enter your current password"
-                type="password"
                 autocomplete="current-password"
                 class="w-full"
               />
@@ -98,10 +98,22 @@ useNotice(() =>
               label="New password"
               help="Changing your password signs out all sessions."
             >
-              <UInput
+              <PasswordInput
                 v-model="form.password"
+                visibility-label="new password"
                 placeholder="At least 12 characters"
-                type="password"
+                autocomplete="new-password"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              name="repeatPassword"
+              label="Repeat new password"
+            >
+              <PasswordInput
+                v-model="form.repeatPassword"
+                visibility-label="repeat new password"
+                placeholder="Re-enter your new password"
                 autocomplete="new-password"
                 class="w-full"
               />
