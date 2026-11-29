@@ -306,6 +306,7 @@ for (const publicOrigin of [
           )
         )
         await page.reload()
+        await page.locator('[data-dashboard-snapshot][data-snapshot-loading="false"]').waitFor()
         await page
           .getByRole('button', {
             name: 'Edit dashboard',
@@ -466,6 +467,7 @@ for (const publicOrigin of [
           .waitFor()
         assert.equal(saved.panels.length, 1)
         await page.reload()
+        await page.locator('[data-dashboard-snapshot][data-snapshot-loading="false"]').waitFor()
         await page
           .getByRole('button', {
             name: 'Edit dashboard',
