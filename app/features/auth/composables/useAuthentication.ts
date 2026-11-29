@@ -10,6 +10,36 @@ export function useAuthentication() {
   const initialized = useState('auth-initialized', () => false)
   const isAdmin = computed(() => user.value?.role === 'admin')
   const canWrite = computed(() => canEdit(user.value?.role))
+  const toast = useNotifications()
+  const mfaReminder = useState<string | number | undefined>('auth-mfa-reminder', () => undefined)
+
+  function clearMfaReminder() {
+    if (mfaReminder.value !== undefined) {
+      toast.remove(mfaReminder.value)
+      mfaReminder.value = undefined
+    }
+  }
+
+  function remindMfa(account: AuthUser) {
+    clearMfaReminder()
+
+    if (account.mfaEnabled || !account.hasPassword) {
+      return
+    }
+
+    mfaReminder.value = toast.add({
+      title: 'MFA is not enabled',
+      description: 'Set up an authenticator in Profile for extra sign-in protection.',
+      color: 'warning',
+      icon: 'i-lucide-shield-alert',
+      actions: [
+        {
+          label: 'Open Profile',
+          to: '/profile'
+        }
+      ]
+    }).id
+  }
 
   async function initialize() {
     if (initialized.value) {
@@ -56,6 +86,7 @@ export function useAuthentication() {
     clearNuxtData()
     user.value = response.user
     initialized.value = true
+    remindMfa(response.user)
   }
 
   async function verifyMfa(challengeToken: string, code: string) {
@@ -69,6 +100,7 @@ export function useAuthentication() {
     clearNuxtData()
     user.value = response.user
     initialized.value = true
+    remindMfa(response.user)
   }
 
   async function setup(input: {
@@ -83,10 +115,12 @@ export function useAuthentication() {
     clearNuxtData()
     user.value = response.user
     initialized.value = true
+    remindMfa(response.user)
   }
 
   async function signOut() {
     await apiRequest('auth/sign-out', { method: 'POST' })
+    clearMfaReminder()
     user.value = null
     initialized.value = true
     clearNuxtData()
@@ -98,6 +132,10 @@ export function useAuthentication() {
 
     if (current?.id === user.value?.id) {
       user.value = current
+
+      if (current.mfaEnabled) {
+        clearMfaReminder()
+      }
     }
   }
 

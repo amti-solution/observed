@@ -39,6 +39,8 @@ After entering your password at sign-in, use your authenticator code or choose *
 
 **New recovery codes** replaces every old recovery code. **Turn off MFA** removes authenticator protection from email/password sign-ins. Both require your current password and an authenticator or unused recovery code. These changes sign out other sessions while keeping your current Profile session active.
 
+After each successful email/password sign-in, accounts without authenticator MFA receive a short reminder toast with an **Open Profile** action. The reminder does not block access, does not repeat during page reloads or token refresh, and is independent of the alert pop-up preference. Provider sign-ins continue to use provider security.
+
 MFA is always optional and controlled by the account owner. Administrators can see **Enabled** or **Not enabled** in the Users page's **MFA** column, but cannot force or toggle another user's MFA. Google/Microsoft sign-in continues to follow its provider's security, even when local MFA is enabled. Accounts without a local password use provider security and cannot enroll local MFA until a local password exists.
 
 If you lose the authenticator and all recovery codes, there is no automatic MFA bypass. Keep your saved codes accessible and private. An administrator resetting your password does not turn off your MFA.

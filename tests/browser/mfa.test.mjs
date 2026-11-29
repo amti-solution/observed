@@ -387,6 +387,24 @@ test(
       await api(context, 'auth/sign-out', 'POST')
       await submitPassword()
       await page.waitForURL(baseUrl + '/')
+      await page.getByText('MFA is not enabled', { exact: true }).waitFor()
+      await page.getByText('Open Profile', { exact: true }).click()
+      await page.waitForURL(baseUrl + '/profile')
+      await page.reload()
+      await page
+        .getByRole('button', {
+          name: 'Set up authenticator',
+          exact: true
+        })
+        .waitFor()
+      assert.equal(await page.getByText('MFA is not enabled', { exact: true }).count(), 0)
+      await api(context, 'auth/refresh', 'POST')
+      assert.equal(await page.getByText('MFA is not enabled', { exact: true }).count(), 0)
+      await api(context, 'auth/sign-out', 'POST')
+      await submitPassword()
+      await page.waitForURL(baseUrl + '/')
+      await page.getByText('MFA is not enabled', { exact: true }).waitFor()
+      await page.screenshot({ path: '/tmp/observed-mfa-login-reminder.png' })
       assert.deepEqual(errors, [])
       await context.close()
       await guest.close()

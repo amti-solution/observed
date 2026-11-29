@@ -157,3 +157,7 @@ MFA regression coverage verifies standard TOTP vectors, pending enrollment, encr
 Mobile list regression coverage exercises all five paginated collections, empty search results, page resets, bottom navigation, appearance controls, desktop table restoration, and scroll-triggered notification history. PostgreSQL notification integration coverage checks complete descending history traversal without duplicates and permission-filtered pages.
 
 Authentication coverage verifies session-cookie versus persistent-cookie behavior, preference retention through refresh and MFA, and six-digit PinInput entry/paste in sign-in and Profile dialogs.
+
+Sidebar coverage checks its fresh-browser collapsed default, both saved states after reload, and persistence independent of cookies, alongside desktop/mobile active navigation.
+
+The MFA browser flow also verifies a reminder after each password sign-in when MFA is disabled, its Profile action, and suppression on reload and token refresh.

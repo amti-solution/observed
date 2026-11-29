@@ -295,7 +295,7 @@
     },
     {
       "path": "app/features/auth/composables/useAuthentication.ts",
-      "lines": 119,
+      "lines": 157,
       "reachable": true
     },
     {
@@ -720,7 +720,7 @@
     },
     {
       "path": "app/layouts/workspace.vue",
-      "lines": 32,
+      "lines": 34,
       "reachable": true
     },
     {
