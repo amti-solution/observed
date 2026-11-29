@@ -4,6 +4,8 @@ import type { MfaEnrollment, MfaStatus } from '#shared/domain/mfa'
 export function useMfa() {
   const api = useApiRequest()
   const auth = useAuthentication()
+  const route = useRoute()
+  const router = useRouter()
   const toast = useNotifications()
   const { copy } = useClipboard({ legacy: true })
   const {
@@ -58,6 +60,28 @@ export function useMfa() {
       reset()
     }
   })
+
+  watch(
+    [() => route.query.mfa, status],
+    ([intent, current]) => {
+      if (route.path !== '/profile' || intent !== 'setup' || !current) {
+        return
+      }
+
+      const query = { ...route.query }
+      delete query.mfa
+      void router.replace({
+        path: route.path,
+        query,
+        hash: route.hash
+      })
+
+      if (current.hasPassword && !current.enabled) {
+        start('setup')
+      }
+    },
+    { immediate: true }
+  )
 
   async function sync() {
     await auth.refreshAccess()

@@ -32,10 +32,22 @@ export function useAuthentication() {
       description: 'Set up an authenticator in Profile for extra sign-in protection.',
       color: 'warning',
       icon: 'i-lucide-shield-alert',
+      persistent: true,
       actions: [
         {
-          label: 'Open Profile',
-          to: '/profile'
+          label: 'Remind me later',
+          color: 'neutral',
+          variant: 'outline',
+          onClick: clearMfaReminder
+        },
+        {
+          label: 'Activate MFA',
+          closeOnClick: false,
+          color: 'primary',
+          variant: 'solid',
+          onClick: () => {
+            void router.push('/profile?mfa=setup')
+          }
         }
       ]
     }).id

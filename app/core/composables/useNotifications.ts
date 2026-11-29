@@ -7,6 +7,7 @@ type Notice = {
   color?: ToastProps['color']
   icon?: string
   actions?: ToastProps['actions']
+  persistent?: boolean
 }
 const icons = {
   success: 'i-lucide-circle-check',
@@ -22,15 +23,16 @@ export function useNotifications() {
   const toast = useToast()
 
   function add(notice: Notice) {
+    const { persistent = false, ...content } = notice
     const color = notice.color || 'info'
 
     return toast.add({
-      ...notice,
+      ...content,
       color,
       icon: notice.icon || icons[color],
       progress: false,
-      duration: 5000,
-      close: true
+      duration: persistent ? 0 : 5000,
+      close: !persistent
     })
   }
 

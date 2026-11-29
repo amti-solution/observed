@@ -114,10 +114,10 @@ test(
       await rememberClient.close()
       const page = await context.newPage()
 
-      async function submitPassword(rememberMe = false) {
+      async function submitPassword(rememberMe = false, currentPassword = password) {
         await page.goto(baseUrl + '/sign-in')
         await page.getByLabel('Email', { exact: true }).fill(email)
-        await page.getByLabel('Password', { exact: true }).fill(password)
+        await page.getByLabel('Password', { exact: true }).fill(currentPassword)
         await page
           .getByRole('checkbox', {
             name: 'Remember me',
@@ -388,8 +388,32 @@ test(
       await submitPassword()
       await page.waitForURL(baseUrl + '/')
       await page.getByText('MFA is not enabled', { exact: true }).waitFor()
-      await page.getByText('Open Profile', { exact: true }).click()
-      await page.waitForURL(baseUrl + '/profile')
+      const reminder = page.locator('li[data-state="open"]').filter({
+        has: page.locator('[data-slot="title"]').filter({ hasText: 'MFA is not enabled' })
+      })
+      assert.equal(await reminder.getByRole('button').count(), 2)
+      assert.equal(
+        await reminder
+          .getByRole('button', {
+            name: 'Close',
+            exact: true
+          })
+          .count(),
+        0
+      )
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(6200)
+      assert.equal(await reminder.isVisible(), true, 'MFA reminders must not expire automatically')
+      await reminder
+        .getByRole('button', {
+          name: 'Remind me later',
+          exact: true
+        })
+        .click()
+      await reminder.waitFor({ state: 'hidden' })
+      assert.equal(new URL(page.url()).pathname, '/')
+      assert.equal((await api(context, 'auth/mfa')).enabled, false)
+      await page.goto(baseUrl + '/profile')
       await page.reload()
       await page
         .getByRole('button', {
@@ -404,7 +428,97 @@ test(
       await submitPassword()
       await page.waitForURL(baseUrl + '/')
       await page.getByText('MFA is not enabled', { exact: true }).waitFor()
+      await reminder
+        .getByRole('button', {
+          name: 'Activate MFA',
+          exact: true
+        })
+        .click()
+      await page.waitForURL(url => url.pathname === '/profile')
+      await page
+        .getByRole('dialog', {
+          name: 'Set up authenticator',
+          exact: true
+        })
+        .waitFor()
+      await dialog.getByLabel('Current password', { exact: true }).waitFor()
+      await page.screenshot({ path: '/tmp/observed-mfa-reminder-with-setup.png' })
+      assert.equal(await reminder.isVisible(), true, 'Activate MFA must not dismiss the reminder')
+      await dialog
+        .getByRole('button', {
+          name: 'Cancel',
+          exact: true
+        })
+        .click()
+      assert.equal(
+        (await api(context, 'auth/mfa')).enabled,
+        false,
+        'Opening setup must not enable MFA'
+      )
+      await api(context, 'auth/sign-out', 'POST')
+      await submitPassword()
+      await page.waitForURL(baseUrl + '/')
+      await page.getByText('MFA is not enabled', { exact: true }).waitFor()
       await page.screenshot({ path: '/tmp/observed-mfa-login-reminder.png' })
+      await reminder
+        .getByRole('button', {
+          name: 'Remind me later',
+          exact: true
+        })
+        .click()
+      await page.goto(baseUrl + '/profile')
+      let profileSaves = 0
+      page.on('request', (request) => {
+        if (
+          request.method() === 'PUT'
+          && new URL(request.url()).pathname === '/api/observe/auth/profile'
+        ) {
+          profileSaves++
+        }
+      })
+      const newPassword = 'updated-browser-mfa-password'
+      await page.getByLabel('Current password', { exact: true }).fill(password)
+      await page.getByLabel('New password', { exact: true }).fill(newPassword)
+      await page.getByLabel('Repeat new password', { exact: true }).fill('different-new-password')
+
+      for (const label of ['current password', 'new password', 'repeat new password']) {
+        await page
+          .getByRole('button', {
+            name: 'Show ' + label,
+            exact: true
+          })
+          .click()
+        await page
+          .getByRole('button', {
+            name: 'Hide ' + label,
+            exact: true
+          })
+          .click()
+      }
+
+      await page
+        .getByRole('button', {
+          name: 'Save changes',
+          exact: true
+        })
+        .click()
+      await page.getByText('Passwords do not match.', { exact: true }).waitFor()
+      assert.equal(profileSaves, 0)
+      await page.getByLabel('Repeat new password', { exact: true }).fill(newPassword)
+      await page.getByLabel('Repeat new password', { exact: true }).blur()
+      await page.getByText('Passwords do not match.', { exact: true }).waitFor({ state: 'hidden' })
+      await page
+        .getByRole('button', {
+          name: 'Save changes',
+          exact: true
+        })
+        .click()
+      await page.waitForURL(url => url.pathname === '/sign-in')
+      assert.equal(profileSaves, 1)
+      await submitPassword(false, newPassword)
+      await page.waitForURL(baseUrl + '/')
+      await page.getByText('MFA is not enabled', { exact: true }).waitFor()
+
       assert.deepEqual(errors, [])
       await context.close()
       await guest.close()
