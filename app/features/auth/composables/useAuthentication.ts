@@ -1,3 +1,4 @@
+import type { MfaChallenge } from '#shared/domain/mfa'
 import type { AuthUser, AuthConfiguration } from '#shared/domain/auth'
 import { canEdit } from '#shared/domain/auth'
 
@@ -42,9 +43,27 @@ export function useAuthentication() {
     email: string
     password: string
   }) {
-    const response = await apiRequest<{ user: AuthUser }>('auth/sign-in', {
+    const response = await apiRequest<{ user: AuthUser } | MfaChallenge>('auth/sign-in', {
       method: 'POST',
       body: input
+    })
+
+    if ('mfaRequired' in response) {
+      return response
+    }
+
+    clearNuxtData()
+    user.value = response.user
+    initialized.value = true
+  }
+
+  async function verifyMfa(challengeToken: string, code: string) {
+    const response = await apiRequest<{ user: AuthUser }>('auth/mfa/verify', {
+      method: 'POST',
+      body: {
+        challengeToken,
+        code
+      }
     })
     clearNuxtData()
     user.value = response.user
@@ -90,6 +109,7 @@ export function useAuthentication() {
     canWrite,
     initialize,
     signIn,
+    verifyMfa,
     setup,
     signOut,
     refreshAccess,

@@ -12,6 +12,7 @@ const publicAuthPaths = new Set([
   'auth/config',
   'auth/refresh',
   'auth/sign-in',
+  'auth/mfa/verify',
   'auth/setup',
   'auth/sign-out'
 ])

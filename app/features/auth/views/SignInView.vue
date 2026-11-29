@@ -1,10 +1,24 @@
 <script setup lang="ts">
+import { authenticatorCodeSchema, mfaProofSchema } from '#shared/domain/mfa'
+import { z } from 'zod'
 import { signInSchema, setupSchema } from '#shared/domain/auth'
 
 const {
-  route, configuration, loadError, busy, error, form, settingUp, showPassword, submit
-} =
-  useSignIn()
+  route,
+  configuration,
+  loadError,
+  busy,
+  error,
+  form,
+  settingUp,
+  showPassword,
+  submit,
+  challenge,
+  verification,
+  recovery,
+  verify,
+  back
+} = useSignIn()
 usePageSeo(() => (settingUp.value ? 'Initial setup' : 'Sign in'))
 useNotice(() => {
   const message = loadError.value || error.value
@@ -46,14 +60,67 @@ useNotice(() =>
           id="auth-title"
           class="auth-form-title"
         >
-          {{ settingUp ? 'Set up Observed' : 'Welcome back.' }}
+          {{ challenge ? 'Verify your sign-in' : settingUp ? 'Set up Observed' : 'Welcome back.' }}
         </h1>
         <p class="auth-form-description">
-          {{ settingUp ? 'Create the first administrator account for Observed.' : 'View sensor dashboards, explore trends, and review alerts.' }}
+          {{ challenge ? recovery ? 'Use one of your saved recovery codes.' : 'Enter the code from your authenticator app.' : settingUp ? 'Create the first administrator account for Observed.' : 'View sensor dashboards, explore trends, and review alerts.' }}
         </p>
       </div>
       <UForm
-        v-if="configuration"
+        v-if="challenge"
+        :schema="z.object({ code: recovery ? mfaProofSchema : authenticatorCodeSchema })"
+        :state="verification"
+        class="auth-form"
+        @submit="verify"
+      >
+        <UFormField
+          name="code"
+          :label="recovery ? 'Recovery code' : 'Authenticator code'"
+          required
+        >
+          <UInput
+            v-if="recovery"
+            v-model="verification.code"
+            placeholder="xxxxx-xxxxx-xxxxx-xxxxx"
+            autocomplete="one-time-code"
+            autofocus
+            :disabled="busy"
+            class="w-full"
+          />
+          <AuthenticatorCodeInput
+            v-else
+            v-model="verification.code"
+            autofocus
+            :disabled="busy"
+          />
+        </UFormField>
+        <UButton
+          type="submit"
+          label="Verify and sign in"
+          block
+          :loading="busy"
+        />
+        <div class="flex flex-wrap items-center justify-between gap-space-sm">
+          <UButton
+            :label="recovery ? 'Use authenticator' : 'Use a recovery code'"
+            color="neutral"
+            variant="link"
+            size="sm"
+            :disabled="busy"
+            @click="recovery=!recovery; verification.code=''"
+          />
+          <UButton
+            label="Back to sign in"
+            color="neutral"
+            variant="link"
+            size="sm"
+            :disabled="busy"
+            @click="back"
+          />
+        </div>
+      </UForm>
+      <UForm
+        v-else-if="configuration"
         :schema="settingUp ? setupSchema : signInSchema"
         :state="form"
         class="auth-form"
@@ -124,7 +191,7 @@ useNotice(() =>
           :loading="busy"
         />
       </UForm>
-      <template v-if="!settingUp && configuration?.providers.length">
+      <template v-if="!challenge && !settingUp && configuration?.providers.length">
         <USeparator label="OR" />
         <div class="auth-providers">
           <AuthProviderButton

@@ -12,6 +12,7 @@ export type AuthUser = {
   enabled: boolean
   realtimeAlertToasts: boolean
   hasPassword: boolean
+  mfaEnabled: boolean
   createdAt: string
   lastSignInAt: string | null
 }

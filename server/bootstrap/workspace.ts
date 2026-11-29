@@ -1,3 +1,6 @@
+import { MfaService } from '~~/server/features/auth/application/mfa.service'
+import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
+import { TotpAuthenticator } from '~~/server/features/auth/infrastructure/totp-authenticator'
 import { HealthService } from '~~/server/features/health/application/health.service'
 import { PermissionService } from '~~/server/features/permissions/application/permission.service'
 import { PostgresPermissionRepository } from '~~/server/features/permissions/infrastructure/permission.repository'
@@ -56,12 +59,22 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
   )
   const permissions = new PermissionService(new PostgresPermissionRepository(database), repository)
   const authenticationRepository = new PostgresAuthenticationRepository(database)
+  const passwords = new ScryptPasswordHasher()
+  const mfa = new MfaService(
+    new PostgresMfaRepository(database),
+    authenticationRepository,
+    passwords,
+    vault,
+    new TotpAuthenticator(),
+    new SystemClock()
+  )
   const auth = new AuthService(
     authenticationRepository,
-    new ScryptPasswordHasher(),
+    passwords,
     new JwtAccessTokens(configuration.secretKey),
     configuration.allowOAuthSignup,
-    permissions
+    permissions,
+    mfa
   )
   const oidc = new OidcProviders(configuration.environment)
 
@@ -75,6 +88,7 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
     notifications,
     permissions,
     auth,
+    mfa,
     oidc,
     vault
   }

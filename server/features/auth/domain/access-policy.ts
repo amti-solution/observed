@@ -8,11 +8,29 @@ export function isPublicAuthRoute(path: string, method: string) {
         || path === 'auth/session'
         || /^auth\/oauth\/(google|microsoft)(\/callback)?$/.test(path)))
       || (method === 'POST'
-        && ['auth/sign-in', 'auth/setup', 'auth/refresh', 'auth/sign-out'].includes(path))
+        && [
+          'auth/sign-in',
+          'auth/setup',
+          'auth/refresh',
+          'auth/sign-out',
+          'auth/mfa/verify'
+        ].includes(path))
   )
 }
 
 export function isAllowed(role: Role, path: string, method: string) {
+  if (path === 'auth/mfa') {
+    return method === 'GET'
+  }
+
+  if (
+    ['auth/mfa/enroll', 'auth/mfa/confirm', 'auth/mfa/disable', 'auth/mfa/recovery-codes'].includes(
+      path
+    )
+  ) {
+    return method === 'POST'
+  }
+
   if (path.startsWith('auth/')) {
     return path === 'auth/notification-preferences'
       ? method === 'PUT'

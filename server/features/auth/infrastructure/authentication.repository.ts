@@ -1,3 +1,4 @@
+import type { PasswordSessionGuard } from '../domain/mfa.ports'
 import type pg from 'pg'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import { randomUUID } from 'node:crypto'
@@ -20,6 +21,7 @@ type UserRow = {
   role: AuthUser['role']
   enabled: boolean
   realtime_alert_toasts: boolean
+  mfa_enabled: boolean
   password_hash: string | null
   created_at: Date
   last_sign_in_at: Date | null
@@ -32,6 +34,7 @@ const mapUser = (row: UserRow): AuthUser => ({
   enabled: row.enabled,
   realtimeAlertToasts: row.realtime_alert_toasts,
   hasPassword: !!row.password_hash,
+  mfaEnabled: row.mfa_enabled,
   createdAt: row.created_at.toISOString(),
   lastSignInAt: row.last_sign_in_at?.toISOString() ?? null
 })
@@ -239,8 +242,42 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
     return mapUser(rows[0])
   }
 
-  async createSession(userId: string, tokenHash: string, userAgent: string) {
+  async createSession(
+    userId: string,
+    tokenHash: string,
+    userAgent: string,
+    guard?: PasswordSessionGuard
+  ) {
     return this.database.transaction(async (client) => {
+      const { rows: accounts } = await client.query<UserRow>(
+        'SELECT * FROM observe.users WHERE id=$1 FOR UPDATE',
+        [userId]
+      )
+      const account = accounts[0]
+      let valid = !!account?.enabled
+
+      if (guard && account) {
+        valid =
+          valid
+          && account.password_hash === guard.passwordHash
+          && account.mfa_enabled === guard.mfaEnabled
+
+        if (guard.mfaEnabled) {
+          const { rows } = await client.query(
+            'SELECT version FROM observe.auth_mfa WHERE user_id=$1',
+            [userId]
+          )
+          valid = valid && rows[0]?.version === guard.mfaVersion
+        }
+      }
+
+      if (!valid) {
+        throw new WorkspaceError({
+          statusCode: 401,
+          statusMessage: 'Your account changed. Sign in again.'
+        })
+      }
+
       const sessionId = randomUUID()
       const { rows } = await client.query(
         'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent) SELECT $1,id,now()+interval \'30 days\',$3 FROM observe.users WHERE id=$2 AND enabled RETURNING expires_at',

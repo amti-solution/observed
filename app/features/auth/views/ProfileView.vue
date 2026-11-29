@@ -116,6 +116,7 @@ useNotice(() =>
           />
         </UForm>
       </ContentPanel>
+      <ProfileMfa />
       <div
         class="grid gap-space-lg"
         :class="configuration?.providers.length ? 'lg:grid-cols-pair' : undefined"

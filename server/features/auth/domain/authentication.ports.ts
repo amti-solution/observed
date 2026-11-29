@@ -1,3 +1,4 @@
+import type { PasswordSessionGuard } from './mfa.ports'
 import type {
   AuthProvider,
   AuthSession,
@@ -36,7 +37,12 @@ export interface AuthenticationRepository {
     expectedHash?: string
   ): Promise<AuthUser>
   updateNotificationPreferences(userId: string, input: NotificationPreferences): Promise<AuthUser>
-  createSession(userId: string, tokenHash: string, userAgent: string): Promise<SessionRecord>
+  createSession(
+    userId: string,
+    tokenHash: string,
+    userAgent: string,
+    guard?: PasswordSessionGuard
+  ): Promise<SessionRecord>
   rotateSession(tokenHash: string, nextHash: string): Promise<SessionRecord | undefined>
   sessionUser(userId: string, sessionId: string): Promise<AuthUser | undefined>
   revokeSession(userId: string, sessionId?: string): Promise<void>

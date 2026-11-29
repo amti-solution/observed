@@ -13,6 +13,12 @@ test('authorization separates viewer, editor and administrator capabilities', ()
     assert.ok(isAllowed(role, 'dashboards/123', 'GET'))
     assert.ok(isAllowed(role, 'queries', 'POST'))
     assert.ok(isAllowed(role, 'variables/resolve', 'POST'))
+    assert.ok(isAllowed(role, 'auth/mfa', 'GET'))
+
+    for (const path of ['enroll', 'confirm', 'disable', 'recovery-codes']) {
+      assert.ok(isAllowed(role, 'auth/mfa/' + path, 'POST'))
+    }
+
     assert.ok(isAllowed(role, 'auth/notification-preferences', 'PUT'))
     assert.equal(isAllowed(role, 'auth/notification-preferences', 'GET'), false)
     assert.equal(isAllowed(role, 'dashboards', 'POST'), role !== 'viewer')
@@ -29,6 +35,12 @@ test('authorization separates viewer, editor and administrator capabilities', ()
   assert.equal(isAllowed('editor', 'future-admin-endpoint', 'GET'), false)
   assert.ok(isPublicAuthRoute('auth/sign-in', 'POST'))
   assert.ok(isPublicAuthRoute('auth/oauth/google/callback', 'GET'))
+  assert.ok(isPublicAuthRoute('auth/mfa/verify', 'POST'))
+
+  for (const path of ['enroll', 'confirm', 'disable', 'recovery-codes']) {
+    assert.equal(isPublicAuthRoute('auth/mfa/' + path, 'POST'), false)
+  }
+
   assert.equal(isPublicAuthRoute('auth/me', 'GET'), false)
   assert.equal(isPublicAuthRoute('auth/profile', 'PUT'), false)
   assert.equal(isPublicAuthRoute('auth/oauth/unknown', 'GET'), false)

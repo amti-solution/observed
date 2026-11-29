@@ -1,3 +1,4 @@
+import type { PasswordSecondFactor, PasswordSessionGuard } from '../domain/mfa.ports'
 import { defaultPermissions } from '#shared/domain/permissions'
 import type { UserPermissions } from '#shared/domain/permissions'
 import type {
@@ -30,7 +31,8 @@ export class AuthService {
     private readonly passwords: PasswordHasher,
     private readonly tokens: AccessTokens,
     private readonly allowOAuthSignup = false,
-    private readonly permissions?: { forUser(user: AuthUser): Promise<UserPermissions> }
+    private readonly permissions?: { forUser(user: AuthUser): Promise<UserPermissions> },
+    private readonly mfa?: PasswordSecondFactor
   ) {}
 
   private async withPermissions(user: AuthUser): Promise<AuthUser> {
@@ -101,7 +103,28 @@ export class AuthService {
 
     await this.repository.resetThrottle('signin-email:' + tokenHash(email))
 
-    return this.createSession(user.id, userAgent)
+    if (user.mfaEnabled) {
+      if (!this.mfa) {
+        throw unauthorized()
+      }
+
+      return this.mfa.beginSignIn(user)
+    }
+
+    return this.createSession(user.id, userAgent, {
+      passwordHash: user.passwordHash,
+      mfaEnabled: false
+    })
+  }
+
+  async completeMfaSignIn(token: string, code: string, ip: string, userAgent: string) {
+    if (!this.mfa) {
+      throw unauthorized()
+    }
+
+    const verified = await this.mfa.completeSignIn(token, code, ip)
+
+    return this.createSession(verified.userId, userAgent, verified.guard)
   }
 
   private async credentials(record: SessionRecord, refreshToken: string) {
@@ -113,11 +136,11 @@ export class AuthService {
     }
   }
 
-  async createSession(userId: string, userAgent: string) {
+  async createSession(userId: string, userAgent: string, guard?: PasswordSessionGuard) {
     const token = randomBytes(48).toString('base64url')
 
     return this.credentials(
-      await this.repository.createSession(userId, tokenHash(token), userAgent),
+      await this.repository.createSession(userId, tokenHash(token), userAgent, guard),
       token
     )
   }

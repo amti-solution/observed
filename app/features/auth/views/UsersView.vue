@@ -42,6 +42,10 @@ const columns: TableColumn<AuthUser>[] = [
     header: 'Status'
   },
   {
+    accessorKey: 'mfaEnabled',
+    header: 'MFA'
+  },
+  {
     accessorKey: 'lastSignInAt',
     header: 'Last sign in'
   },
@@ -128,6 +132,13 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         </template>
         <template #role-cell="{ row }">
           <span class="capitalize">{{ row.original.role }}</span>
+        </template>
+        <template #mfaEnabled-cell="{ row }">
+          <UBadge
+            :label="row.original.mfaEnabled ? 'Enabled' : 'Not enabled'"
+            :color="row.original.mfaEnabled ? 'success' : 'neutral'"
+            variant="subtle"
+          />
         </template>
         <template #enabled-cell="{ row }">
           <UBadge
