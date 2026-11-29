@@ -187,6 +187,27 @@ test('public documentation uses its own responsive layout without application ch
         scroll: document.documentElement.scrollWidth
       }))
       assert.ok(bounds.scroll <= bounds.width + 1, JSON.stringify(bounds))
+      await page.goto(baseUrl + '/docs/guides/panels-and-queries')
+      const screenshot = page.getByRole('article').getByRole('img', {
+        name: 'Panel editor with query preview, query text, layout, and standard options',
+        exact: true
+      })
+      await screenshot.scrollIntoViewIfNeeded()
+      await screenshot.waitFor()
+      await page.waitForFunction(() => {
+        const image = document.querySelector('article img')
+
+        return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
+      })
+      assert.ok(
+        new URL(await screenshot.getAttribute('src'), baseUrl).origin === new URL(baseUrl).origin
+      )
+      const imageLink = screenshot.locator('..')
+      assert.equal(await imageLink.getAttribute('target'), '_blank')
+      assert.equal(await imageLink.getAttribute('href'), await screenshot.getAttribute('src'))
+      const imageBounds = await screenshot.boundingBox()
+      assert.ok(imageBounds.width <= width && imageBounds.x >= 0)
+      await page.screenshot({ path: `/tmp/observed-documentation-guide-${width}.png` })
       await page.goto(baseUrl + '/docs/architecture/overview')
       await page.getByRole('article').locator('svg').first().waitFor()
       await page.reload()

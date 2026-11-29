@@ -18,3 +18,16 @@ export const documentation = createDocumentationCatalog(
 export function findDocumentationPage(path: string) {
   return documentation.find(page => page.path === path.replace(/\/$/, ''))
 }
+
+const images = import.meta.glob<string>('~~/docs/assets/**/*.{png,jpg,jpeg,webp}', {
+  query: '?url',
+  import: 'default',
+  eager: true
+})
+
+export const documentationImages = Object.fromEntries(
+  Object.entries(images).map(([file, url]) => [
+    file.slice(file.lastIndexOf('/docs/') + '/docs/'.length),
+    url
+  ])
+)

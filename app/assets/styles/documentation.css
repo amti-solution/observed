@@ -26,3 +26,13 @@
 .documentation-article :is(td, th) {
   min-width: var(--spacing-field-sm);
 }
+
+.documentation-article img {
+  cursor: zoom-in;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--spacing-space-lg);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-lg);
+}

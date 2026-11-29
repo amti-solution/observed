@@ -146,6 +146,8 @@ Formatting checks run the same Prettier/ESLint pipeline without modifying source
 
 Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, public access without application API requests, search, code/tables/diagrams, separate documentation layout and unchanged application navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
 
+Documentation screenshot coverage checks bundled local assets on desktop/mobile; capture instructions and privacy rules are in [Maintaining documentation](documentation.md).
+
 For development-mode coverage, point `BROWSER_BASE_URL` at an isolated Nuxt development server and run `node --test tests/browser/documentation.test.mjs`. Check a cold dependency cache and an architecture-page reload as well as production output. The ELK CommonJS dependency used by Mermaid must remain in Vite's explicit dependency optimization list; a successful production build does not prove development-module interop.
 
 
@@ -160,4 +162,6 @@ Authentication coverage verifies session-cookie versus persistent-cookie behavio
 
 Sidebar coverage checks its fresh-browser collapsed default, both saved states after reload, and persistence independent of cookies, alongside desktop/mobile active navigation.
 
-The MFA browser flow also verifies a reminder after each password sign-in when MFA is disabled, its Profile action, and suppression on reload and token refresh.
+The MFA browser flow also verifies a reminder after each password sign-in when MFA is disabled, its persistence beyond the normal toast timeout, the absence of a close icon, both Remind me later and Activate MFA actions, and suppression on reload and token refresh.
+
+Profile password checks cover independent visibility toggles, mismatch validation without an HTTP save, matching confirmation, session revocation and signing in with the new password.

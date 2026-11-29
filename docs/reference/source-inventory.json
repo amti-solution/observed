@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 308,
+  "runtimeModules": 310,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -20,7 +20,7 @@
   "files": [
     {
       "path": "app/app.config.ts",
-      "lines": 187,
+      "lines": 193,
       "reachable": true
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": "app/assets/styles/documentation.css",
-      "lines": 28,
+      "lines": 38,
       "reachable": null
     },
     {
@@ -119,6 +119,11 @@
       "reachable": true
     },
     {
+      "path": "app/components/ui/PasswordInput.vue",
+      "lines": 36,
+      "reachable": true
+    },
+    {
       "path": "app/components/ui/ViewToggle.vue",
       "lines": 24,
       "reachable": true
@@ -165,7 +170,7 @@
     },
     {
       "path": "app/core/composables/useNotifications.ts",
-      "lines": 95,
+      "lines": 97,
       "reachable": true
     },
     {
@@ -295,22 +300,22 @@
     },
     {
       "path": "app/features/auth/composables/useAuthentication.ts",
-      "lines": 157,
+      "lines": 169,
       "reachable": true
     },
     {
       "path": "app/features/auth/composables/useMfa.ts",
-      "lines": 154,
+      "lines": 178,
       "reachable": true
     },
     {
       "path": "app/features/auth/composables/useProfile.ts",
-      "lines": 133,
+      "lines": 139,
       "reachable": true
     },
     {
       "path": "app/features/auth/composables/useSignIn.ts",
-      "lines": 106,
+      "lines": 104,
       "reachable": true
     },
     {
@@ -320,27 +325,27 @@
     },
     {
       "path": "app/features/auth/views/ProfileView.vue",
-      "lines": 173,
+      "lines": 185,
       "reachable": true
     },
     {
       "path": "app/features/auth/views/SignInView.vue",
-      "lines": 212,
+      "lines": 196,
       "reachable": true
     },
     {
       "path": "app/features/auth/views/UsersView.vue",
-      "lines": 257,
+      "lines": 256,
       "reachable": true
     },
     {
       "path": "app/features/configuration/components/DataSourceEditor.vue",
-      "lines": 127,
+      "lines": 126,
       "reachable": true
     },
     {
       "path": "app/features/configuration/components/SmtpAccountEditor.vue",
-      "lines": 160,
+      "lines": 159,
       "reachable": true
     },
     {
@@ -490,12 +495,17 @@
     },
     {
       "path": "app/features/documentation/components/DocumentationArticle.vue",
-      "lines": 97,
+      "lines": 110,
       "reachable": true
     },
     {
       "path": "app/features/documentation/components/DocumentationHeader.vue",
       "lines": 88,
+      "reachable": true
+    },
+    {
+      "path": "app/features/documentation/components/DocumentationImage.vue",
+      "lines": 25,
       "reachable": true
     },
     {
@@ -515,12 +525,12 @@
     },
     {
       "path": "app/features/documentation/domain/catalog.ts",
-      "lines": 132,
+      "lines": 157,
       "reachable": true
     },
     {
       "path": "app/features/documentation/infrastructure/documentation-catalog.ts",
-      "lines": 20,
+      "lines": 33,
       "reachable": true
     },
     {
@@ -1470,7 +1480,7 @@
     },
     {
       "path": "shared/domain/auth.ts",
-      "lines": 59,
+      "lines": 85,
       "reachable": true
     },
     {

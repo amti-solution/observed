@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {
   createDocumentationCatalog,
   documentationPath,
-  resolveDocumentationLink
+  resolveDocumentationLink,
+  resolveDocumentationImage
 } from '~~/app/features/documentation/domain/catalog'
 import { parseMarkdown } from '@comark/vue/parse'
 import security from '@comark/vue/plugins/security'
@@ -92,4 +93,22 @@ test('documentation parser builds nested table-of-contents entries for article h
     flattenDocumentationHeadings(document.meta.toc.links).map(heading => heading.id),
     ['install', 'docker', 'use']
   )
+})
+
+test('documentation screenshots resolve only bundled assets for nested articles', () => {
+  const assets = { 'assets/screenshots/overview.png': '/_nuxt/overview.hash.png' }
+  const image = (src: string) => resolveDocumentationImage(src, 'guides/getting-started.md', assets)
+  assert.equal(image('../assets/screenshots/overview.png'), '/_nuxt/overview.hash.png')
+  assert.equal(image('/docs/assets/screenshots/overview.png'), '/_nuxt/overview.hash.png')
+
+  for (const src of [
+    '../../secret.png',
+    '../assets/missing.png',
+    'https://example.test/image.png',
+    '//example.test/image.png',
+    'javascript:alert(1)',
+    '../assets/%ZZ.png'
+  ]) {
+    assert.equal(image(src), undefined)
+  }
 })

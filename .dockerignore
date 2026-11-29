@@ -24,6 +24,10 @@ tests
 docs/**
 !docs/**/*.md
 !docs/**/*.json
+!docs/assets/**/*.png
+!docs/assets/**/*.jpg
+!docs/assets/**/*.jpeg
+!docs/assets/**/*.webp
 README.md
 .DS_Store
 .idea

@@ -130,3 +130,28 @@ export function resolveDocumentationLink(href: string, file: string, pages: Docu
 
   return new URL(value, 'https://github.com/amti-solution/observed/blob/main/docs/' + file).href
 }
+
+/** Resolve only bundled documentation images, without reading arbitrary paths. */
+export function resolveDocumentationImage(
+  src: string,
+  file: string,
+  assets: Record<string, string>
+) {
+  const value = src.trim()
+
+  if (!value || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) {
+    return undefined
+  }
+
+  const url = new URL(value, 'https://documentation.invalid/docs/' + file)
+
+  if (url.origin !== 'https://documentation.invalid' || !url.pathname.startsWith('/docs/assets/')) {
+    return undefined
+  }
+
+  try {
+    return assets[decodeURIComponent(url.pathname.slice('/docs/'.length))]
+  } catch {
+    return undefined
+  }
+}

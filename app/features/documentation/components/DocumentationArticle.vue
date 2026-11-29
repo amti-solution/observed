@@ -24,10 +24,11 @@ import {
 } from '#components'
 import { MarkdownDocument } from '@comark/vue'
 import { Mermaid } from '@comark/vue/plugins/mermaid'
+import DocumentationImage from './DocumentationImage.vue'
 import type { NodeTransform } from 'comark'
 import type { DocumentationPage, DocumentationHeading } from '../domain/catalog'
-import { resolveDocumentationLink } from '../domain/catalog'
-import { documentation } from '../infrastructure/documentation-catalog'
+import { resolveDocumentationLink, resolveDocumentationImage } from '../domain/catalog'
+import { documentation, documentationImages } from '../infrastructure/documentation-catalog'
 
 const props = defineProps<{ page: DocumentationPage }>()
 const emit = defineEmits<{ headings: [DocumentationHeading[]] }>()
@@ -56,9 +57,21 @@ const components = {
   hr: ProseHr,
   strong: ProseStrong,
   em: ProseEm,
+  img: DocumentationImage,
   mermaid: Mermaid
 }
 const transformNode: NodeTransform = ({ tag, props: attributes }) => {
+  if (tag === 'img' && typeof attributes.src === 'string') {
+    return {
+      props: {
+        ...attributes,
+        src: resolveDocumentationImage(attributes.src, props.page.file, documentationImages),
+        loading: 'lazy',
+        decoding: 'async'
+      }
+    }
+  }
+
   if (tag === 'a' && typeof attributes.href === 'string') {
     const href = resolveDocumentationLink(attributes.href, props.page.file, documentation)
 

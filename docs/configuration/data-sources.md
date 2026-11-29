@@ -4,6 +4,10 @@ Only Administrators can add, edit, test, or delete connections. Every signed-in 
 
 ## Add a connection
 
+![Configuration page showing a connected data source and its action menu](../assets/screenshots/configuration.png)
+
+*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+
 1. Open **Configuration → Data sources → Add data source**.
 2. Enter a name identifying the sensor source or structure location.
 3. Enter the InfluxDB base URL, such as `http://192.168.10.20:8086`. Do not append `/api/v2/query`, URL credentials, parameters, or fragments.
@@ -35,3 +39,22 @@ A source referenced by a dashboard or alert cannot be deleted until those refere
 Remote transport has a 12-second timeout and an 8 MiB response limit. Query results are limited to 5,000 rows and report `truncated`. Filter measurements, fields, and sensors; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
 
 Use InfluxDB credentials with minimum read privileges. The InfluxQL read-only check is an additional defense; upstream credentials remain the main privilege boundary, including for Flux. See [panel queries](../guides/panels-and-queries.md) for examples.
+
+## Before sharing the source
+
+Check a known measurement with a short time range after the connection test. Give the source a name that users can distinguish in selectors. Confirm that its read permissions cover the measurements users need, without using a database administrator credential just to make discovery work.
+
+All signed-in users can query this connection. Dashboard and alert permissions protect saved resources, not the underlying source data. Use an appropriate deployment boundary if different groups must not query the same data.
+
+## Common setup mistakes
+
+| Symptom | Check |
+| --- | --- |
+| Connection refused | Address, port, listener interface, and connectivity from the application host/container |
+| Unauthorized | Token/password, organization, bucket/database permissions, and the selected language |
+| Connection works but no measurements appear | Time range, bucket/database selection, source contents, and metadata query access |
+| Works on the host but not in Docker | Container network reachability; container localhost refers to the container itself |
+| Editing removed access | Leave a saved credential blank to preserve it; only replace it when you intend to change it |
+| Delete is blocked | Reassign dashboards, variables, and alert rules that still reference the source |
+
+A connection test does not create measurements, fix a query, or validate every panel. Continue with [panels and queries](../guides/panels-and-queries.md) after configuration.

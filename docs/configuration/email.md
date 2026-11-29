@@ -4,6 +4,10 @@ Email notifications are optional. In-app notifications continue to work automati
 
 ## Add an SMTP account
 
+![SMTP accounts list with sender details and account actions](../assets/screenshots/smtp-accounts.png)
+
+*Example screen using demonstration data. Select the image to open it at full size.*
+
 An administrator can add multiple accounts in **Configuration → SMTP accounts → Add SMTP account**.
 
 1. Give the account a recognizable name.
@@ -40,3 +44,29 @@ If mail is missing, check the account's connection test, sender restrictions, re
 Firing and recovery emails display the AMTI logo in the card header using the configured public image URL. A compact footer below the card identifies the individual recipient: “Sent to recipient@example.com by Observed.” It also states that the message is an automated alert notification and asks recipients not to reply. Each recipient receives a separate message with their own address; retries and recovery keep the same delivery rules. The plain-text version includes the same footer.
 
 The logo is the email's only remote asset. Email clients may block remote images; the logo has AMTI alternative text and alert details remain available without loading it. No external fonts or scripts are required.
+
+## Sender fields at a glance
+
+| Field | What to enter |
+| --- | --- |
+| Account name | A recognizable name for the sender connection |
+| Host | The SMTP server name supplied by the mail provider |
+| Port | The port matching the provider's encryption instructions |
+| Encryption | STARTTLS, TLS, or an explicitly supported unencrypted relay |
+| Username | The authenticated sender/relay account, when required |
+| Password | Its SMTP/app password, not an Observed sign-in password |
+| Sender email | An address the provider permits this account to send as |
+| Sender name | Optional display name shown to recipients |
+
+Use the provider's exact settings. Authentication succeeding does not prove that the selected sender is authorized to send to every recipient. Some providers require an app password or administrative permission for SMTP.
+
+## Enable email for an existing rule
+
+1. Create and test the SMTP account as an Admin.
+2. Open the alert rule with Edit access.
+3. In **Notifications**, replace **In-app only** with the desired SMTP account.
+4. Enter the approved recipient addresses. Check each address after pasting.
+5. Save the rule.
+6. Review the next relevant firing/recovery delivery, or use a dedicated controlled test rule.
+
+Recipients are not inferred from the users who can view the rule. Changing View permissions affects in-app access; changing the recipient list affects future email delivery. To stop email without removing the rule, select **In-app only** and save. Do not remove an SMTP account still used by active rules.

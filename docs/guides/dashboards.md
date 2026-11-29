@@ -2,6 +2,10 @@
 
 ## Reading a dashboard
 
+![Saved dashboard with a trend panel, summary metric, and time controls](../assets/screenshots/dashboard.png)
+
+*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+
 The toolbar shows the title/description, time range, manual refresh, and refresh interval. Variables appear in the dashboard content below the toolbar. Time ranges can be relative or absolute; absolute ranges need valid start/end times and cannot exceed 366 days.
 
 Use panel menu → **Inspect data** to examine query results. **Check panel data** in the dashboard menu diagnoses variables and panels, distinguishing ready data, empty results, errors, and missing configuration.
@@ -46,3 +50,51 @@ Auto chooses a refresh interval based on the selected time range. The panel time
 Choose **Kiosk mode** or open a saved dashboard with `?kiosk=1`. The global sidebar/header are hidden, but the dashboard toolbar, variables, time range, refresh, and **Exit kiosk** remain available. Edit controls and action menus are hidden. Escape closes an active overlay first, or exits kiosk when no overlay is open. Kiosk still requires authentication and resource access; it is not a public link.
 
 Dashboard times and absolute range inputs use the application time zone configured by the administrator, defaulting to UTC. The time range picker displays the active zone.
+
+## A practical layout workflow
+
+1. Enter edit mode and organize panels into related groups.
+2. Add a row for each group, then use **Move to row** on panel menus to place panels in it.
+3. Give related charts similar heights so axes and legends have room.
+4. Drag panel headers on desktop to arrange them; use a resize handle to change dimensions.
+5. If two groups belong beside each other, set both row widths to **Half width**.
+6. Collapse and expand each row to check the grouping. Inspect the page at a narrower width.
+7. Save, leave edit mode, and reopen the dashboard to confirm the saved result.
+
+A row's width controls how much dashboard space the group occupies. A panel's width controls its space inside that group. Making a row narrower can leave less space for chart labels even when the panel's own width has not changed. Use fewer columns for panels with long legends or wide tables.
+
+## Panel actions and visibility
+
+In normal viewing mode, hover a panel to reveal its three-dot menu; keyboard focus also makes the controls available. Touch layouts keep the actions reachable. In edit mode the editing actions remain available. Kiosk hides these menus.
+
+**Inspect data** helps readers understand a chart. **Edit**, **Duplicate**, **Move to row**, and **Remove** change configuration only when the relevant editing access and mode allow them. Removing a panel affects the draft first. Save the dashboard to keep it removed, or Discard to recover the saved version.
+
+## Choose a time range carefully
+
+Use a relative range, such as the last hour, for a live view. Use an absolute start and end to revisit an event. The application time zone is displayed in the picker; it is controlled by the installation, not by changing the browser's device zone. Changing the dashboard range does not change an alert rule's query range.
+
+A short range can hide older readings. A very long range can make charts dense or reach query limits. If the source samples slowly, allow enough time to include several readings. A manual refresh repeats the query; it does not create or repair source data.
+
+## Recover a previous layout
+
+1. Open **Dashboard settings → Versions**.
+2. Review the available snapshots and choose the one you need.
+3. Restore it into the draft.
+4. Check its panels, variables, source references, and default time range.
+5. Save to make the restored draft the current dashboard.
+
+Restoring is a configuration operation. It does not roll back metric readings, alert evaluations, or notification history. If the source has been removed or renamed, review the restored queries and mappings before relying on them.
+
+## Shared editing
+
+Avoid editing the same dashboard in several tabs or with several people at once. A revision conflict means someone saved a newer version. Keep a copy of your intended changes, reload the current dashboard, and reapply them. Export JSON before a large reorganization if you need a portable copy.
+
+## Mobile presentation
+
+![Mobile dashboard with full-width toolbar controls and stacked panels](../assets/screenshots/dashboard-mobile.png)
+
+*The same saved dashboard on a narrow screen. Its desktop coordinates are preserved. Select the image to open it at full size.*
+
+## Present a dashboard on a display
+
+Set a suitable time range and refresh interval, then enter kiosk. Keep the display signed in using an account with only the required access. Kiosk changes presentation; it does not bypass sign-in or grant public access. Use **Exit kiosk** in its toolbar to return to the normal application.

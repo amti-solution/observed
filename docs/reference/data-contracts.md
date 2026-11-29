@@ -130,3 +130,5 @@ Panel IDs must be unique within a dashboard, and row IDs must be unique within i
 `NotificationPage` contains `items: AlertNotification[]` and `nextBefore: string | null`. Pages use exclusive descending sequence cursors, with a fixed size of 25 and no offset. Cursors are bigint decimal strings throughout the API; clients must not convert them to JavaScript numbers. Unread totals and realtime resumption cursors remain part of the snapshot contract, separate from history pagination.
 
 Password sign-in accepts `rememberMe: boolean`, defaulting to false. It controls cookie persistence, not JWT lifetime or permissions. The MFA verification input remains `{challengeToken, code}`; persistence comes from the stored password challenge.
+
+`profileFormSchema` adds client-side `repeatPassword` confirmation and requires the current password when entering a new password. The profile API continues to accept only name, currentPassword and password; confirmation is never persisted or transmitted by the form.

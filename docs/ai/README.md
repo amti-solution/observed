@@ -54,4 +54,6 @@ Do not read or print `.env` to find example credentials. Do not run integration/
 
 Run appropriate lint/type/unit and targeted checks. Report actual passes, skips, failures, and unverified limits. Reproduce bugs using representative fixtures without copying confidential data.
 
+For documentation work, follow [documentation maintenance](../development/documentation.md). Screenshots must use synthetic fixture data, remain readable on desktop/mobile, and ship as local bundled assets. Never publish MFA enrollment material or real credentials.
+
 When schemas/source change, update related guides/API/contracts/examples, run `bun run docs:check`, and regenerate with `bun run audit:architecture --inventory`. Never invent features, Grafana compatibility guarantees, or test results. Static reachability is not proof of complete runtime correctness.

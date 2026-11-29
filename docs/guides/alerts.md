@@ -4,6 +4,10 @@ Alert rules monitor a metric against a condition and notify you when it fires or
 
 ## Create an alert rule
 
+![Alert editor showing query preview, comparison, threshold, and evaluation settings](../assets/screenshots/alert-editor.png)
+
+*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+
 Admins and Editors can create rules when a data source is available. To change an existing rule, you need Edit access.
 
 1. Open **Alerts → New alert rule**.
@@ -42,3 +46,58 @@ Use the action menu to edit, pause, mute, or remove a rule, depending on your ac
 **Evaluate now** checks the rule immediately and may send notifications if it is enabled and unmuted. Changing its metric or condition starts a fresh evaluation of the updated rule.
 
 Alerts continue running while the application is running, even when no dashboard is open. To test delivery, use controlled test data rather than changing live measurements.
+
+## Condition fields explained
+
+| Field | Purpose |
+| --- | --- |
+| Data source and query | Select the readings the rule checks |
+| Query time range | Determine how much recent data each evaluation reads |
+| Value field | Identify the numeric field to evaluate |
+| Calculation | Reduce the selected results to the latest, mean, minimum, or maximum value |
+| Comparison | Greater than, greater than or equal to, less than, or less than or equal to |
+| Threshold | The numeric boundary in the query's scale |
+| Evaluate every | Schedule interval, from 30 seconds to one day |
+| Pending period | How long a true condition must persist; zero allows immediate firing |
+| Severity | A label such as warning, critical, or info; not a second comparison |
+| Summary | Useful context and what the recipient should check |
+| Enable scheduled evaluation | Turn automatic evaluation on or off for this rule |
+
+Use the value field deliberately when the result has several numeric fields. Choose a calculation appropriate to the query: an average can hide short peaks, while a maximum can highlight a spike. The query's time range is separate from the evaluation interval and pending period.
+
+## Example: sustained high reading
+
+Suppose the query returns a percentage on a 0–100 scale. Set **Greater than** `80`, evaluate every `60` seconds, and set a pending period of `300` seconds. A reading exactly equal to `80` is not greater than `80`; use **Greater than or equal to** if the boundary should count.
+
+The first true evaluation starts Pending. Later evaluations must continue meeting the condition before Firing. Checks happen on the schedule, so the observed firing time is not an exact stopwatch deadline. Returning to normal ends the pending condition. Errors and missing data require investigation rather than being treated as healthy readings.
+
+Use a short, identifiable rule name and a summary that explains where to investigate. Put the comparison in the actual condition; writing “above 80” in the name does not configure the rule.
+
+## Preview before saving
+
+Choose **Preview condition** to inspect the query result and evaluated value. Confirm the source, time range, selected field, calculation, comparison, and threshold. A preview does not save a rule, create an in-app event, or send an email. Preview again after changing the query or condition.
+
+If the preview reports an error or No data, fix the selection before enabling the rule. A truncated query result is not safe for alert decisions: narrow or aggregate the query.
+
+## Pause, mute, and evaluate now
+
+| Action | Evaluation | Delivery |
+| --- | --- | --- |
+| Pause | Stops scheduled checks for the rule | No new scheduled transitions while paused |
+| Mute | Continues checking the rule | Suppresses notification delivery during the mute period |
+| Evaluate now | Runs a manual check | Can produce real notifications when enabled and unmuted |
+| Preview condition | Runs an editor preview | Never notifies |
+
+Use pause for a rule that should temporarily stop running. Use mute when the condition is still useful but delivery should be quiet. Review the mute deadline before assuming notifications are broken. Manual evaluation is an operational action, not a harmless email preview.
+
+## Read evaluation history
+
+Open the rule's history from its action menu. Compare the state, evaluated value, time, and any error message. A delivery error means the metric check and email transport need separate attention: in-app state can still be saved when SMTP fails.
+
+A recovery follows an earlier firing transition when the condition becomes normal. Repeated Firing evaluations are not new incidents, and a rule that starts Normal does not generate a recovery event. Changing a query or condition resets evaluation of the updated rule; do not use edits to simulate real incidents on production rules.
+
+## Delivery and access
+
+Any user permitted to view the rule can receive its in-app firing/recovery events automatically. A dashboard permission alone does not grant alert access. Email recipients are configured separately and do not need an Observed account. Select one SMTP account and add up to 50 unique addresses; choose **In-app only** to omit email.
+
+For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [email configuration](../configuration/email.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).

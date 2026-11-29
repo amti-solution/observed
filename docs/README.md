@@ -36,7 +36,25 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 7. [Alerts](guides/alerts.md)
 8. [In-app notifications](guides/notifications.md)
 9. [Users, roles, and permissions](guides/users-and-permissions.md)
-10. [Sign-in, profile, sessions, Google, and Microsoft](guides/authentication.md)
+10. [Sign-in, profile, MFA, sessions, Google, and Microsoft](guides/authentication.md)
+11. [Step-by-step examples](guides/examples.md)
+12. [User troubleshooting](guides/troubleshooting.md)
+13. [Terms and concepts](guides/glossary.md)
+
+## Find the right guide
+
+| I want to… | Read |
+| --- | --- |
+| Learn the application and save my first dashboard | [Getting started](guides/getting-started.md) |
+| Arrange panels or make two collapsible groups | [Dashboard layouts](guides/dashboards.md) |
+| Choose chart colors, units, mappings, or table fields | [Panel editor](guides/panels-and-queries.md) |
+| Switch devices or sources using a filter | [Variables](guides/variables.md) |
+| Bring a dashboard from another installation | [JSON import](guides/json-import.md) |
+| Monitor a condition and receive email | [Alerts](guides/alerts.md), [email](configuration/email.md) |
+| Read events or turn off pop-ups | [Notifications](guides/notifications.md) |
+| Manage account access | [Users and permissions](guides/users-and-permissions.md) |
+| Set up an authenticator or change my password | [Sign-in and Profile](guides/authentication.md) |
+| Understand an empty panel or failed action | [User troubleshooting](guides/troubleshooting.md) |
 
 ## Developer reference
 
@@ -58,6 +76,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Security review and retained risks](development/security-review.md)
 - [Contribution workflow](development/contributing.md)
 - [Testing and quality checks](development/testing.md)
+- [Maintaining documentation and screenshots](development/documentation.md)
 - [Extending the application](development/extension-guide.md)
 - [AI workflow and change map](ai/README.md)
 

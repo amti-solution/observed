@@ -4,6 +4,10 @@ Panels display the information within a dashboard. Each panel has its own data s
 
 ## Add or edit a panel
 
+![Panel editor with query preview, query text, layout, and standard options](../assets/screenshots/panel-editor.png)
+
+*Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
+
 1. Open a dashboard and choose **Edit dashboard**.
 2. Add a panel, or choose **Edit** from an existing panel's menu.
 3. Select a data source and choose the measurements you want to display. Use the query builder where available, or enter a query.
@@ -85,3 +89,73 @@ Open the panel menu and choose **Inspect data** to review the query, results, an
 If a panel is empty, check its time range, filters, source, and data selection. If the results are incomplete, use a shorter time range or summarize the data. Ask an administrator to check the connection if queries continue to fail.
 
 Advanced query authors can use the [query reference](../reference/query-behavior.md).
+
+## Query builder and query text
+
+The query area lets you work with the language configured on the selected source. In the builder, choose a measurement, value field, aggregation, and any device/tag filters offered by the source. Switch to the code view when you need to inspect or write the generated query. The available measurements and fields come from your source; Observed does not invent them.
+
+Use **Run queries** to refresh the preview. If a selection list is empty, refresh the source metadata and check the connection. Changing the display title does not change which measurement is queried. A query's display name identifies its result in the visualization and can use supported variable/tag placeholders; see the [query reference](../reference/query-behavior.md).
+
+When adding multiple queries, keep their time range and units compatible if they share an axis. A query can fail while another returns data. Read the error for the failed query rather than assuming every series came from the same result.
+
+## Standard options reference
+
+| Option | How to use it |
+| --- | --- |
+| Unit | Format the stored value using an appropriate unit; verify any scaling expected by that unit |
+| Min / Max | Leave automatic for a data-derived range, or set explicit limits for consistent charts/gauges |
+| Decimals | Control displayed precision; this does not change stored readings |
+| Calculation | Choose which summary a metric, gauge, pie slice, legend calculation, or series color should use |
+| Display name | Give a field a readable name instead of its returned identifier |
+| Panel width / height | Reserve enough space for the visualization within its dashboard group |
+
+**Latest value** keeps the final returned value, including a null. **Latest non-null value** skips missing values. Mean, minimum, maximum, sum, and count serve different purposes; choose the calculation that answers the question you are asking. The latest returned reading is not necessarily a reading taken now.
+
+Do not use a unit label as a substitute for checking scale. For example, a ratio of `0.8` and a percentage of `80` represent the same proportion but require the matching percentage format and thresholds.
+
+## Legends, tooltips, and axes
+
+- Turn the legend on when readers need to identify several series. Place it below the chart for narrow panels, or on the right when there is sufficient width.
+- A table-style legend can include calculations. Select only the summaries readers need so labels remain readable.
+- **Nearest series** keeps tooltips focused; **All series** helps compare values at the same position.
+- Choose linear, smooth, or stepped lines to suit the measurement. Smoothing changes the drawing, not the source values.
+- Axis labels should include enough context to distinguish different quantities. Assign a field to the right axis when the second scale is genuinely useful.
+- Stacking combines the visual height of series. Use it only when adding those series is meaningful; do not stack unrelated units.
+
+For a precise reading, use the tooltip or inspector instead of estimating from a line's position. If labels overlap, enlarge the panel or reduce the number of visible series.
+
+## Metric, gauge, and table choices
+
+A Metric can show the value, its name, both, or neither. Its color can affect the value or background, and an optional area sparkline provides recent context. Use a Gauge when the minimum and maximum are meaningful; an automatic maximum can make different panels difficult to compare.
+
+A Table can keep or hide its header, change cell spacing and alignment, and use ordinary text, colored text, colored backgrounds, or gauges in cells. On mobile, scroll inside a wide table rather than expecting its columns to disappear. Display formatting does not replace raw query values in the source.
+
+## Field settings step by step
+
+1. Run the query so fields are available.
+2. Open **Field settings** and select the field to customize.
+3. Rename, hide, reorder, or change its unit and supported display options.
+4. For a chart field, choose its axis when needed.
+5. Add field-specific value mappings only when they should differ from the panel defaults.
+6. Review the preview. Use **Reset field** to return to inherited settings.
+7. Apply the panel and save the dashboard.
+
+Hiding a field changes presentation. It does not remove that field from the source or create an access restriction. Readers with dashboard access can inspect query configuration and results.
+
+## Worked threshold and mapping example
+
+For a numeric reading where higher values need attention, use a green base, yellow at `60`, and red at `80`. With absolute thresholds, `59` is green, `60` is yellow, and `80` is red. Thresholds are ordered starting values, not comparison operators. To monitor `> 80` with notifications, create an alert using that comparison separately.
+
+For a status field, map `0` to **Offline** in red and `1` to **Online** in green. Put narrow exception ranges before broad ranges because the first match wins. A Null mapping applies to returned missing values; it does not replace a completely empty query result. Review both a known normal value and a known exceptional value before saving.
+
+## Text panels and images
+
+Use a Text panel for short instructions, context, or a legend that is not a metric. Text and Image panels are content panels rather than live metric queries. Avoid adding credentials, personal data, or private URLs to saved content.
+
+For Image panels, use descriptive alternative text and test both a desktop and a narrow layout. Use **Fit inside panel** for plans whose edges must remain visible. Use **Fill panel** only when cropping is acceptable. An external URL depends on its host remaining reachable; an uploaded image travels with the dashboard export.
+
+## Read the query inspector
+
+Open **Inspect data** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
+
+If the panel shows **No data**, start with the range and filters. If it shows an error, read the source/query message. A truncated result means only part of the response is available: narrow the range, filter more precisely, or aggregate before interpreting it. See [troubleshooting](troubleshooting.md).
