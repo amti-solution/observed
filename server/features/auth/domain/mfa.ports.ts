@@ -31,6 +31,7 @@ export type MfaMutation<T> = {
   invalidateChallenges?: boolean
 }
 export type MfaSignInRecord = {
+  rememberMe: boolean
   passwordHash: string
   mfaVersion: string
   expiresAt: Date
@@ -42,7 +43,8 @@ export interface MfaRepository {
     hash: string,
     userId: string,
     passwordHash: string,
-    expiresAt: Date
+    expiresAt: Date,
+    rememberMe?: boolean
   ): Promise<void>
   consumeChallenge<T>(
     hash: string,
@@ -58,13 +60,14 @@ export interface Authenticator {
   verify(secret: string, code: string, timestamp: number): number | null
 }
 export interface PasswordSecondFactor {
-  beginSignIn(user: UserRecord): Promise<MfaChallenge>
+  beginSignIn(user: UserRecord, rememberMe?: boolean): Promise<MfaChallenge>
   completeSignIn(
     token: string,
     code: string,
     ip: string
   ): Promise<{
     userId: string
+    rememberMe: boolean
     guard: PasswordSessionGuard
   }>
 }

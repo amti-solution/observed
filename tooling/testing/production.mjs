@@ -17,7 +17,7 @@ const password = randomBytes(24).toString('hex')
 const environment = Object.fromEntries(
   Object.entries(process.env).filter(
     ([key]) =>
-      !/^(OBSERVE_|NITRO_|DOCKER_TEST_|PERMISSION_TEST_|NOTIFICATION_TEST_)/.test(key)
+      !/^(OBSERVE_|NITRO_|MFA_TEST_|DOCKER_TEST_|PERMISSION_TEST_|NOTIFICATION_TEST_)/.test(key)
       && ![
         'DATABASE_URL',
         'PORT',
@@ -285,6 +285,7 @@ try {
   }
 
   const liveSpecs = [
+    'mfa.test.mjs',
     'permissions.test.mjs',
     'alert-notifications.test.mjs',
     'production-forms.test.mjs'
@@ -296,6 +297,7 @@ try {
   await browserPhase('browser-fixtures', 'observed_fixtures_test', fixtures, [])
 
   for (const [spec, variable, database] of [
+    ['mfa.test.mjs', 'MFA_TEST_DATABASE_URL', 'observed_mfa_test'],
     ['permissions.test.mjs', 'PERMISSION_TEST_DATABASE_URL', 'observed_permissions_test'],
     [
       'alert-notifications.test.mjs',

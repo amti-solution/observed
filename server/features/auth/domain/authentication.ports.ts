@@ -15,6 +15,7 @@ export type SessionCredentials = SessionRecord & {
 export type SessionRecord = {
   user: AuthUser
   sessionId: string
+  rememberMe: boolean
   expiresAt: Date
 }
 export interface AuthenticationRepository {
@@ -41,7 +42,8 @@ export interface AuthenticationRepository {
     userId: string,
     tokenHash: string,
     userAgent: string,
-    guard?: PasswordSessionGuard
+    guard?: PasswordSessionGuard,
+    rememberMe?: boolean
   ): Promise<SessionRecord>
   rotateSession(tokenHash: string, nextHash: string): Promise<SessionRecord | undefined>
   sessionUser(userId: string, sessionId: string): Promise<AuthUser | undefined>

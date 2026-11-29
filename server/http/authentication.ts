@@ -50,12 +50,12 @@ export function writeSession(event: H3Event, session: SessionCredentials) {
   setCookie(event, accessCookie, session.accessToken, {
     ...cookieOptions(event),
     path: '/',
-    maxAge: 600
+    ...(session.rememberMe ? { maxAge: 600 } : {})
   })
   setCookie(event, refreshCookie, session.refreshToken, {
     ...cookieOptions(event),
     path: '/api/observe/auth',
-    expires: session.expiresAt
+    ...(session.rememberMe ? { expires: session.expiresAt } : {})
   })
 
   return {

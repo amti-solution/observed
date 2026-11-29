@@ -86,7 +86,7 @@ export class AuthService {
     return this.createSession(user.id, userAgent)
   }
 
-  async signIn(email: string, password: string, ip: string, userAgent: string) {
+  async signIn(email: string, password: string, ip: string, userAgent: string, rememberMe = false) {
     await this.repository.throttle('signin-ip:' + tokenHash(ip), 60)
     await this.repository.throttle('signin-email:' + tokenHash(email), 10)
     const user = await this.repository.findUser(email)
@@ -108,13 +108,18 @@ export class AuthService {
         throw unauthorized()
       }
 
-      return this.mfa.beginSignIn(user)
+      return this.mfa.beginSignIn(user, rememberMe)
     }
 
-    return this.createSession(user.id, userAgent, {
-      passwordHash: user.passwordHash,
-      mfaEnabled: false
-    })
+    return this.createSession(
+      user.id,
+      userAgent,
+      {
+        passwordHash: user.passwordHash,
+        mfaEnabled: false
+      },
+      rememberMe
+    )
   }
 
   async completeMfaSignIn(token: string, code: string, ip: string, userAgent: string) {
@@ -124,7 +129,7 @@ export class AuthService {
 
     const verified = await this.mfa.completeSignIn(token, code, ip)
 
-    return this.createSession(verified.userId, userAgent, verified.guard)
+    return this.createSession(verified.userId, userAgent, verified.guard, verified.rememberMe)
   }
 
   private async credentials(record: SessionRecord, refreshToken: string) {
@@ -136,11 +141,16 @@ export class AuthService {
     }
   }
 
-  async createSession(userId: string, userAgent: string, guard?: PasswordSessionGuard) {
+  async createSession(
+    userId: string,
+    userAgent: string,
+    guard?: PasswordSessionGuard,
+    rememberMe = true
+  ) {
     const token = randomBytes(48).toString('base64url')
 
     return this.credentials(
-      await this.repository.createSession(userId, tokenHash(token), userAgent, guard),
+      await this.repository.createSession(userId, tokenHash(token), userAgent, guard, rememberMe),
       token
     )
   }

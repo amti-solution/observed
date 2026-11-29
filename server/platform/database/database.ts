@@ -1,3 +1,4 @@
+import { rememberMeMigration } from './migrations/remember-me'
 import { mfaMigration } from './migrations/mfa'
 import { notificationPreferencesMigration } from './migrations/notification-preferences'
 import { permissionsMigration } from './migrations/permissions'
@@ -51,6 +52,7 @@ export class PostgresDatabase {
       await client.query(permissionsMigration)
       await client.query(notificationPreferencesMigration)
       await client.query(mfaMigration)
+      await client.query(rememberMeMigration)
       await client.query(
         'INSERT INTO observe.schema_migrations(version) VALUES(4) ON CONFLICT DO NOTHING'
       )

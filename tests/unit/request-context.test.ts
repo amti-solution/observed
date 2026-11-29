@@ -85,3 +85,34 @@ test('sign-in writes secure HTTP-only session cookies for an HTTPS request', () 
     )
   )
 })
+
+test('Remember me controls cookie persistence without changing authentication cookie protections', () => {
+  for (const rememberMe of [false, true]) {
+    const event = request({ 'x-forwarded-proto': 'https' })
+    writeSession(event, {
+      user: {},
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      rememberMe,
+      expiresAt: new Date(Date.now() + 86400000)
+    } as SessionCredentials)
+    const cookies = event.node.res.getHeader('set-cookie') as string[]
+    assert.equal(cookies.length, 2)
+    assert.ok(
+      cookies.every(
+        cookie =>
+          cookie.includes('HttpOnly')
+          && cookie.includes('Secure')
+          && cookie.includes('SameSite=Lax')
+      )
+    )
+    assert.equal(
+      cookies.some(cookie => cookie.includes('Max-Age=')),
+      rememberMe
+    )
+    assert.equal(
+      cookies.some(cookie => cookie.includes('Expires=')),
+      rememberMe
+    )
+  }
+})

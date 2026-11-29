@@ -182,6 +182,12 @@ useNotice(() =>
             </template>
           </UInput>
         </UFormField>
+        <UCheckbox
+          v-if="!settingUp"
+          v-model="form.rememberMe"
+          label="Remember me"
+          :disabled="busy"
+        />
         <UButton
           class="auth-submit"
           type="submit"

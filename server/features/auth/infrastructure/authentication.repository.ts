@@ -246,7 +246,8 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
     userId: string,
     tokenHash: string,
     userAgent: string,
-    guard?: PasswordSessionGuard
+    guard?: PasswordSessionGuard,
+    rememberMe = true
   ) {
     return this.database.transaction(async (client) => {
       const { rows: accounts } = await client.query<UserRow>(
@@ -280,8 +281,8 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
 
       const sessionId = randomUUID()
       const { rows } = await client.query(
-        'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent) SELECT $1,id,now()+interval \'30 days\',$3 FROM observe.users WHERE id=$2 AND enabled RETURNING expires_at',
-        [sessionId, userId, userAgent.slice(0, 300)]
+        'INSERT INTO observe.auth_sessions(id,user_id,expires_at,user_agent,remember_me) SELECT $1,id,now()+interval \'30 days\',$3,$4 FROM observe.users WHERE id=$2 AND enabled RETURNING expires_at',
+        [sessionId, userId, userAgent.slice(0, 300), rememberMe]
       )
 
       if (!rows[0]) {
@@ -308,6 +309,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       return {
         user: mapUser(user.rows[0]!),
         sessionId,
+        rememberMe,
         expiresAt: rows[0].expires_at as Date
       }
     })
@@ -316,7 +318,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
   async rotateSession(tokenHash: string, nextHash: string) {
     return this.database.transaction(async (client) => {
       const { rows } = await client.query(
-        'SELECT t.consumed_at,s.id,s.user_id,s.expires_at,s.revoked_at FROM observe.auth_refresh_tokens t JOIN observe.auth_sessions s ON s.id=t.session_id WHERE t.token_hash=$1 FOR UPDATE OF s,t',
+        'SELECT t.consumed_at,s.id,s.user_id,s.expires_at,s.remember_me,s.revoked_at FROM observe.auth_refresh_tokens t JOIN observe.auth_sessions s ON s.id=t.session_id WHERE t.token_hash=$1 FOR UPDATE OF s,t',
         [tokenHash]
       )
       const record = rows[0]
@@ -354,6 +356,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       return {
         user: mapUser(user.rows[0]),
         sessionId: record.id as string,
+        rememberMe: record.remember_me as boolean,
         expiresAt: record.expires_at as Date
       }
     })

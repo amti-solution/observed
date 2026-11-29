@@ -6,7 +6,12 @@ import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scr
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
 import { isAllowed, isPublicAuthRoute } from '~~/server/features/auth/domain/access-policy'
-import { notificationPreferencesSchema, setupSchema, userInputSchema } from '#shared/domain/auth'
+import {
+  notificationPreferencesSchema,
+  setupSchema,
+  userInputSchema,
+  signInSchema
+} from '#shared/domain/auth'
 
 test('authorization separates viewer, editor and administrator capabilities', () => {
   for (const role of ['viewer', 'editor', 'admin'] as const) {
@@ -343,4 +348,26 @@ test('notification preferences require an explicit boolean and cannot target ano
   ]) {
     assert.equal(notificationPreferencesSchema.safeParse(input).success, false)
   }
+})
+
+test('Remember me is opt-in and accepts only a boolean in password sign-in', () => {
+  const input = {
+    email: 'engineer@example.test',
+    password: 'test-password'
+  }
+  assert.equal(signInSchema.parse(input).rememberMe, false)
+  assert.equal(
+    signInSchema.parse({
+      ...input,
+      rememberMe: true
+    }).rememberMe,
+    true
+  )
+  assert.equal(
+    signInSchema.safeParse({
+      ...input,
+      rememberMe: 'false'
+    }).success,
+    false
+  )
 })

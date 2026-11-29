@@ -111,7 +111,13 @@ export class PostgresMfaRepository implements MfaRepository {
     })
   }
 
-  createChallenge(hash: string, userId: string, passwordHash: string, expiresAt: Date) {
+  createChallenge(
+    hash: string,
+    userId: string,
+    passwordHash: string,
+    expiresAt: Date,
+    rememberMe = false
+  ) {
     return this.database.transaction(async (client) => {
       const account = await this.account(client, userId, true)
 
@@ -124,8 +130,8 @@ export class PostgresMfaRepository implements MfaRepository {
         [userId]
       )
       await client.query(
-        'INSERT INTO observe.auth_mfa_challenges(token_hash,user_id,password_hash,mfa_version,expires_at) VALUES($1,$2,$3,$4,$5)',
-        [hash, userId, passwordHash, account.version, expiresAt]
+        'INSERT INTO observe.auth_mfa_challenges(token_hash,user_id,password_hash,mfa_version,expires_at,remember_me) VALUES($1,$2,$3,$4,$5,$6)',
+        [hash, userId, passwordHash, account.version, expiresAt, rememberMe]
       )
     })
   }
@@ -147,6 +153,7 @@ export class PostgresMfaRepository implements MfaRepository {
       const account = await this.account(client, found.rows[0].user_id, true)
       const { rows } = await client.query<{
         password_hash: string
+        remember_me: boolean
         mfa_version: string
         expires_at: Date
       }>('SELECT * FROM observe.auth_mfa_challenges WHERE token_hash=$1 FOR UPDATE', [hash])
@@ -156,6 +163,7 @@ export class PostgresMfaRepository implements MfaRepository {
       }
 
       const result = action(account, {
+        rememberMe: rows[0].remember_me,
         passwordHash: rows[0].password_hash,
         mfaVersion: rows[0].mfa_version,
         expiresAt: rows[0].expires_at

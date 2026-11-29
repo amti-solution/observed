@@ -76,7 +76,9 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
       'Test'
     )
     assert.equal((await auth.authenticate(session.accessToken)).user.id, admin.user.id)
+    assert.equal(session.rememberMe, false)
     const rotated = await auth.refresh(session.refreshToken)
+    assert.equal(rotated.rememberMe, false)
     assert.notEqual(rotated.refreshToken, session.refreshToken)
     await assert.rejects(auth.refresh(session.refreshToken))
     await assert.rejects(auth.authenticate(rotated.accessToken))
@@ -87,6 +89,18 @@ test('PostgreSQL authentication: setup, sessions, replay, roles, account changes
       'signin',
       'Second browser'
     )
+    const remembered = await auth.signIn(
+      'admin@example.test',
+      'administrator-password',
+      'remembered',
+      'Remembered browser',
+      true
+    )
+    assert.equal(remembered.rememberMe, true)
+    const rememberedRotation = await auth.refresh(remembered.refreshToken)
+    assert.equal(rememberedRotation.rememberMe, true)
+    assert.equal(rememberedRotation.expiresAt.getTime(), remembered.expiresAt.getTime())
+    await auth.signOut(rememberedRotation.refreshToken)
     await auth.signOut(second.refreshToken)
     await assert.rejects(auth.authenticate(second.accessToken))
     const concurrent = await auth.signIn(

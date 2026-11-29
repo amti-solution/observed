@@ -223,14 +223,15 @@ export class MfaService implements PasswordSecondFactor {
     })
   }
 
-  async beginSignIn(user: UserRecord): Promise<MfaChallenge> {
+  async beginSignIn(user: UserRecord, rememberMe = false): Promise<MfaChallenge> {
     await this.accounts.throttle('mfa-login:' + user.id, 10)
     const token = randomBytes(48).toString('base64url')
     await this.repository.createChallenge(
       hash(token),
       user.id,
       user.passwordHash!,
-      new Date(this.now() + 300000)
+      new Date(this.now() + 300000),
+      rememberMe
     )
 
     return {
@@ -261,6 +262,7 @@ export class MfaService implements PasswordSecondFactor {
       return {
         value: {
           userId: account.userId,
+          rememberMe: challenge.rememberMe,
           guard: {
             passwordHash: challenge.passwordHash,
             mfaEnabled: true,

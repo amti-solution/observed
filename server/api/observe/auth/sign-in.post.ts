@@ -11,7 +11,8 @@ export default defineWorkspaceHandler(async (event) => {
     input.email,
     input.password,
     clientIp(event),
-    getHeader(event, 'user-agent') || 'Unknown browser'
+    getHeader(event, 'user-agent') || 'Unknown browser',
+    input.rememberMe
   )
 
   return 'mfaRequired' in response ? response : writeSession(event, response)

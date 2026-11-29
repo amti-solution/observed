@@ -42,6 +42,7 @@ export function useAuthentication() {
   async function signIn(input: {
     email: string
     password: string
+    rememberMe?: boolean
   }) {
     const response = await apiRequest<{ user: AuthUser } | MfaChallenge>('auth/sign-in', {
       method: 'POST',

@@ -13,7 +13,8 @@ export function useSignIn() {
   const form = reactive({
     email: '',
     password: '',
-    name: ''
+    name: '',
+    rememberMe: false
   })
   const settingUp = computed(() => configuration.value?.setupRequired)
   const showPassword = ref(false)
@@ -41,7 +42,8 @@ export function useSignIn() {
       } else {
         const result = await auth.signIn({
           email: form.email,
-          password: form.password
+          password: form.password,
+          rememberMe: form.rememberMe
         })
         form.password = ''
 
