@@ -145,23 +145,11 @@ test('sidebar highlights the dashboard parent for detail, new, filtered and kios
       height: 844
     })
     await page.goto(baseUrl + '/dashboards/' + state.dashboard.id, { waitUntil: 'load' })
-    await page
-      .getByRole('button', {
-        name: 'Open navigation',
-        exact: true
-      })
-      .click()
-    const mobileNavigation = page.getByRole('dialog')
+    const mobileNavigation = page.getByRole('navigation', { name: 'Mobile navigation' })
     await mobileNavigation.locator('a[href="/dashboards"][aria-current="page"]').waitFor()
     assert.equal(await mobileNavigation.locator('a[aria-current="page"]').count(), 1)
     await mobileNavigation.locator('a[href="/alerts"]').click()
     await page.waitForURL(url => url.pathname === '/alerts')
-    await page
-      .getByRole('button', {
-        name: 'Open navigation',
-        exact: true
-      })
-      .click()
     await mobileNavigation.locator('a[href="/alerts"][aria-current="page"]').waitFor()
     assert.equal(
       await mobileNavigation.locator('a[href="/dashboards"]').getAttribute('aria-current'),

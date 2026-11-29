@@ -18,6 +18,7 @@ const {
   remove,
   menu
 } = useSmtpAccountsController()
+const { page, limit, total, items: pageItems } = useListPagination(filteredAccounts, [search])
 defineExpose({ create: () => edit() })
 useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error.value : ''))
 </script>
@@ -62,7 +63,7 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         </template>
       </ContentRow>
       <ContentRow
-        v-for="account in filteredAccounts"
+        v-for="account in pageItems"
         :key="account.id"
       >
         <div
@@ -123,6 +124,11 @@ useErrorToast(() => loadError.value || (!open.value && !removeOpen.value ? error
         No SMTP accounts match your search.
       </p>
     </ContentPanel>
+    <ListPagination
+      v-model:page="page"
+      v-model:limit="limit"
+      :total="total"
+    />
     <SmtpAccountEditor
       v-model:open="open"
       :account="editing"

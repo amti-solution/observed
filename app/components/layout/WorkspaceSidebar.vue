@@ -24,20 +24,13 @@ const navigation = useAppNavigation()
       />
     </template>
     <template #footer="{ collapsed: isCollapsed }">
-      <div
-        class="grid w-full justify-items-center gap-space-xs"
-        :class="isCollapsed ? '' : 'grid-cols-pair'"
-      >
-        <UColorModeButton
-          color="neutral"
-          variant="ghost"
-          square
-          aria-label="Change appearance"
-        />
+      <div class="flex w-full justify-center">
         <UDashboardSidebarCollapse
+          :label="isCollapsed ? undefined : 'Collapse'"
+          :square="isCollapsed"
+          :class="isCollapsed ? undefined : 'w-full justify-start'"
           color="neutral"
           variant="ghost"
-          square
         />
       </div>
     </template>

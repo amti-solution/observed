@@ -32,6 +32,12 @@ const {
   createFolder,
   remove
 } = provideDashboardLibrary()
+const {
+  page,
+  limit,
+  total,
+  items: pageItems
+} = useListPagination(filtered, [filter, folder, tag, sort])
 const { open } = importer
 const columns: TableColumn<Dashboard>[] = [
   {
@@ -89,15 +95,15 @@ useErrorToast(
         :disabled="!hasDataSources"
       />
     </template>
-    <div class="toolbar justify-between">
-      <div class="toolbar flex-fill">
+    <div class="library-filters">
+      <div class="library-filter-fields">
         <UInput
           v-model="filter"
           size="sm"
           icon="i-lucide-search"
           placeholder="Search dashboards"
           aria-label="Search dashboards"
-          class="w-search max-w-full"
+          class="w-full"
         />
         <USelect
           v-model="folder"
@@ -114,7 +120,7 @@ useErrorToast(
           aria-label="Filter tag"
         />
       </div>
-      <div class="toolbar">
+      <div class="library-sort">
         <USelect
           v-model="sort"
           placeholder="Sort dashboards"
@@ -141,7 +147,7 @@ useErrorToast(
     />
     <ContentPanel v-else-if="view === 'list'">
       <UTable
-        :data="filtered"
+        :data="pageItems"
         :columns="columns"
       >
         <template #name-cell="{ row }">
@@ -197,7 +203,7 @@ useErrorToast(
       class="grid gap-space-md sm:grid-cols-pair xl:grid-cols-trio"
     >
       <UCard
-        v-for="item in filtered"
+        v-for="item in pageItems"
         :key="item.id"
       >
         <div class="flex items-center gap-space-md">
@@ -234,6 +240,11 @@ useErrorToast(
         </div>
       </UCard>
     </div>
+    <ListPagination
+      v-model:page="page"
+      v-model:limit="limit"
+      :total="total"
+    />
     <UModal
       v-model:open="folderOpen"
       title="New folder"

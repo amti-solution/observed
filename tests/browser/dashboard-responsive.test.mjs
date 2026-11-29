@@ -194,6 +194,31 @@ test('toolbar controls remain visible across viewport sizes, modes and absolute 
             await page.locator('body').evaluate(element => element.scrollWidth <= innerWidth + 1)
           )
 
+          if (width < 640) {
+            const filled = await page.locator('.content-toolbar-actions').evaluate((element) => {
+              const bounds = element.getBoundingClientRect()
+
+              return [...element.children].every((group) => {
+                const rect = group.getBoundingClientRect()
+                const last = group.lastElementChild.getBoundingClientRect()
+
+                return (
+                  Math.abs(rect.width - bounds.width) <= 1 && Math.abs(last.right - rect.right) <= 1
+                )
+              })
+            })
+            assert.ok(
+              filled,
+              'Mobile toolbar rows must fill the available width: ' + mode + ' ' + width
+            )
+
+            if (width === 390 && !absolute && mode === 'view') {
+              await page
+                .locator('.content-toolbar')
+                .screenshot({ path: '/tmp/observed-mobile-full-toolbar.png' })
+            }
+          }
+
           if (width >= 1024) {
             const aligned = await page
               .locator('.content-toolbar')

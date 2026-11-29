@@ -30,7 +30,6 @@ const groups = computed(() => [
     :ui="{ root: 'font-heading h-header min-h-header shrink-none bg-default ps-space-md pe-space-md sm:ps-space-lg sm:pe-space-xl', left: 'min-w-none flex-fill gap-space-sm', right: 'gap-space-sm' }"
   >
     <template #left>
-      <UDashboardSidebarToggle aria-label="Open navigation" />
       <WorkspaceBrand />
       <USeparator
         orientation="vertical"
@@ -38,7 +37,8 @@ const groups = computed(() => [
       />
       <UBreadcrumb
         :items="items"
-        class="min-w-none"
+        class="min-w-none overflow-hidden"
+        :ui="{ list: 'min-w-none flex-nowrap', item: 'min-w-none shrink', link: 'min-w-none', linkLabel: 'truncate' }"
       />
     </template>
     <template #right>
@@ -51,6 +51,13 @@ const groups = computed(() => [
         label="Search"
         collapsed
         class="md:hidden"
+      />
+      <UColorModeButton
+        size="sm"
+        color="neutral"
+        variant="outline"
+        class="rounded-full"
+        aria-label="Change appearance"
       />
       <AlertNotificationMenu />
       <AccountMenu />

@@ -73,7 +73,7 @@ const editItems = [
     </template>
     <div
       v-if="editing && !kiosk"
-      class="flex shrink-none items-center gap-space-sm"
+      class="dashboard-primary-controls dashboard-editing-controls flex shrink-none items-center gap-space-sm"
     >
       <UDropdownMenu
         :items="addItems"
@@ -123,13 +123,14 @@ const editItems = [
     </div>
     <div
       v-else
-      class="flex shrink-none items-center gap-space-sm"
+      class="dashboard-primary-controls flex shrink-none items-center gap-space-sm"
     >
       <UButton
         size="sm"
         :label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
         :aria-label="kiosk ? 'Exit kiosk' : 'Kiosk mode'"
-        :ui="{ label: kiosk ? '' : 'hidden sm:inline' }"
+        :ui="{ label: kiosk || !canWrite ? '' : 'hidden sm:inline' }"
+        :class="!canWrite ? 'dashboard-edit-control' : undefined"
         :icon="kiosk ? 'i-lucide-minimize' : 'i-lucide-maximize'"
         :aria-keyshortcuts="kiosk ? 'Escape' : undefined"
         color="neutral"
@@ -140,6 +141,7 @@ const editItems = [
         v-if="canWrite && !kiosk"
         size="sm"
         label="Edit dashboard"
+        class="dashboard-edit-control"
         icon="i-lucide-pencil"
         color="neutral"
         variant="outline"
@@ -159,7 +161,7 @@ const editItems = [
         />
       </UDropdownMenu>
     </div>
-    <div class="flex min-w-none max-w-full items-center gap-space-sm">
+    <div class="dashboard-time-controls flex min-w-none max-w-full items-center gap-space-sm">
       <USeparator
         orientation="vertical"
         class="hidden h-control-sm shrink-none md:block"

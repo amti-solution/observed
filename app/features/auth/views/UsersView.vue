@@ -28,6 +28,7 @@ const {
   menu,
   remove
 } = useUsers()
+const { page, limit, total, items: pageItems } = useListPagination(filtered, [search])
 const columns: TableColumn<AuthUser>[] = [
   {
     accessorKey: 'name',
@@ -118,7 +119,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
     />
     <ContentPanel v-else>
       <UTable
-        :data="filtered"
+        :data="pageItems"
         :columns="columns"
       >
         <template #name-cell="{ row }">
@@ -168,6 +169,11 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
         </template>
       </UTable>
     </ContentPanel>
+    <ListPagination
+      v-model:page="page"
+      v-model:limit="limit"
+      :total="total"
+    />
     <FormDialog
       v-model:open="open"
       :title="selected ? 'Edit user' : 'Add user'"

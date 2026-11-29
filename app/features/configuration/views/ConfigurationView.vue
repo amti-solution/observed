@@ -20,6 +20,8 @@ const {
   remove
 } = provideConfiguration()
 
+const { page, limit, total, items: pageItems } = useListPagination(filteredSources, [search, tab])
+
 function menu(source: DataSource) {
   return [
     {
@@ -110,7 +112,7 @@ useErrorToast(loadError, 'Could not load configuration')
           </template>
         </ContentRow>
         <ContentRow
-          v-for="source in filteredSources"
+          v-for="source in pageItems"
           :key="source.id"
         >
           <div
@@ -183,6 +185,11 @@ useErrorToast(loadError, 'Could not load configuration')
           No data sources match your search.
         </p>
       </ContentPanel>
+      <ListPagination
+        v-model:page="page"
+        v-model:limit="limit"
+        :total="total"
+      />
     </template>
     <SmtpAccounts
       v-else

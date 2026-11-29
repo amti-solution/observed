@@ -218,3 +218,123 @@
     grid-column: span var(--row-columns, 12);
   }
 }
+
+/* Mobile shell navigation stays outside the scrollable content and respects safe areas. */
+.mobile-bottom-navigation {
+  display: flex;
+  flex-shrink: 0;
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  padding: var(--spacing-space-xs) var(--spacing-space-sm);
+  padding-bottom: max(var(--spacing-space-xs), env(safe-area-inset-bottom));
+}
+.mobile-navigation-link {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--spacing-space-xs);
+  padding: var(--spacing-space-sm) var(--spacing-space-xxs);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.list-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-space-md);
+  padding-block: var(--spacing-space-sm);
+}
+.list-pagination-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-space-lg);
+}
+.library-filters,
+.library-filter-fields,
+.library-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-sm);
+  min-width: 0;
+}
+.library-filters {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.library-filter-fields {
+  flex: 1;
+}
+.library-filter-fields > :first-child {
+  max-width: var(--spacing-search);
+  flex: 1;
+}
+@media (min-width: 64rem) {
+  .mobile-bottom-navigation {
+    display: none;
+  }
+}
+@media (width < 40rem) {
+  .library-filter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .library-filter-fields > :first-child {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .library-sort {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .library-sort > :first-child {
+    flex: 1;
+  }
+  .content-toolbar-actions {
+    gap: var(--spacing-space-sm);
+  }
+  .dashboard-primary-controls {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .dashboard-edit-control,
+  .dashboard-editing-controls > :first-child,
+  .dashboard-primary-controls > :only-child {
+    flex: 1;
+    justify-content: center;
+  }
+  .dashboard-time-controls {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .dashboard-time-controls > :nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .list-pagination-summary {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--spacing-space-md);
+  }
+  .list-pagination-controls,
+  .list-pagination-controls > [data-slot='list'] {
+    width: 100%;
+  }
+  .list-pagination-controls > [data-slot='list'] {
+    justify-content: center;
+  }
+  .content-toolbar {
+    padding-inline: var(--spacing-space-md);
+  }
+  .workspace-management > :not(.content-toolbar) {
+    margin-inline: var(--spacing-space-md);
+  }
+}

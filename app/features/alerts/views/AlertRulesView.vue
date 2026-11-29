@@ -27,6 +27,7 @@ const {
   remove,
   menu
 } = provideAlertRules()
+const { page, limit, total, items: pageItems } = useListPagination(filtered, [search, stateFilter])
 const columns: TableColumn<AlertRule>[] = [
   {
     id: 'state',
@@ -163,7 +164,7 @@ useDataSourceRequirement(canWrite)
     />
     <ContentPanel v-else>
       <UTable
-        :data="filtered"
+        :data="pageItems"
         :columns="columns"
       >
         <template #state-cell="{ row }">
@@ -281,6 +282,11 @@ useDataSourceRequirement(canWrite)
         </template>
       </UTable>
     </ContentPanel>
+    <ListPagination
+      v-model:page="page"
+      v-model:limit="limit"
+      :total="total"
+    />
     <AlertRuleEditor />
     <AlertHistoryDrawer />
     <ConfirmDeleteDialog

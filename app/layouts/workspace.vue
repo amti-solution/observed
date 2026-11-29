@@ -9,7 +9,10 @@ const { kiosk } = useDashboardKiosk()
   >
     <WorkspaceHeader v-if="!kiosk" />
     <div class="flex min-h-none flex-fill overflow-hidden">
-      <WorkspaceSidebar v-if="!kiosk" />
+      <WorkspaceSidebar
+        v-if="!kiosk"
+        class="hidden lg:flex"
+      />
       <UDashboardPanel
         id="observe-content"
         class="min-h-none min-w-none flex-fill overflow-hidden"
@@ -24,5 +27,6 @@ const { kiosk } = useDashboardKiosk()
         </main>
       </UDashboardPanel>
     </div>
+    <WorkspaceBottomNavigation v-if="!kiosk" />
   </UDashboardGroup>
 </template>
