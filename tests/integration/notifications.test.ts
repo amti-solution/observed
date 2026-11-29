@@ -159,6 +159,32 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
       new Set([...batch.events, ...remainder.events].map(item => item.sequence)).size,
       105
     )
+    const history = []
+    let before: string | undefined
+    do {
+      const page = await notifications.page(users[1]!, before)
+      assert.ok(page.items.length <= 25)
+      history.push(...page.items)
+      before = page.nextBefore ?? undefined
+    } while (before)
+
+    assert.equal(history.length, 107)
+    assert.equal(new Set(history.map(item => item.sequence)).size, 107)
+    assert.ok(
+      history.every(
+        (item, index) => !index || BigInt(history[index - 1]!.sequence) > BigInt(item.sequence)
+      )
+    )
+    await pool.query('UPDATE observe.user_access SET alert_scope=\'none\' WHERE user_id=$1', [
+      users[1]
+    ])
+    assert.deepEqual(await notifications.page(users[1]!), {
+      items: [],
+      nextBefore: null
+    })
+    await pool.query('UPDATE observe.user_access SET alert_scope=\'all\' WHERE user_id=$1', [
+      users[1]
+    ])
     await notifications.markRead(users[0]!, { through: remainder.cursor })
     const restarted = new PostgresDatabase(connection!)
 

@@ -1,8 +1,36 @@
 <script setup lang="ts">
+import { useIntersectionObserver } from '@vueuse/core'
 import { formatDateTime } from '~/core/utils/date-time'
 
-const { snapshot, loading, busy, markRead } = useAlertNotifications()
+const {
+  snapshot,
+  items,
+  loading,
+  busy,
+  markRead,
+  startHistory,
+  loadMore,
+  loadingMore,
+  historyError,
+  nextBefore
+} = useAlertNotifications()
 const open = ref(false)
+const scrollArea = useTemplateRef('scrollArea')
+const sentinel = useTemplateRef('sentinel')
+watch(open, (value) => {
+  if (value) {
+    void startHistory()
+  }
+})
+useIntersectionObserver(
+  sentinel,
+  ([entry]) => {
+    if (entry?.isIntersecting && open.value && !historyError.value) {
+      void loadMore()
+    }
+  },
+  { root: scrollArea }
+)
 const operators = {
   gt: '>',
   gte: '≥',
@@ -52,15 +80,18 @@ const number = (value: number | null) =>
             @click="markRead()"
           />
         </header>
-        <div class="max-h-notification-list overflow-y-auto overscroll-y-contain">
+        <div
+          ref="scrollArea"
+          class="max-h-notification-list overflow-y-auto overscroll-y-contain"
+        >
           <p
-            v-if="loading && !snapshot.items.length"
+            v-if="loading && !items.length"
             class="p-space-lg text-sm text-muted"
           >
             Loading notifications…
           </p>
           <p
-            v-else-if="!snapshot.items.length"
+            v-else-if="!items.length"
             class="p-space-lg text-sm text-muted"
           >
             No notifications yet.
@@ -70,7 +101,7 @@ const number = (value: number | null) =>
             class="divide-y divide-default"
           >
             <li
-              v-for="item in snapshot.items"
+              v-for="item in items"
               :key="item.id"
               class="flex items-start gap-space-md px-space-lg py-space-md"
               :class="!item.readAt ? 'bg-primary/5' : undefined"
@@ -126,6 +157,33 @@ const number = (value: number | null) =>
               </div>
             </li>
           </ul>
+          <div
+            v-if="loadingMore || nextBefore || historyError"
+            ref="sentinel"
+            class="flex justify-center p-space-md"
+          >
+            <span
+              v-if="loadingMore"
+              role="status"
+              class="text-xs text-muted"
+            >Loading notifications…</span>
+            <UButton
+              v-else-if="historyError"
+              label="Retry loading notifications"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="loadMore()"
+            />
+            <UButton
+              v-else
+              label="Load more"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="loadMore()"
+            />
+          </div>
         </div>
       </section>
     </template>

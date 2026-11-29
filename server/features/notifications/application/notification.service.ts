@@ -4,6 +4,10 @@ import type { NotificationRepository } from '../domain/notification.repository'
 export class NotificationService {
   constructor(private readonly repository: NotificationRepository) {}
 
+  page(userId: string, before?: string) {
+    return this.repository.page(userId, before)
+  }
+
   snapshot(userId: string) {
     return this.repository.snapshot(userId)
   }

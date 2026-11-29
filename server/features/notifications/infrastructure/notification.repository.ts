@@ -1,5 +1,9 @@
 import { WorkspaceError } from '~~/server/domain/workspace-error'
-import type { AlertNotification, NotificationSnapshot } from '#shared/domain/notification'
+import type {
+  AlertNotification,
+  NotificationSnapshot,
+  NotificationPage
+} from '#shared/domain/notification'
 import type { NotificationRepository } from '../domain/notification.repository'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 
@@ -35,6 +39,22 @@ export class PostgresNotificationRepository implements NotificationRepository {
       items: rows[0]!.items,
       unread: Number(rows[0]!.unread),
       cursor: rows[0]!.cursor
+    }
+  }
+
+  async page(userId: string, before?: string): Promise<NotificationPage> {
+    const { rows } = await this.database.query<{ value: AlertNotification }>(
+      `SELECT ${item} AS value FROM observe.alert_notifications n
+       LEFT JOIN observe.notification_reads r ON r.notification_id=n.id AND r.user_id=$1
+       WHERE ${visible} AND ($2::bigint IS NULL OR n.sequence<$2::bigint)
+       ORDER BY n.sequence DESC LIMIT 26`,
+      [userId, before ?? null]
+    )
+    const items = rows.slice(0, 25).map(row => row.value)
+
+    return {
+      items,
+      nextBefore: rows.length > 25 ? items.at(-1)!.sequence : null
     }
   }
 

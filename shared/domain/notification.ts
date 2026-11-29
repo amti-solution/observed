@@ -32,3 +32,8 @@ export const notificationReadSchema = z.union([
   z.object({ id: z.uuid() }),
   z.object({ through: notificationCursor })
 ])
+
+export type NotificationPage = {
+  items: AlertNotification[]
+  nextBefore: string | null
+}
