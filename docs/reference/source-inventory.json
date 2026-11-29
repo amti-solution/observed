@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 310,
+  "runtimeModules": 318,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -75,7 +75,7 @@
     },
     {
       "path": "app/components/layout/WorkspaceHeader.vue",
-      "lines": 72,
+      "lines": 87,
       "reachable": true
     },
     {
@@ -215,7 +215,7 @@
     },
     {
       "path": "app/core/utils/downloads.ts",
-      "lines": 31,
+      "lines": 35,
       "reachable": true
     },
     {
@@ -290,7 +290,7 @@
     },
     {
       "path": "app/features/auth/components/ResourcePermissionFields.vue",
-      "lines": 114,
+      "lines": 157,
       "reachable": true
     },
     {
@@ -385,7 +385,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardEditorHeader.vue",
-      "lines": 191,
+      "lines": 198,
       "reachable": true
     },
     {
@@ -405,7 +405,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 269,
+      "lines": 283,
       "reachable": true
     },
     {
@@ -474,6 +474,11 @@
       "reachable": true
     },
     {
+      "path": "app/features/dashboards/composables/useDashboardSnapshot.ts",
+      "lines": 59,
+      "reachable": true
+    },
+    {
       "path": "app/features/dashboards/composables/useDashboardTimeState.ts",
       "lines": 152,
       "reachable": true
@@ -484,8 +489,13 @@
       "reachable": true
     },
     {
+      "path": "app/features/dashboards/infrastructure/dashboard-snapshot.ts",
+      "lines": 238,
+      "reachable": true
+    },
+    {
       "path": "app/features/dashboards/views/DashboardEditorView.vue",
-      "lines": 175,
+      "lines": 177,
       "reachable": true
     },
     {
@@ -1129,6 +1139,16 @@
       "reachable": true
     },
     {
+      "path": "server/bootstrap/logging-configuration.ts",
+      "lines": 38,
+      "reachable": true
+    },
+    {
+      "path": "server/bootstrap/logging.ts",
+      "lines": 8,
+      "reachable": true
+    },
+    {
       "path": "server/bootstrap/resources.ts",
       "lines": 27,
       "reachable": true
@@ -1140,7 +1160,12 @@
     },
     {
       "path": "server/bootstrap/workspace.ts",
-      "lines": 110,
+      "lines": 113,
+      "reachable": true
+    },
+    {
+      "path": "server/domain/logging.ts",
+      "lines": 13,
       "reachable": true
     },
     {
@@ -1180,7 +1205,7 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 237,
+      "lines": 272,
       "reachable": true
     },
     {
@@ -1280,7 +1305,7 @@
     },
     {
       "path": "server/features/data-sources/application/data-source.service.ts",
-      "lines": 96,
+      "lines": 117,
       "reachable": true
     },
     {
@@ -1380,7 +1405,7 @@
     },
     {
       "path": "server/platform/database/database.ts",
-      "lines": 164,
+      "lines": 184,
       "reachable": true
     },
     {
@@ -1454,6 +1479,16 @@
       "reachable": true
     },
     {
+      "path": "server/platform/logging/daily-file-logger.ts",
+      "lines": 191,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/logging/log-sanitizer.ts",
+      "lines": 86,
+      "reachable": true
+    },
+    {
       "path": "server/platform/security/credential-vault.ts",
       "lines": 42,
       "reachable": true
@@ -1465,7 +1500,12 @@
     },
     {
       "path": "server/plugins/alert-scheduler.ts",
-      "lines": 18,
+      "lines": 29,
+      "reachable": true
+    },
+    {
+      "path": "server/plugins/file-logging.ts",
+      "lines": 134,
       "reachable": true
     },
     {

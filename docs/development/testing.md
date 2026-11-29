@@ -144,7 +144,7 @@ Formatting checks run the same Prettier/ESLint pipeline without modifying source
 
 ## Built-in documentation
 
-Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, public access without application API requests, search, code/tables/diagrams, separate documentation layout and unchanged application navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
+Documentation tests check catalog paths, relative links and examples, URL safety, Markdown sanitization, public access without application API requests, search, code/tables/diagrams, separate documentation layout and unchanged application sidebar/bottom navigation, and desktop/mobile bounds. The build imports Markdown and JSON from `docs` into the documentation route; container builds must include these sources even though the final image needs only compiled output.
 
 Documentation screenshot coverage checks bundled local assets on desktop/mobile; capture instructions and privacy rules are in [Maintaining documentation](documentation.md).
 
@@ -165,3 +165,10 @@ Sidebar coverage checks its fresh-browser collapsed default, both saved states a
 The MFA browser flow also verifies a reminder after each password sign-in when MFA is disabled, its persistence beyond the normal toast timeout, the absence of a close icon, both Remind me later and Activate MFA actions, and suppression on reload and token refresh.
 
 Profile password checks cover independent visibility toggles, mismatch validation without an HTTP save, matching confirmation, session revocation and signing in with the new password.
+
+Snapshot browser coverage downloads dashboard/panel PNG and SVG files with synthetic readings, verifies image signatures and SVG text/structure, opens downloaded images independently, checks reader access, confirms no new metric queries, and exercises mobile/dark appearance. Snapshot cloning freezes DOM text and computed appearance before asynchronous image/font embedding. Tests never capture real accounts or send external notifications.
+
+
+File logging regressions use temporary directories and isolated databases: default-off behavior without filesystem writes, append/restart behavior, time-zone midnight rotation, severity filtering, retention boundaries, nested secret redaction, safe error diagnostics, symlink protection, bounded failure handling, ordered flushing, HTTP request IDs/statuses, and lifecycle records. Never point log tests at an installation's real log directory.
+
+Run `bun run test:production --logging-only` for the built application's isolated logging checks, including default-off behavior and a verified graceful-shutdown record. The normal `test:production` run includes them as well. The harness generates `LOGGING_TEST_DIRECTORY` and `LOGGING_TEST_ENABLED` for these tests; do not set them to active deployment paths. Container tests also verify the read-only root filesystem, writable persistent log volume, shutdown record, and no further file writes after disabling logging.
