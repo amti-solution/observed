@@ -67,8 +67,8 @@ export async function exerciseSensorAlertFlow(browser) {
       query:
         'from(bucket: "pier-sensors") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "tilt" and r._field == "angle") |> last()',
       range: '5m',
-      enabled: true,
-      interval: 30,
+      enabled: false,
+      interval: 86400,
       pendingFor: 0,
       operator: 'gt',
       reducer: 'last',
@@ -77,6 +77,17 @@ export async function exerciseSensorAlertFlow(browser) {
       smtpAccountId: null,
       emailRecipients: []
     })
+    // Establish a baseline before enabling the rule so the scheduler cannot race manual samples.
+    await api('alert-rules/' + rule.id + '/evaluate')
+    rule = await api(
+      'alert-rules/' + rule.id,
+      {
+        ...rule,
+        enabled: true
+      },
+      'PUT'
+    )
+    queryCount = 0
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))

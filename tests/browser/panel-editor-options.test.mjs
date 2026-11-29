@@ -1046,9 +1046,13 @@ test(
         exact: true
       })
       await cell.waitFor()
-      assert.equal(
-        await cell.locator('span').evaluate(element => getComputedStyle(element).color),
-        'rgb(115, 191, 105)'
+      // Switching visualization can replace table cells; inspect the current rendered node.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[role="dialog"] td span')].some(
+          element =>
+            element.textContent?.trim() === 'Sensor offline'
+            && getComputedStyle(element).color === 'rgb(115, 191, 105)'
+        )
       )
       await reopened
         .getByRole('tab', {
