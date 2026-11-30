@@ -6,17 +6,15 @@ This guide deploys the ready-to-run image from [Docker Hub](https://hub.docker.c
 
 ## Monitor data availability
 
-Query panels show **Live**, **Delayed**, or **Offline** based on sample timestamps. Configure the limits in **Edit panel → Data freshness**; the defaults are 120 seconds for Delayed and 300 seconds for Offline.
-
 To receive notifications when readings stop, create an alert with **Alert type → No data** and set its duration. Firing and recovery appear in-app for users with alert access; email delivery is optional.
 
-Keep dashboard refresh enabled to retrieve new readings. Historical ranges and query failures use separate labels instead of implying current sensor availability. The in-app Docs explain timestamp fields, query requirements, and configuration examples.
+No-data detection is configured in alert rules. The in-app Docs explain timestamp fields, query requirements, and configuration examples.
 
 ## Before you start
 
 - Install Docker Engine. For Compose deployments, use Docker Compose **2.23.1 or later**.
 - Choose PostgreSQL in Docker Compose or an existing PostgreSQL database.
-- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.12`.
+- Choose an image version. The examples use `amtisolustion/observed:latest`; for production, pin a tested release tag such as `amtisolustion/observed:1.0.13`.
 - Generate an application key once with `openssl rand -base64 32`. Keep this key with your database backups and reuse it when updating the same installation.
 
 The examples bind to `127.0.0.1:3000`. Use your existing infrastructure to serve a public domain with HTTPS. To expose the port directly on the server, change the bind address to `0.0.0.0`.

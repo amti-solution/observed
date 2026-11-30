@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 324,
+  "runtimeModules": 321,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -405,7 +405,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 291,
+      "lines": 283,
       "reachable": true
     },
     {
@@ -585,7 +585,7 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 110,
+      "lines": 109,
       "reachable": true
     },
     {
@@ -600,22 +600,12 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 194,
+      "lines": 186,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
       "lines": 260,
-      "reachable": true
-    },
-    {
-      "path": "app/features/panels/components/PanelFreshnessBadge.vue",
-      "lines": 89,
-      "reachable": true
-    },
-    {
-      "path": "app/features/panels/components/PanelFreshnessOptions.vue",
-      "lines": 78,
       "reachable": true
     },
     {
@@ -1554,11 +1544,6 @@
       "reachable": true
     },
     {
-      "path": "shared/domain/data-freshness.ts",
-      "lines": 25,
-      "reachable": true
-    },
-    {
       "path": "shared/domain/data-source.ts",
       "lines": 45,
       "reachable": true
@@ -1580,7 +1565,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 210,
+      "lines": 208,
       "reachable": true
     },
     {
@@ -1639,8 +1624,8 @@
       "reachable": true
     },
     {
-      "path": "shared/utils/data-freshness.ts",
-      "lines": 176,
+      "path": "shared/utils/data-availability.ts",
+      "lines": 79,
       "reachable": true
     },
     {

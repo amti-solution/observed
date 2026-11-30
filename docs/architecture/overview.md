@@ -94,6 +94,4 @@ The dashboard snapshot composable presents PNG/SVG actions to permitted readers.
 
 ## Data availability
 
-Shared pure freshness functions inspect numeric readings and original sample timestamps; the panel badge only presents these results and advances its clock. It does not start hidden metric queries. Multiple panel queries use the least fresh result, while historical/error/incomplete contexts have explicit non-live states. Panel settings remain part of native dashboard configuration and snapshots.
-
 AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and permissions. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.

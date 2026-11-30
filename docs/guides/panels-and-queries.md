@@ -159,24 +159,3 @@ For Image panels, use descriptive alternative text and test both a desktop and a
 Open **Inspect data** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
 
 If the panel shows **No data**, start with the range and filters. If it shows an error, read the source/query message. A truncated result means only part of the response is available: narrow the range, filter more precisely, or aggregate before interpreting it. See [troubleshooting](troubleshooting.md).
-
-## Data freshness: Live, Delayed, and Offline
-
-Query panels show a compact data-status badge beside the title. Open **Edit panel → Data freshness** to change its timing or turn it off. Text and Image panels do not show a data status.
-
-| Status | Meaning |
-| --- | --- |
-| Live | The latest reading is newer than the delayed limit |
-| Delayed | Its age has reached the delayed limit, but not the offline limit |
-| Offline | Its age has reached the offline limit, or a successful query found no valid readings over a window covering that duration |
-| Checking / Unknown | A reading has not been checked, timestamps are missing/invalid, or the result is incomplete |
-| Unavailable | The query or its configuration failed; this is not proof that the sensor is offline |
-| Historical | An absolute time range is selected; the panel is not assessing current availability |
-
-The default limits are **120 seconds** for Delayed and **300 seconds** for Offline. Offline must be longer than Delayed. Hover or focus the badge for the last reading time and age, or a reason why freshness could not be established. Dates use the installation's display time zone.
-
-Select a **Timestamp field** if your time column is not `_time`, `time`, or `timestamp`. It must contain ISO timestamps with a time-zone offset or `Z`. **Reading field** selects a numeric column; Auto uses `_value` when present or other numeric columns. Zero is a reading; null placeholders are not. Use original sample timestamps and avoid fill-forward values, generated values, or aggregate timestamps that can appear fresh even when a sensor has stopped sending data.
-
-The badge uses the currently retrieved readings and ages them as time passes. Keep dashboard refresh enabled to discover newly arriving readings; refresh Off does not poll in the background. For multiple queries, the least fresh query determines the status. This is per query, not per device hidden inside a combined result: use separate queries or panels to check devices individually. Use a query window covering the offline duration, especially when the query returns no records. If the result is truncated, narrow the selection or return the latest actual samples.
-
-Panel freshness does not create alert rules automatically. Create a **No data** rule when you also want notifications.
