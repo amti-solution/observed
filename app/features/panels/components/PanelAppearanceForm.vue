@@ -88,6 +88,7 @@ const chart = computed(() => ['line', 'area', 'bar', 'pie'].includes(draft.value
         v-model="options"
       />
       <template v-if="panelUsesQueries(draft.type)">
+        <PanelFreshnessOptions v-model="options" />
         <PanelStandardOptions v-model="options" />
         <PanelValueMappings v-model="options.valueMappings" />
         <PanelThresholdOptions

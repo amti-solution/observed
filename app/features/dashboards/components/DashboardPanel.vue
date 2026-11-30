@@ -180,7 +180,7 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
     :ui="{ root: 'panel-surface relative', header: 'panel-heading panel-drag-handle px-space-md py-space-xs pr-control-lg sm:px-space-md sm:py-space-xs sm:pr-control-lg', body: 'panel-body px-space-md pt-space-xs pb-space-md sm:px-space-md sm:pt-space-xs sm:pb-space-md' }"
   >
     <template #header>
-      <div class="flex min-w-none items-center gap-space-sm">
+      <div class="flex min-w-none flex-wrap items-center gap-x-space-sm gap-y-space-xs">
         <UIcon
           v-if="editing && draggable !== false"
           data-snapshot-ignore
@@ -193,6 +193,14 @@ useErrorToast(() => failures.value.join(' · '), props.panel.title + ' · Query 
         >
           {{ panel.title }}
         </h2>
+        <PanelFreshnessBadge
+          v-if="panelUsesQueries(panel.type)"
+          :results="results"
+          :options="panel.options?.freshness"
+          :loading="loading"
+          :unavailable="Boolean(configurationIssue) || failures.length > 0"
+          :historical="Boolean(to)"
+        />
         <UTooltip
           v-if="panel.note"
           :text="panel.note"
