@@ -133,3 +133,13 @@ Update role/resource policy, controller, client, schema, tests, and this catalog
 ### Notification history
 
 `GET /api/observe/notifications?history=true` returns `{ items, nextBefore }` with up to 25 visible events, newest first. Pass the returned string cursor as `before` with `history=true` to fetch the next page. `nextBefore: null` marks the end. History requests cannot also pass `after`; invalid cursors return 422. The existing snapshot, polling `after`, and SSE contracts are unchanged.
+
+## Data freshness contracts
+
+Panel options may include `freshness: {enabled, delayedAfter, offlineAfter, timestampField, field}`. Durations are integer seconds, up to 2,592,000; `offlineAfter` must be greater than `delayedAfter`. Omitted settings use enabled/120/300/auto defaults. The configuration is retained in native dashboard JSON import/export and revisions. No extra panel polling endpoint is added; badges derive from the existing query results.
+
+Alert bodies and previews accept `condition: "threshold" | "no_data"` (omitted means threshold), optional `timestampField`, and `noDataFor` (required for no_data, 30–2,592,000 seconds). Existing threshold fields remain in the common request shape but do not decide no-data conditions. The editor supplies them. Availability checks override `from`/`to` with their moving timeout window and require supported time-range macros. `field` selects the numeric reading column in both modes.
+
+No-data evaluations add `condition: "no_data"` and `lastSeen` (ISO instant or null); `value` is data age in seconds or null when no sample is available. Notification payloads preserve these fields and use `threshold` for the timeout in seconds and `operator: "gte"`. Older notifications without a condition keep threshold semantics. PostgreSQL stores these additive fields in the existing configuration/runtime/payload JSON; no new migration or access permission is required.
+
+See the [no-data alert JSON example](../examples/no-data-alert.json) for a complete request. Replace the example source ID with an accessible source.

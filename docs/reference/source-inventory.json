@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 318,
+  "runtimeModules": 324,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -225,12 +225,12 @@
     },
     {
       "path": "app/features/alerts/components/AlertHistoryDrawer.vue",
-      "lines": 45,
+      "lines": 46,
       "reachable": true
     },
     {
       "path": "app/features/alerts/components/AlertRuleEditor.vue",
-      "lines": 237,
+      "lines": 322,
       "reachable": true
     },
     {
@@ -245,12 +245,12 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 399,
+      "lines": 405,
       "reachable": true
     },
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
-      "lines": 301,
+      "lines": 307,
       "reachable": true
     },
     {
@@ -405,7 +405,7 @@
     },
     {
       "path": "app/features/dashboards/components/DashboardPanel.vue",
-      "lines": 283,
+      "lines": 291,
       "reachable": true
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "path": "app/features/notifications/components/AlertNotificationMenu.vue",
-      "lines": 191,
+      "lines": 186,
       "reachable": true
     },
     {
@@ -585,7 +585,7 @@
     },
     {
       "path": "app/features/panels/components/PanelAppearanceForm.vue",
-      "lines": 109,
+      "lines": 110,
       "reachable": true
     },
     {
@@ -600,12 +600,22 @@
     },
     {
       "path": "app/features/panels/components/PanelEditor.vue",
-      "lines": 186,
+      "lines": 194,
       "reachable": true
     },
     {
       "path": "app/features/panels/components/PanelFieldOptions.vue",
       "lines": 260,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelFreshnessBadge.vue",
+      "lines": 89,
+      "reachable": true
+    },
+    {
+      "path": "app/features/panels/components/PanelFreshnessOptions.vue",
+      "lines": 78,
       "reachable": true
     },
     {
@@ -800,7 +810,7 @@
     },
     {
       "path": "app/plugins/alert-notifications.client.ts",
-      "lines": 120,
+      "lines": 114,
       "reachable": true
     },
     {
@@ -1195,7 +1205,7 @@
     },
     {
       "path": "server/features/alerts/application/alert-email-template.ts",
-      "lines": 140,
+      "lines": 142,
       "reachable": true
     },
     {
@@ -1205,7 +1215,12 @@
     },
     {
       "path": "server/features/alerts/application/alert.service.ts",
-      "lines": 272,
+      "lines": 287,
+      "reachable": true
+    },
+    {
+      "path": "server/features/alerts/application/evaluate-data-availability.ts",
+      "lines": 87,
       "reachable": true
     },
     {
@@ -1215,7 +1230,7 @@
     },
     {
       "path": "server/features/alerts/application/format-alert-notification.ts",
-      "lines": 95,
+      "lines": 128,
       "reachable": true
     },
     {
@@ -1515,7 +1530,7 @@
     },
     {
       "path": "shared/domain/alert-rule.ts",
-      "lines": 76,
+      "lines": 99,
       "reachable": true
     },
     {
@@ -1539,6 +1554,11 @@
       "reachable": true
     },
     {
+      "path": "shared/domain/data-freshness.ts",
+      "lines": 25,
+      "reachable": true
+    },
+    {
       "path": "shared/domain/data-source.ts",
       "lines": 45,
       "reachable": true
@@ -1550,7 +1570,7 @@
     },
     {
       "path": "shared/domain/notification.ts",
-      "lines": 39,
+      "lines": 41,
       "reachable": true
     },
     {
@@ -1560,7 +1580,7 @@
     },
     {
       "path": "shared/domain/panel.ts",
-      "lines": 208,
+      "lines": 210,
       "reachable": true
     },
     {
@@ -1594,6 +1614,11 @@
       "reachable": true
     },
     {
+      "path": "shared/utils/alert-condition.ts",
+      "lines": 30,
+      "reachable": true
+    },
+    {
       "path": "shared/utils/clone.ts",
       "lines": 3,
       "reachable": true
@@ -1611,6 +1636,11 @@
     {
       "path": "shared/utils/dashboard-variables.ts",
       "lines": 67,
+      "reachable": true
+    },
+    {
+      "path": "shared/utils/data-freshness.ts",
+      "lines": 176,
       "reachable": true
     },
     {

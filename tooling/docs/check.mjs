@@ -58,6 +58,7 @@ const examples = {
   'dashboard': dashboardSchema,
   'query': querySchema,
   'alert-rule': alertRuleSchema,
+  'no-data-alert': alertRuleSchema,
   'permissions': userPermissionsSchema
 }
 

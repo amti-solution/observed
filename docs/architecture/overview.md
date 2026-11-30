@@ -91,3 +91,9 @@ The dashboard snapshot composable presents PNG/SVG actions to permitted readers.
 ## Optional daily file logging
 
 `server/bootstrap/logging` composes the process logger from runtime environment values, independently of database readiness. `DailyFileLogger` is a filesystem adapter for the domain `ApplicationLogger` port. Nitro hooks record requests and runtime errors; application services receive the logger through the existing composition root for source-query and alert events. No request bodies, query text, headers, SQL parameters, or raw Error messages are serialized. The writer appends JSON lines, rotates by application calendar date, applies owned-file retention, bounds its queue, and contains filesystem failures. The scheduler's shutdown lifecycle drains logging after service shutdown. Logging is off by default; see [operations logging](../operations/logging.md).
+
+## Data availability
+
+Shared pure freshness functions inspect numeric readings and original sample timestamps; the panel badge only presents these results and advances its clock. It does not start hidden metric queries. Multiple panel queries use the least fresh result, while historical/error/incomplete contexts have explicit non-live states. Panel settings remain part of native dashboard configuration and snapshots.
+
+AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and permissions. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.

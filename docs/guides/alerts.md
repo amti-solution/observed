@@ -101,3 +101,29 @@ A recovery follows an earlier firing transition when the condition becomes norma
 Any user permitted to view the rule can receive its in-app firing/recovery events automatically. A dashboard permission alone does not grant alert access. Email recipients are configured separately and do not need an Observed account. Select one SMTP account and add up to 50 unique addresses; choose **In-app only** to omit email.
 
 For a delivery test, use a dedicated test rule, controlled test readings, and an approved recipient. Preview first, then test a firing and a return to normal. See [email configuration](../configuration/email.md) and the [complete example](examples.md#test-an-alert-with-controlled-readings).
+
+## Alert when readings stop arriving
+
+Choose **Alert type → No data** to monitor missing or stale readings instead of a numeric threshold.
+
+1. Select the source and a query for one sensor or one clearly defined stream.
+2. Use time-range macros in the query: `v.timeRangeStart` (and preferably `v.timeRangeStop`) in Flux, or `$timeFilter` in InfluxQL. The query builder uses these conventions. Fixed time windows cannot reliably follow the configured duration and are rejected for this alert type.
+3. Set **No data for (seconds)**, between 30 seconds and 30 days. For example, `300` means five minutes.
+4. Optionally select a **Timestamp field** and **Reading field**. Auto recognizes `_time`, `time`, or `timestamp`, and numeric readings. Return original sample times with `Z` or an explicit offset.
+5. Preview the condition, choose the evaluation interval, and save. Use a zero pending period to fire on the first check confirming the configured absence.
+
+Each check queries the configured duration ending at the current server time. No readings, null-only readings, or a latest valid sample at least that old meets the condition. A fresh valid sample clears it. An additional pending period delays firing further. Checks run on the evaluation schedule, so notification time can be later than the exact duration boundary.
+
+Example Flux query, with the bucket and field adjusted to your source:
+
+```flux
+from(bucket: v.defaultBucket)
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "readings" and r._field == "value")
+  |> filter(fn: (r) => r.device == "sensor-a")
+  |> last()
+```
+
+Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query is healthy when any selected reading is recent; create separate rules for individual sensors when each must be monitored.
+
+Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same permissions, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.
