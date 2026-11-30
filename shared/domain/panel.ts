@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { name, queryText } from './common'
 import { languages } from './data-source'
 import { panelImageSourceSchema } from './panel-image'
-import { freshnessOptionsSchema } from './data-freshness'
 import { valueMappingsSchema } from './value-mapping'
 
 export const visualizations = [
@@ -44,7 +43,6 @@ export const fieldAppearanceSchema = z
 
 export const panelOptionsSchema = z
   .object({
-    freshness: freshnessOptionsSchema.optional(),
     valueMappings: valueMappingsSchema.optional(),
     unit: z.string().trim().max(80).default('none'),
     decimals: z.number().int().min(0).max(8).default(2),

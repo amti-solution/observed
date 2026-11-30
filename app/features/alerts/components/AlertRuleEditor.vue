@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { durationLabel } from '#shared/utils/data-freshness'
+import { durationLabel } from '#shared/utils/data-availability'
 import { defaultPanelOptions } from '#shared/domain/panel'
 
 const {

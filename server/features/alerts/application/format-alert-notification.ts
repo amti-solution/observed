@@ -1,4 +1,4 @@
-import { durationLabel } from '#shared/utils/data-freshness'
+import { durationLabel } from '#shared/utils/data-availability'
 import { renderAlertEmail } from './alert-email-template'
 import { product } from '#shared/config/product'
 import type { AlertEvaluation, AlertRuleInput } from '#shared/domain/alert-rule'

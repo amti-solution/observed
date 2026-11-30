@@ -1,15 +1,7 @@
-import { DashboardJsonImporter } from '~~/server/features/dashboards/infrastructure/dashboard-json-importer'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import {
-  dataFreshness,
-  advanceDataFreshness,
-  latestReading,
-  durationLabel
-} from '#shared/utils/data-freshness'
-import { freshnessDefaults, freshnessOptionsSchema } from '#shared/domain/data-freshness'
-import { panelSchema } from '#shared/domain/panel'
+import { latestReading, durationLabel } from '#shared/utils/data-availability'
 import { alertRuleSchema, alertPreviewSchema } from '#shared/domain/alert-rule'
 import {
   alertQuery,
@@ -54,33 +46,41 @@ const rule = alertRuleSchema.parse({
   noDataFor: 300
 })
 
-test('freshness boundaries age from sample time, include all query results and ignore null placeholders', () => {
-  for (const [age, state] of [
-    [0, 'live'],
-    [119, 'live'],
-    [120, 'delayed'],
-    [299, 'delayed'],
-    [300, 'offline'],
-    [400, 'offline']
-  ] as const) {
-    assert.equal(dataFreshness([result(age)], freshnessDefaults, now).status, state)
-  }
-
-  assert.equal(dataFreshness([result(10), result(150)], freshnessDefaults, now).status, 'delayed')
-  assert.equal(dataFreshness([result(10), result(null)], freshnessDefaults, now).status, 'offline')
-  assert.equal(dataFreshness([result(0, null)], freshnessDefaults, now).status, 'offline')
+test('availability reads the latest valid sample, supports zero/custom columns and ignores null placeholders', () => {
   const unsorted = result(200)
-  unsorted.rows.push(...result(20).rows, ...result(0, null).rows)
+  unsorted.rows.push(...result(20, 0).rows, ...result(0, null).rows)
   assert.equal(latestReading(unsorted, {}, now).latest, now - 20000)
+  assert.equal(
+    latestReading(
+      {
+        ...result(0),
+        rows: [
+          {
+            recorded: time,
+            reading: 0
+          }
+        ]
+      },
+      {
+        timestampField: 'recorded',
+        field: 'reading'
+      },
+      now
+    ).latest,
+    now
+  )
+  assert.deepEqual(latestReading(result(null), {}, now), {
+    latest: null,
+    invalid: false
+  })
+  assert.deepEqual(latestReading(result(0, null), {}, now), {
+    latest: null,
+    invalid: false
+  })
   assert.equal(durationLabel(300), '5m 0s')
-  const checked = dataFreshness([result(0)], freshnessDefaults, now)
-  assert.equal(advanceDataFreshness(checked, freshnessDefaults, now + 120000).status, 'delayed')
-  assert.equal(advanceDataFreshness(checked, freshnessDefaults, now + 300000).status, 'offline')
 })
 
-test('freshness never reports Live for unknown timestamps, future clocks or incomplete results', () => {
-  assert.equal(dataFreshness([], freshnessDefaults, now).status, 'unknown')
-
+test('invalid timestamps, metadata-only rows and future clocks cannot masquerade as healthy readings', () => {
   for (const row of [
     {
       _time: time,
@@ -98,83 +98,17 @@ test('freshness never reports Live for unknown timestamps, future clocks or inco
     ...result(-10).rows
   ]) {
     assert.equal(
-      dataFreshness(
-        [
-          {
-            ...result(0),
-            rows: [row]
-          }
-        ],
-        freshnessDefaults,
-        now
-      ).status,
-      'unknown'
-    )
-  }
-
-  assert.equal(
-    dataFreshness(
-      [
+      latestReading(
         {
           ...result(0),
-          truncated: true
-        }
-      ],
-      freshnessDefaults,
-      now
-    ).status,
-    'unknown'
-  )
-  assert.equal(
-    dataFreshness(
-      [
-        {
-          ...result(null),
-          timeRange: undefined
-        }
-      ],
-      freshnessDefaults,
-      now
-    ).status,
-    'unknown'
-  )
-  assert.equal(
-    dataFreshness(
-      [
-        {
-          ...result(null),
-          timeRange: {
-            from: new Date(now - 60000).toISOString(),
-            to: time
-          }
-        }
-      ],
-      freshnessDefaults,
-      now
-    ).status,
-    'unknown'
-  )
-  const custom = {
-    ...result(0),
-    rows: [
-      {
-        recorded: time,
-        reading: 0
-      }
-    ]
+          rows: [row]
+        },
+        {},
+        now
+      ).invalid,
+      true
+    )
   }
-  assert.equal(
-    dataFreshness(
-      [custom],
-      {
-        ...freshnessDefaults,
-        timestampField: 'recorded',
-        field: 'reading'
-      },
-      now
-    ).status,
-    'live'
-  )
 })
 
 test('availability alerts use a moving timeout window and keep query failure distinct from missing readings', () => {
@@ -249,14 +183,7 @@ test('availability alerts use a moving timeout window and keep query failure dis
   )
 })
 
-test('freshness and alert settings validate and survive native panel JSON round trips', () => {
-  assert.equal(
-    freshnessOptionsSchema.safeParse({
-      delayedAfter: 300,
-      offlineAfter: 300
-    }).success,
-    false
-  )
+test('no-data duration is required for saved rules and previews', () => {
   assert.equal(
     alertRuleSchema.safeParse({
       ...rule,
@@ -271,36 +198,13 @@ test('freshness and alert settings validate and survive native panel JSON round 
     }).success,
     false
   )
-  const panel = panelSchema.parse({
-    id: randomUUID(),
-    title: 'Reading',
-    type: 'stat',
-    span: 6,
-    dataSourceId: rule.dataSourceId,
-    query: rule.query,
-    options: {
-      freshness: {
-        ...freshnessDefaults,
-        delayedAfter: 45,
-        offlineAfter: 180
-      }
-    }
-  })
-  assert.deepEqual(
-    panelSchema.parse(JSON.parse(JSON.stringify(panel))).options?.freshness,
-    panel.options?.freshness
+  assert.equal(
+    alertPreviewSchema.safeParse({
+      ...rule,
+      noDataFor: 0
+    }).success,
+    false
   )
-  const imported = new DashboardJsonImporter().convert(
-    {
-      name: 'Availability',
-      description: '',
-      range: '1h',
-      refresh: 0,
-      panels: [panel]
-    },
-    null
-  )
-  assert.deepEqual(imported.dashboard.panels[0]?.options?.freshness, panel.options?.freshness)
 })
 
 test('availability emails and inbox present duration semantics for firing and recovery', () => {

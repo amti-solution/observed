@@ -21,7 +21,6 @@ async function fixture(browser, width = 1440) {
     field: ''
   }
   const at = Date.now()
-  let queries = 0
   let previewBody
   let savedRule
   await context.route('**/api/observe/**', (route) => {
@@ -46,8 +45,6 @@ async function fixture(browser, width = 1440) {
           }
         })
       }
-
-      queries++
 
       return route.fulfill({
         json: {
@@ -154,49 +151,62 @@ async function fixture(browser, width = 1440) {
     dashboard,
     at,
     errors,
-    queryCount: () => queries,
     preview: () => previewBody,
     saved: () => savedRule
   }
 }
 
 test(
-  'panel freshness ages without hidden queries and remains compact on desktop/mobile',
+  'dashboard panels retain their original headers on desktop and mobile',
   { timeout: 120000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
 
     try {
       for (const width of [1440, 390]) {
-        const {
-          context, page, dashboard, at, queryCount, errors
-        } = await fixture(browser, width)
-        await page.clock.install({ time: new Date(at) })
+        const { context, page, dashboard, errors } = await fixture(browser, width)
         await page.goto(baseUrl + '/dashboards/' + dashboard.id)
-        const badge = page.locator('[data-data-freshness]').first()
-        await badge.filter({ hasText: 'Live' }).waitFor()
-        const count = queryCount()
-        await page.clock.fastForward(61000)
-        await badge.filter({ hasText: 'Delayed' }).waitFor()
-        await page.clock.fastForward(60000)
-        await badge.filter({ hasText: 'Offline' }).waitFor()
-        assert.equal(queryCount(), count, 'Aging status must not run background queries')
+        await page.locator('[data-panel-snapshot]').first().waitFor()
+        assert.equal(await page.locator('[data-data-freshness]').count(), 0)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         await page.screenshot({
-          path: '/tmp/observed-data-freshness-' + width + '.png',
+          path: '/tmp/observed-restored-panel-' + width + '.png',
           fullPage: true
         })
-        await page.goto(
-          baseUrl
-          + '/dashboards/'
-          + dashboard.id
-          + '?'
-          + new URLSearchParams({
-            from: new Date(at - 3600000).toISOString(),
-            to: new Date(at).toISOString()
+        await page
+          .getByRole('button', {
+            name: 'Edit dashboard',
+            exact: true
           })
+          .click()
+        await page
+          .getByRole('button', {
+            name: 'Panel actions',
+            exact: true
+          })
+          .first()
+          .click()
+        await page
+          .getByRole('menuitem', {
+            name: 'Edit',
+            exact: true
+          })
+          .click()
+        const editor = page.getByRole('dialog', {
+          name: 'Edit panel',
+          exact: true
+        })
+        await editor.waitFor()
+        assert.equal(
+          await editor
+            .getByRole('heading', {
+              name: 'Data freshness',
+              exact: true
+            })
+            .count(),
+          0
         )
-        await page.locator('[data-data-freshness]').filter({ hasText: 'Historical' }).waitFor()
+        assert.equal(await editor.locator('[data-data-freshness]').count(), 0)
         assert.deepEqual(errors, [])
         await context.close()
       }
@@ -207,61 +217,15 @@ test(
 )
 
 test(
-  'freshness controls persist and the no-data alert editor previews and saves its duration',
+  'the no-data alert editor previews and saves its duration on desktop and mobile',
   { timeout: 120000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
     const {
-      context, page, dashboard, preview, saved, errors
+      context, page, preview, saved, errors
     } = await fixture(browser)
 
     try {
-      await page.goto(baseUrl + '/dashboards/' + dashboard.id)
-      await page
-        .getByRole('button', {
-          name: 'Edit dashboard',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('button', {
-          name: 'Panel actions',
-          exact: true
-        })
-        .first()
-        .click()
-      await page
-        .getByRole('menuitem', {
-          name: 'Edit',
-          exact: true
-        })
-        .click()
-      const editor = page.getByRole('dialog', {
-        name: 'Edit panel',
-        exact: true
-      })
-      await editor.getByLabel('Delayed after (seconds)', { exact: true }).fill('60')
-      await editor.getByLabel('Offline after (seconds)', { exact: true }).fill('240')
-      await editor
-        .getByRole('button', {
-          name: 'Apply panel',
-          exact: true
-        })
-        .click()
-      await editor.waitFor({ state: 'hidden' })
-      await page
-        .getByRole('button', {
-          name: 'Save dashboard',
-          exact: true
-        })
-        .click()
-      await page
-        .getByRole('button', {
-          name: 'Edit dashboard',
-          exact: true
-        })
-        .waitFor()
-      assert.equal(dashboard.panels[0].options.freshness.offlineAfter, 240)
       await page.goto(baseUrl + '/alerts?new=1')
       const alert = page.getByRole('dialog', {
         name: 'New alert rule',

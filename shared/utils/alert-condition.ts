@@ -1,5 +1,5 @@
 import type { AlertNotificationInput } from '../domain/notification'
-import { durationLabel } from './data-freshness'
+import { durationLabel } from './data-availability'
 
 const operators = {
   gt: '>',

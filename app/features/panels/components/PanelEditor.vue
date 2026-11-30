@@ -72,18 +72,10 @@ const {
               class="surface flex flex-col p-space-lg"
               :class="panelUsesQueries(draft.type) ? 'h-placeholder' : 'min-h-none flex-fill'"
             >
-              <div class="mb-space-lg flex min-w-none items-center justify-between gap-space-sm">
+              <div class="mb-space-lg flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-highlighted">
                   {{ draft.title || 'New panel' }}
-                </h2>
-                <PanelFreshnessBadge
-                  v-if="panelUsesQueries(draft.type)"
-                  :results="results"
-                  :options="options.freshness"
-                  :loading="loading"
-                  :historical="Boolean(to)"
-                />
-                <span
+                </h2><span
                   v-if="loading"
                   class="flex items-center gap-space-sm text-xs text-muted"
                 ><UIcon

@@ -1,6 +1,6 @@
 import type { AlertRuleInput, AlertEvaluation } from '#shared/domain/alert-rule'
 import type { QueryResponse, QueryRequest } from '#shared/domain/query'
-import { latestReading } from '#shared/utils/data-freshness'
+import { latestReading } from '#shared/utils/data-availability'
 import { WorkspaceError } from '~~/server/domain/workspace-error'
 import { evaluateThreshold } from './evaluate-threshold'
 
