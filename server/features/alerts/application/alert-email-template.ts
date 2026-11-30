@@ -40,6 +40,8 @@ export interface AlertEmailView {
   status: keyof typeof theme.status
   title: string
   description: string
+  valueLabel?: string
+  conditionLabel?: string
   value: string
   threshold: string
   source: string
@@ -84,7 +86,7 @@ export function renderAlertEmail(view: AlertEmailView): string {
   const delivery = view.recipient
     ? `Sent to ${view.recipient} by ${view.brand}.`
     : `Sent by ${view.brand}.`
-  const preheader = `${view.example ? 'Example · ' : ''}${view.status}: ${view.title}. Current value: ${view.value}. Threshold: ${view.threshold}.`
+  const preheader = `${view.example ? 'Example · ' : ''}${view.status}: ${view.title}. ${view.valueLabel ?? 'Current value'}: ${view.value}. ${view.conditionLabel ?? 'Threshold'}: ${view.threshold}.`
 
   return `<!doctype html>
 <html lang="en">
@@ -112,8 +114,8 @@ export function renderAlertEmail(view: AlertEmailView): string {
           <p style="margin:0 0 ${theme.spacing.lg}px;${text}color:${theme.muted};">${escapeHtml(view.description)}</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" data-email-section="metrics" style="width:100%;max-width:${theme.metricsMaxWidth}px;table-layout:fixed;border-collapse:collapse;">
             <tr>
-              <td width="50%" style="vertical-align:top;padding:0 ${theme.spacing.sm}px ${theme.spacing.lg}px 0;">${metric('Current value', view.value)}</td>
-              <td width="50%" style="vertical-align:top;padding:0 0 ${theme.spacing.lg}px ${theme.spacing.sm}px;">${metric('Threshold', view.threshold)}</td>
+              <td width="50%" style="vertical-align:top;padding:0 ${theme.spacing.sm}px ${theme.spacing.lg}px 0;">${metric(view.valueLabel ?? 'Current value', view.value)}</td>
+              <td width="50%" style="vertical-align:top;padding:0 0 ${theme.spacing.lg}px ${theme.spacing.sm}px;">${metric(view.conditionLabel ?? 'Threshold', view.threshold)}</td>
             </tr>
           </table>
           <table width="100%" cellpadding="0" cellspacing="0" aria-label="Alert details" style="table-layout:fixed;border-collapse:collapse;">${rows}</table>

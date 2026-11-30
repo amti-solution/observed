@@ -1,3 +1,4 @@
+import { notificationCondition } from '#shared/utils/alert-condition'
 import { canAccessModule, canAccessResource } from '#shared/domain/permissions'
 import type { AuthUser } from '#shared/domain/auth'
 import type { NotificationSnapshot } from '#shared/domain/notification'
@@ -64,14 +65,7 @@ export default defineNuxtPlugin((app) => {
 
           const notice = toast.add({
             title: `${item.state === 'firing' ? 'Firing' : 'Recovered'} · ${item.alertName}`,
-            description: `${item.sourceName} · Current value ${item.value ?? '—'} · Threshold ${
-              {
-                gt: '>',
-                gte: '≥',
-                lt: '<',
-                lte: '≤'
-              }[item.operator]
-            } ${item.threshold}`,
+            description: `${item.sourceName} · ${notificationCondition(item).valueLabel} ${notificationCondition(item).value} · ${notificationCondition(item).conditionLabel} ${notificationCondition(item).condition}`,
             color: item.state === 'recovered' ? 'success' : 'error',
             actions: canAccessResource(user.value, 'alerts', item.alertRuleId)
               ? [

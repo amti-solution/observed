@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '#shared/utils/data-freshness'
 import { formatDateTime } from '~/core/utils/date-time'
 
 import type { TableColumn } from '@nuxt/ui'
@@ -120,7 +121,7 @@ useDataSourceRequirement(canWrite)
     compact
     icon="i-lucide-bell"
     title="Alerts"
-    description="Monitor sensor thresholds with in-app alerts and optional email notifications."
+    description="Monitor readings and data availability with in-app alerts and optional email notifications."
   >
     <template #actions>
       <UButton
@@ -156,7 +157,7 @@ useDataSourceRequirement(canWrite)
       v-else-if="!filtered.length && !loadError"
       variant="naked"
       :title="alerts.length ? 'No matching rules' : 'Create your first alert'"
-      :description="alerts.length ? 'Try a different search or filter.' : 'Monitor sensor thresholds and receive notifications.'"
+      :description="alerts.length ? 'Try a different search or filter.' : 'Monitor readings and missing data.'"
       :actions="alerts.length || !canWrite ? [] : [{ label: 'Create alert rule', icon: 'i-lucide-plus', size: 'sm', disabled: !sources.length, onClick: () => edit() }]"
       icon="i-lucide-bell-ring"
       size="sm"
@@ -192,8 +193,13 @@ useDataSourceRequirement(canWrite)
         </template>
         <template #condition-cell="{ row }">
           <p class="text-sm text-highlighted">
-            {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
-            {{ row.original.threshold.toLocaleString('en') }}
+            <template v-if="row.original.condition === 'no_data'">
+              No data for {{ durationLabel(row.original.noDataFor!) }}
+            </template>
+            <template v-else>
+              {{ reducerLabels[row.original.reducer] }} {{ operatorSymbols[row.original.operator] }}
+              {{ row.original.threshold.toLocaleString('en') }}
+            </template>
           </p>
           <p class="mt-space-xs text-xs text-muted">
             Every {{ duration(row.original.interval) }} ·
@@ -226,7 +232,7 @@ useDataSourceRequirement(canWrite)
             <div class="flex items-center gap-space-sm">
               <span
                 class="text-sm font-medium tabular-nums text-highlighted"
-              >{{ row.original.evaluation.value === null ? '—' : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
+              >{{ row.original.evaluation.value === null ? '—' : row.original.condition === 'no_data' ? durationLabel(row.original.evaluation.value) : row.original.evaluation.value.toLocaleString('en', { maximumSignificantDigits: 4 }) }}</span>
               <UTooltip
                 v-if="row.original.evaluation.message || row.original.evaluation.deliveryError"
                 :text="row.original.evaluation.message || row.original.evaluation.deliveryError"

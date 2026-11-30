@@ -9,7 +9,7 @@ function createAlertRules() {
   const { canCreateAlert: canWrite, canEditAlert, canDeleteAlert } = useAccessPermissions()
   usePageSeo(
     'Alerts',
-    'Configure sensor threshold rules with automatic in-app alerts and optional email notifications in Observed.'
+    'Monitor readings and data availability with automatic in-app alerts and optional email notifications in Observed.'
   )
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
   const { data: sources, status: sourcesStatus, error: sourcesError } = useDataSources()
@@ -74,6 +74,9 @@ function createAlertRules() {
   function defaults(): AlertRuleInput {
     return {
       name: '',
+      condition: 'threshold',
+      noDataFor: 300,
+      timestampField: '',
       dataSourceId: '',
       query: '',
       range: '15m',
@@ -153,7 +156,7 @@ function createAlertRules() {
       await refresh()
       toast.add({
         title: 'Alert rule saved',
-        description: 'Threshold and notification settings have been saved.',
+        description: 'Condition and notification settings have been saved.',
         color: 'success'
       })
     })
@@ -291,6 +294,9 @@ function createAlertRules() {
 
   watch(
     () => [
+      form.condition,
+      form.noDataFor,
+      form.timestampField,
       form.query,
       form.field,
       form.threshold,

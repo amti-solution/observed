@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '#shared/utils/data-freshness'
 import { defaultPanelOptions } from '#shared/domain/panel'
 
 const {
@@ -18,6 +19,23 @@ const {
   ranges
 } = useAlertRules()
 const previewOptions = defaultPanelOptions()
+const previewLabel = computed(() => {
+  const value = preview.value
+
+  if (!value) {
+    return ''
+  }
+
+  if (form.condition === 'no_data') {
+    return (
+      value.state
+      + ' · '
+      + (value.value === null ? 'No readings' : 'Data age ' + durationLabel(value.value))
+    )
+  }
+
+  return value.state + (value.value !== null ? ' · ' + value.value : '')
+})
 const previewResults = computed(() =>
   preview.value?.queryResult ? [preview.value.queryResult] : []
 )
@@ -51,7 +69,7 @@ useNotice(() =>
     v-model:open="open"
     fullscreen
     :title="editing ? 'Edit alert rule' : 'New alert rule'"
-    description="Query sensor measurements and preview a threshold. In-app alerts are automatic; Email is optional."
+    description="Query sensor measurements and preview an alert condition. In-app alerts are automatic; Email is optional."
     :close="false"
     :dismissible="!busy"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'panel-editor-body' }"
@@ -98,7 +116,7 @@ useNotice(() =>
                   </h2>
                   <UBadge
                     v-if="preview"
-                    :label="preview.state + (preview.value !== null ? ' · ' + preview.value : '')"
+                    :label="previewLabel"
                     :color="previewColor"
                     variant="subtle"
                   />
@@ -111,6 +129,13 @@ useNotice(() =>
                   <USkeleton
                     v-if="previewLoading"
                     class="h-full w-full"
+                  />
+                  <UEmpty
+                    v-else-if="preview && form.condition === 'no_data' && !preview.queryResult.rows.length"
+                    size="sm"
+                    title="No readings"
+                    description="No readings were returned during the check window."
+                    class="h-full"
                   />
                   <QueryVisualization
                     v-else
@@ -140,6 +165,7 @@ useNotice(() =>
                     />
                   </UFormField>
                   <UFormField
+                    v-if="form.condition !== 'no_data'"
                     name="range"
                     label="Query time range"
                     class="w-full sm:w-auto"
@@ -177,51 +203,110 @@ useNotice(() =>
                 </UFormField>
               </ContentPanel>
               <ContentPanel title="Alert condition">
-                <div class="grid gap-space-md p-space-lg sm:grid-cols-pair xl:grid-cols-quartet">
+                <div class="space-y-space-md p-space-lg">
                   <UFormField
-                    name="field"
-                    label="Numeric field"
-                  >
-                    <UInput
-                      v-model="form.field"
-                      placeholder="Auto"
-                      class="w-full"
-                    />
-                  </UFormField>
-                  <UFormField
-                    name="reducer"
-                    label="Reduce"
+                    label="Alert type"
+                    name="condition"
                   >
                     <USelect
-                      v-model="form.reducer"
-                      placeholder="Select a calculation"
-                      :items="['last', 'mean', 'min', 'max']"
-                      class="w-full"
+                      v-model="form.condition"
+                      :items="[{ label: 'Threshold', value: 'threshold' }, { label: 'No data', value: 'no_data' }]"
+                      placeholder="Select an alert type"
+                      class="w-full sm:w-field"
                     />
                   </UFormField>
-                  <UFormField
-                    name="operator"
-                    label="Condition"
+                  <div
+                    v-if="form.condition === 'no_data'"
+                    class="grid gap-space-md sm:grid-cols-pair"
                   >
-                    <USelect
-                      v-model="form.operator"
-                      placeholder="Select a condition"
-                      :items="operators"
-                      class="w-full"
-                    />
-                  </UFormField>
-                  <UFormField
-                    name="threshold"
-                    label="Threshold"
+                    <UFormField
+                      label="No data for (seconds)"
+                      name="noDataFor"
+                      required
+                    >
+                      <UInput
+                        v-model.number="form.noDataFor"
+                        type="number"
+                        :min="30"
+                        :max="2592000"
+                        placeholder="300"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <UFormField
+                      label="Timestamp field"
+                      name="timestampField"
+                    >
+                      <UInput
+                        v-model="form.timestampField"
+                        placeholder="Auto: _time, time, timestamp"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <UFormField
+                      label="Reading field"
+                      name="field"
+                    >
+                      <UInput
+                        v-model="form.field"
+                        placeholder="Auto: numeric values"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <p class="self-end text-xs text-muted">
+                      Use time macros and original sample timestamps. Query errors do not count as
+                      missing data.
+                    </p>
+                  </div>
+                  <div
+                    v-else
+                    class="grid gap-space-md sm:grid-cols-pair xl:grid-cols-quartet"
                   >
-                    <UInput
-                      v-model.number="form.threshold"
-                      placeholder="e.g. 0.5"
-                      type="number"
-                      step="any"
-                      class="w-full"
-                    />
-                  </UFormField>
+                    <UFormField
+                      name="field"
+                      label="Numeric field"
+                    >
+                      <UInput
+                        v-model="form.field"
+                        placeholder="Auto"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <UFormField
+                      name="reducer"
+                      label="Reduce"
+                    >
+                      <USelect
+                        v-model="form.reducer"
+                        placeholder="Select a calculation"
+                        :items="['last', 'mean', 'min', 'max']"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <UFormField
+                      name="operator"
+                      label="Condition"
+                    >
+                      <USelect
+                        v-model="form.operator"
+                        placeholder="Select a condition"
+                        :items="operators"
+                        class="w-full"
+                      />
+                    </UFormField>
+                    <UFormField
+                      name="threshold"
+                      label="Threshold"
+                    >
+                      <UInput
+                        v-model.number="form.threshold"
+                        placeholder="e.g. 0.5"
+                        type="number"
+                        step="any"
+                        class="w-full"
+                      />
+                    </UFormField>
+                  </div>
                 </div>
               </ContentPanel>
               <p class="text-xs text-muted">

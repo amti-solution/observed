@@ -6,6 +6,9 @@ import type { QueryResponse } from './query'
 
 const alertRuleFields = querySchema.extend({
   name,
+  condition: z.enum(['threshold', 'no_data']).optional(),
+  noDataFor: z.number().int().min(30).max(2592000).optional(),
+  timestampField: z.string().trim().max(200).optional(),
   summary: z.string().max(1000).optional(),
   severity: z.enum(['critical', 'warning', 'info']).optional(),
   folder: z.string().max(120).optional(),
@@ -27,6 +30,14 @@ const alertRuleFields = querySchema.extend({
 })
 
 export const alertRuleSchema = alertRuleFields.superRefine((value, context) => {
+  if (value.condition === 'no_data' && !value.noDataFor) {
+    context.addIssue({
+      code: 'custom',
+      path: ['noDataFor'],
+      message: 'Set the duration without data.'
+    })
+  }
+
   if (value.emailRecipients.length && !value.smtpAccountId) {
     context.addIssue({
       code: 'custom',
@@ -44,12 +55,22 @@ export const alertRuleSchema = alertRuleFields.superRefine((value, context) => {
   }
 })
 
-export const alertPreviewSchema = alertRuleFields.omit({
-  name: true,
-  enabled: true,
-  emailRecipients: true,
-  smtpAccountId: true
-})
+export const alertPreviewSchema = alertRuleFields
+  .omit({
+    name: true,
+    enabled: true,
+    emailRecipients: true,
+    smtpAccountId: true
+  })
+  .superRefine((value, context) => {
+    if (value.condition === 'no_data' && !value.noDataFor) {
+      context.addIssue({
+        code: 'custom',
+        path: ['noDataFor'],
+        message: 'Set the duration without data.'
+      })
+    }
+  })
 
 export type AlertRuleInput = z.infer<typeof alertRuleSchema>
 
@@ -60,6 +81,8 @@ export type AlertEvaluation = {
   value: number | null
   time: string
   message?: string
+  lastSeen?: string | null
+  condition?: 'threshold' | 'no_data'
   deliveryError?: string
 }
 

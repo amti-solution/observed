@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from '#shared/utils/data-freshness'
 import { formatDateTime } from '~/core/utils/date-time'
 
 const { historyOpen, editing } = useAlertRules()
@@ -26,7 +27,7 @@ const { historyOpen, editing } = useAlertRules()
             v-if="evaluation.value !== null"
             class="mt-space-xs text-sm text-highlighted"
           >
-            Value {{ evaluation.value.toLocaleString('en') }}
+            {{ evaluation.condition === 'no_data' ? 'Data age ' + durationLabel(evaluation.value) : 'Value ' + evaluation.value.toLocaleString('en') }}
           </p><p
             v-if="evaluation.message || evaluation.deliveryError"
             class="mt-space-xs text-xs text-error"

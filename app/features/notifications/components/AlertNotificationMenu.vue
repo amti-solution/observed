@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notificationCondition } from '#shared/utils/alert-condition'
 import { useIntersectionObserver } from '@vueuse/core'
 import { formatDateTime } from '~/core/utils/date-time'
 
@@ -31,14 +32,6 @@ useIntersectionObserver(
   },
   { root: scrollArea }
 )
-const operators = {
-  gt: '>',
-  gte: '≥',
-  lt: '<',
-  lte: '≤'
-}
-const number = (value: number | null) =>
-  value === null ? '—' : new Intl.NumberFormat('en', { maximumSignificantDigits: 6 }).format(value)
 </script>
 
 <template>
@@ -127,8 +120,10 @@ const number = (value: number | null) =>
                 <p
                   class="flex flex-wrap gap-x-space-sm gap-y-space-xxs text-xs text-default tabular-nums"
                 >
-                  <span>Current value {{ number(item.value) }}</span>
-                  <span>· Threshold {{ operators[item.operator] }} {{ number(item.threshold) }}</span>
+                  <span>{{ notificationCondition(item).valueLabel }}
+                    {{ notificationCondition(item).value }}</span>
+                  <span>· {{ notificationCondition(item).conditionLabel }}
+                    {{ notificationCondition(item).condition }}</span>
                 </p>
                 <p
                   v-if="item.summary"

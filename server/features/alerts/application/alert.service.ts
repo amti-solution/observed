@@ -10,7 +10,7 @@ import type {
 
 import type { DataSourceAccess, EmailAccess, Clock } from '~~/server/domain/ports'
 import type { ResourceStore, AlertPersistence } from '~~/server/domain/resource-repository'
-import { evaluateThreshold } from '~~/server/features/alerts/application/evaluate-threshold'
+import { alertQuery, evaluateAlertCondition } from './evaluate-data-availability'
 import { deliverAlertEmails } from './alert-email-delivery'
 
 export class AlertService {
@@ -28,6 +28,7 @@ export class AlertService {
   }
 
   async saveAlert(input: AlertRuleInput, id?: string, creatorId?: string) {
+    alertQuery(input, this.clock.now().toISOString())
     await this.dataSources.validateSources([input.dataSourceId])
 
     if (
@@ -46,16 +47,21 @@ export class AlertService {
 
     const result = await this.repository.withLock('alert:' + id, async () => {
       const previous = await this.repository.get('alertRules', id)
-      const changed = [
-        'query',
-        'dataSourceId',
-        'range',
-        'field',
-        'reducer',
-        'operator',
-        'threshold',
-        'pendingFor'
-      ].some(key => previous[key as keyof AlertRuleInput] !== input[key as keyof AlertRuleInput])
+      const changed =
+        [
+          'query',
+          'dataSourceId',
+          'range',
+          'field',
+          'reducer',
+          'operator',
+          'threshold',
+          'pendingFor'
+        ].some(key => previous[key as keyof AlertRuleInput] !== input[key as keyof AlertRuleInput])
+        || (previous.condition ?? 'threshold') !== (input.condition ?? 'threshold')
+        || (input.condition === 'no_data'
+          && (previous.noDataFor !== input.noDataFor
+            || (previous.timestampField ?? '') !== (input.timestampField ?? '')))
 
       return this.repository.update(
         'alertRules',
@@ -82,10 +88,11 @@ export class AlertService {
   async previewAlert(
     input: Omit<AlertRuleInput, 'name' | 'enabled' | 'emailRecipients' | 'smtpAccountId'>
   ): Promise<AlertRulePreview> {
-    const queryResult = await this.dataSources.query(input)
+    const time = this.clock.now().toISOString()
+    const queryResult = await this.dataSources.query(alertQuery(input, time))
 
     return {
-      ...evaluateThreshold(input, queryResult, this.clock.now().toISOString()),
+      ...evaluateAlertCondition(input, queryResult, time),
       queryResult
     }
   }
@@ -103,7 +110,11 @@ export class AlertService {
       const time = this.clock.now().toISOString()
 
       try {
-        evaluation = evaluateThreshold(rule, await this.dataSources.query(rule), time)
+        evaluation = evaluateAlertCondition(
+          rule,
+          await this.dataSources.query(alertQuery(rule, time)),
+          time
+        )
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Query failed'
         evaluation = {
@@ -146,8 +157,10 @@ export class AlertService {
             sourceName: source?.name ?? rule.dataSourceId,
             state: firing ? 'firing' : 'recovered',
             value: evaluation.value,
-            threshold: rule.threshold,
-            operator: rule.operator,
+            threshold: rule.condition === 'no_data' ? rule.noDataFor! : rule.threshold,
+            operator: rule.condition === 'no_data' ? 'gte' : rule.operator,
+            condition: rule.condition,
+            lastSeen: evaluation.lastSeen,
             severity: rule.severity,
             summary: rule.summary,
             occurredAt: evaluation.time
@@ -196,7 +209,9 @@ export class AlertService {
           sourceId: rule.dataSourceId,
           state: evaluation.state,
           value: evaluation.value,
-          threshold: rule.threshold,
+          threshold: rule.condition === 'no_data' ? rule.noDataFor : rule.threshold,
+          condition: rule.condition ?? 'threshold',
+          lastSeen: evaluation.lastSeen,
           scheduled,
           deliveryFailed: Boolean(evaluation.deliveryError),
           deliveredRecipients: notifiedRecipients.length

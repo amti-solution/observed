@@ -1,3 +1,4 @@
+import { durationLabel } from '#shared/utils/data-freshness'
 import { renderAlertEmail } from './alert-email-template'
 import { product } from '#shared/config/product'
 import type { AlertEvaluation, AlertRuleInput } from '#shared/domain/alert-rule'
@@ -14,8 +15,11 @@ const singleLine = (value: string) => value.replace(/\s+/g, ' ').trim()
 
 /** Multipart email content. User-controlled values are never inserted as raw HTML or headers. */
 export function formatAlertNotification(
-  rule: Pick<AlertRuleInput, 'name' | 'summary' | 'severity' | 'operator' | 'threshold'>,
-  evaluation: Pick<AlertEvaluation, 'state' | 'value' | 'time'>,
+  rule: Pick<
+    AlertRuleInput,
+    'name' | 'summary' | 'severity' | 'operator' | 'threshold' | 'condition' | 'noDataFor'
+  >,
+  evaluation: Pick<AlertEvaluation, 'state' | 'value' | 'time' | 'lastSeen'>,
   sourceName: string,
   options: {
     example?: boolean
@@ -27,25 +31,42 @@ export function formatAlertNotification(
   const status = firing ? 'Firing' : 'Recovered'
   const title = singleLine(rule.name)
   const description = firing ? 'The alert condition is active.' : 'The alert condition has cleared.'
-  const value = evaluation.value === null ? '—' : numbers.format(evaluation.value)
-  const threshold = `${operators[rule.operator]} ${numbers.format(rule.threshold)}`
+  const noData = rule.condition === 'no_data'
+  const valueLabel = noData ? 'Data age' : 'Current value'
+  const conditionLabel = noData ? 'No data for' : 'Threshold'
+  const value = noData
+    ? evaluation.value === null
+      ? 'No readings'
+      : durationLabel(evaluation.value)
+    : evaluation.value === null
+      ? '—'
+      : numbers.format(evaluation.value)
+  const threshold = noData
+    ? durationLabel(rule.noDataFor!)
+    : `${operators[rule.operator]} ${numbers.format(rule.threshold)}`
   const source = singleLine(sourceName)
   const timeZone = options.timeZone ?? 'UTC'
-  const date = new Date(evaluation.time)
-  const day = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  }).format(date)
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
-  }).format(date)
-  const eventTime = `${day}, ${time} ${timeZone}`
+
+  function formatInstant(instant: string) {
+    const date = new Date(instant)
+    const day = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(date)
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).format(date)
+
+    return `${day}, ${time} ${timeZone}`
+  }
+
+  const eventTime = formatInstant(evaluation.time)
   const severity = rule.severity
     ? rule.severity[0]!.toUpperCase() + rule.severity.slice(1)
     : undefined
@@ -53,8 +74,18 @@ export function formatAlertNotification(
   const rows = [
     ['Alert', title],
     ['Data source', source],
-    ['Current value', value],
-    ['Threshold', threshold],
+    [valueLabel, value],
+    [conditionLabel, threshold],
+    ...(noData
+      ? [
+          [
+            'Last reading',
+            evaluation.lastSeen
+              ? formatInstant(evaluation.lastSeen)
+              : 'No readings in the check window'
+          ]
+        ]
+      : []),
     ['Event time', eventTime],
     ...(severity ? [['Severity', severity]] : [])
   ]
@@ -84,6 +115,8 @@ export function formatAlertNotification(
       title,
       description,
       value,
+      valueLabel,
+      conditionLabel,
       threshold,
       source,
       eventTime,

@@ -19,6 +19,7 @@ test(
     assert.ok(new URL(connection).pathname.endsWith('_test'))
     const browser = await chromium.launch(launchOptions)
     let reading = 0.28
+    let missingReadings = false
     const messages = []
     const smtp = new SMTPServer({
       disabledCommands: ['STARTTLS'],
@@ -51,6 +52,15 @@ test(
       request.resume()
       request.on('end', () => {
         response.writeHead(200, { 'Content-Type': 'text/csv' })
+
+        if (missingReadings) {
+          response.end(
+            '#datatype,string,long,dateTime:RFC3339,double\n,result,table,_time,_value\n'
+          )
+
+          return
+        }
+
         response.end(
           '#datatype,string,long,dateTime:RFC3339,double\n,result,table,_time,_value\n,,0,'
           + new Date().toISOString()
@@ -602,6 +612,51 @@ test(
       }
 
       cleanup.push('alert-rules/' + rule.id)
+      const availability = await api('alert-rules', 'POST', {
+        ...rule,
+        name: 'Data availability ' + randomUUID().slice(0, 8),
+        query:
+          'from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> last()',
+        condition: 'no_data',
+        noDataFor: 300,
+        pendingFor: 0,
+        enabled: false
+      })
+      cleanup.push('alert-rules/' + availability.id)
+      missingReadings = true
+      const availabilityPreview = await api('alert-rules/preview', 'POST', availability)
+      assert.equal(availabilityPreview.state, 'firing')
+      assert.equal(
+        Date.parse(availabilityPreview.queryResult.timeRange.to)
+        - Date.parse(availabilityPreview.queryResult.timeRange.from),
+        300000
+      )
+      assert.equal(messages.length, 4, 'Availability preview must not deliver')
+      await api('alert-rules/' + availability.id, 'PUT', {
+        ...availability,
+        enabled: true
+      })
+      await api('alert-rules/' + availability.id + '/evaluate', 'POST')
+      await api('alert-rules/' + availability.id + '/evaluate', 'POST')
+      assert.equal(messages.length, 6, 'No-data firing is deduplicated per recipient')
+      missingReadings = false
+      await api('alert-rules/' + availability.id + '/evaluate', 'POST')
+      assert.equal(messages.length, 8)
+      const availabilityEvents = (await api('notifications')).items.filter(
+        item => item.alertRuleId === availability.id
+      )
+      assert.deepEqual(
+        availabilityEvents.map(item => item.state),
+        ['recovered', 'firing']
+      )
+      assert.ok(
+        availabilityEvents.every(item => item.condition === 'no_data' && item.threshold === 300)
+      )
+      assert.ok(availabilityEvents[0].lastSeen)
+      const persistedAvailability = await api('alert-rules/' + availability.id)
+      assert.equal(persistedAvailability.noDataFor, 300)
+      assert.equal(persistedAvailability.evaluation.condition, 'no_data')
+      assert.ok(messages.slice(4).every(message => message.body.includes('No data for')))
       await page.reload()
       await page.getByText(alertName, { exact: true }).waitFor()
       const alertRow = page.getByRole('row').filter({ hasText: alertName })

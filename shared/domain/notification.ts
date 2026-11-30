@@ -7,6 +7,8 @@ export type AlertNotificationInput = {
   sourceName: string
   state: 'firing' | 'recovered'
   value: number | null
+  condition?: 'threshold' | 'no_data'
+  lastSeen?: string | null
   threshold: number
   operator: AlertRuleInput['operator']
   severity?: AlertRuleInput['severity']
