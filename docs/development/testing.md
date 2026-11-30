@@ -128,7 +128,7 @@ Requires Docker and Compose. The test builds the current image and creates uniqu
 
 The unit suite builds and extracts a client archive, verifies that its image is pinned, rejects invalid image names and archive replacement, and checks that source/build files and local secrets are absent. Container-mode tests run the bundled Compose file and inline database initialization, so published-image installation is verified without a source checkout. `bun run release:docker NAMESPACE/observed:VERSION OUTPUT.tar.gz` only creates a local archive; it never logs in or pushes an image.
 
-Docker Hub publication itself requires configured GitHub Actions variables/secrets and a release tag. Local Docker testing verifies the host architecture; the publish workflow builds AMD64 and ARM64 images through Buildx/QEMU. Do not report registry publication or remote CI success without observing a completed run.
+Docker Hub publication itself requires configured GitHub Actions variables/secrets and a release tag. Local Docker testing verifies the host architecture; the publish workflow builds AMD64 and ARM64 images on separate native GitHub runners through Buildx. Per-architecture version tags are combined into the release manifest only after both jobs succeed; stable latest is promoted afterward. Do not report registry publication or remote CI success without observing a completed run.
 
 ## Release output checks
 
