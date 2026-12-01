@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { product } from './shared/config/product'
+
+const imageLicense = readFileSync(
+  new URL('./node_modules/html-to-image/LICENSE', import.meta.url),
+  'utf8'
+)
+const imageLicenseComment = `/*! html-to-image\n${imageLicense.replaceAll('*/', '* /').trim()}\n*/\n`
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -110,6 +117,26 @@ export default defineNuxtConfig({
     sourceMap: false
   },
   vite: {
+    plugins: [
+      {
+        name: 'preserve-image-export-license',
+        augmentChunkHash(chunk) {
+          if (chunk.moduleIds.some(id => id.includes('/html-to-image/'))) {
+            return imageLicenseComment
+          }
+        },
+        generateBundle(_options, bundle) {
+          for (const chunk of Object.values(bundle)) {
+            if (
+              chunk.type === 'chunk'
+              && chunk.moduleIds.some(id => id.includes('/html-to-image/'))
+            ) {
+              chunk.code = imageLicenseComment + chunk.code
+            }
+          }
+        }
+      }
+    ],
     optimizeDeps: { include: ['beautiful-mermaid > elkjs/lib/elk.bundled.js'] },
     build: {
       minify: true,

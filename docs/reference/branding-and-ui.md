@@ -10,7 +10,7 @@ Write documentation, UI text, notifications, examples, and code comments in Engl
 
 ## Copy conventions
 
-Use the shared product description for default page metadata, social metadata, and the web manifest. Keep the product name **Observed** and company identity **AMTI** distinct: Observed is the application; AMTI owns its identity and logo. Preserve the attribution in the Apache 2.0 NOTICE.
+Use the shared product description for default page metadata, social metadata, and the web manifest. Keep the product name **Observed** and company identity **AMTI** distinct: Observed is the application; AMTI owns its identity and logo. Keep the standard MIT LICENSE with AMTI copyright. Preserve required third-party attribution in bundled code without a separate product NOTICE file.
 
 | Concept | Preferred wording |
 | --- | --- |

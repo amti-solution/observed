@@ -245,7 +245,7 @@
     },
     {
       "path": "app/features/alerts/composables/useAlertRules.ts",
-      "lines": 405,
+      "lines": 402,
       "reachable": true
     },
     {
@@ -260,7 +260,7 @@
     },
     {
       "path": "app/features/auth/components/AuthIllustration.vue",
-      "lines": 202,
+      "lines": 256,
       "reachable": true
     },
     {
@@ -435,7 +435,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardEditor.ts",
-      "lines": 296,
+      "lines": 294,
       "reachable": true
     },
     {
@@ -450,7 +450,7 @@
     },
     {
       "path": "app/features/dashboards/composables/useDashboardLibrary.ts",
-      "lines": 217,
+      "lines": 214,
       "reachable": true
     },
     {
@@ -580,7 +580,7 @@
     },
     {
       "path": "app/features/overview/views/OverviewView.vue",
-      "lines": 308,
+      "lines": 305,
       "reachable": true
     },
     {
@@ -1515,7 +1515,7 @@
     },
     {
       "path": "shared/config/product.ts",
-      "lines": 18,
+      "lines": 17,
       "reachable": true
     },
     {

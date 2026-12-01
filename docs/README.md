@@ -87,4 +87,4 @@ Update the relevant guides, contracts, and examples whenever behavior changes. R
 
 ## License
 
-Observed is licensed under the [Apache License 2.0](../LICENSE). The [NOTICE](../NOTICE) retains the Observed identity and AMTI copyright attribution. Distributions include both files.
+Observed is licensed under the [MIT License](../LICENSE). The standard LICENSE retains AMTI copyright and is included in distributions. Third-party attribution remains in bundled code.

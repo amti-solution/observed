@@ -21,8 +21,7 @@ test('Docker client bundle pins the image and excludes application source and lo
       'observed/compose.yaml',
       'observed/.env.docker.example',
       'observed/README.md',
-      'observed/LICENSE',
-      'observed/NOTICE'
+      'observed/LICENSE'
     ]) {
       assert.ok(files.includes(required), required)
     }
@@ -37,14 +36,19 @@ test('Docker client bundle pins the image and excludes application source and lo
     )
     execFileSync('tar', ['-xzf', archive, '-C', directory])
     const root = join(directory, 'observed')
-    assert.match(readFileSync(join(root, 'LICENSE'), 'utf8'), /Apache License[\s\S]*Version 2\.0/)
-    assert.equal(readFileSync(join(root, 'NOTICE'), 'utf8'), readFileSync('NOTICE', 'utf8'))
+    assert.match(
+      readFileSync(join(root, 'LICENSE'), 'utf8'),
+      /MIT License[\s\S]*Copyright \(c\) 2026 AMTI/
+    )
+    assert.equal(readFileSync(join(root, 'LICENSE'), 'utf8'), readFileSync('LICENSE', 'utf8'))
+    assert.doesNotMatch(readFileSync(join(root, 'LICENSE'), 'utf8'), /Third-party component/)
+    assert.equal(existsSync(join(root, 'NOTICE')), false)
     assert.match(
       readFileSync(join(root, '.env.docker.example'), 'utf8'),
       /^OBSERVE_IMAGE=example\/observed:1\.2\.3$/m
     )
     assert.ok(!readFileSync(join(root, 'README.md'), 'utf8').includes('DOCKERHUB_NAMESPACE'))
-    assert.equal(files.filter(file => !file.endsWith('/')).length, 5)
+    assert.equal(files.filter(file => !file.endsWith('/')).length, 4)
     assert.equal(existsSync(join(root, '.env.docker')), false)
     assert.throws(() =>
       execFileSync(

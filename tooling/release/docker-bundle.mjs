@@ -38,7 +38,7 @@ const bundle = join(directory, 'observed')
 try {
   mkdirSync(bundle, { recursive: true })
 
-  for (const name of ['compose.yaml', 'LICENSE', 'NOTICE']) {
+  for (const name of ['compose.yaml', 'LICENSE']) {
     cpSync(join(root, name), join(bundle, name))
   }
 

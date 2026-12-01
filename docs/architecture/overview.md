@@ -80,7 +80,7 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 
 ## Production build pipeline
 
-Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
+Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. The Vite build retains the html-to-image MIT license as a comment in its generated chunk; license content contributes to the chunk hash. The root LICENSE remains the standard MIT license for Observed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
 
 
 ## Visual dashboard snapshots

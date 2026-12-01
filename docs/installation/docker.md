@@ -30,7 +30,7 @@ Developers can build the same production image directly without an extra Compose
 docker build --tag observed:local .
 ```
 
-Set `OBSERVE_IMAGE=observed:local` in your test environment file, then use Compose normally. To use another Bun version, pass `--build-arg BUN_VERSION=VERSION` explicitly to `docker build`. Image builds exclude local environment files, source maps, and development tooling from the final runtime. The minimal Alpine runtime includes LICENSE and NOTICE, applies available distribution security updates during the runtime build stage, and runs as the non-root Bun user. To refresh distribution patches in a local rebuild, use `docker build --pull --no-cache-filter runtime --tag observed:local .`.
+Set `OBSERVE_IMAGE=observed:local` in your test environment file, then use Compose normally. To use another Bun version, pass `--build-arg BUN_VERSION=VERSION` explicitly to `docker build`. Image builds exclude local environment files, source maps, and development tooling from the final runtime. The minimal Alpine runtime includes LICENSE, applies available distribution security updates during the runtime build stage, and runs as the non-root Bun user. To refresh distribution patches in a local rebuild, use `docker build --pull --no-cache-filter runtime --tag observed:local .`.
 
 ## Environment and networking
 
@@ -52,6 +52,6 @@ When changing from bundled PostgreSQL to an external server, restore a backup in
 
 ## Installation archive
 
-`bun run release:docker amtisolustion/observed:VERSION OUTPUT.tar.gz` creates a local installation archive containing five files: `compose.yaml`, `.env.docker.example`, `README.md`, `LICENSE`, and `NOTICE`. The image tag is pinned in the settings template and README. Source, Dockerfile, local secrets, and build dependencies are excluded.
+`bun run release:docker amtisolustion/observed:VERSION OUTPUT.tar.gz` creates a local installation archive containing four files: `compose.yaml`, `.env.docker.example`, `README.md`, and `LICENSE`. The image tag is pinned in the settings template and README. Source, Dockerfile, local secrets, and build dependencies are excluded.
 
 The publish workflow builds and pushes AMD64/ARM64 images only for a published release or a manually selected existing release tag. README changes on `main` update the Docker Hub Overview separately. Do not assume a code push publishes an image. See the [development guide](../development/contributing.md).

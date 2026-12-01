@@ -359,4 +359,4 @@ Deployment security and known trust boundaries are described in the [security gu
 
 See the [complete documentation](https://github.com/amti-solution/observed/tree/main/docs) for usage, administration, and development. For assistance, contact [AMTI](https://amti.co.id/).
 
-Observed is licensed under the Apache License 2.0. Copyright and attribution to AMTI are retained in LICENSE and NOTICE, which are included in the application image.
+Observed is licensed under the [MIT License](LICENSE). Copyright belongs to AMTI. The application image includes LICENSE. Third-party attribution is retained in the bundled code.

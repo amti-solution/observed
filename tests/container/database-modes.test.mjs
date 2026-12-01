@@ -209,7 +209,7 @@ test(
           const labels = JSON.parse(
             docker('image', 'inspect', '--format', '{{json .Config.Labels}}', image)
           )
-          assert.equal(labels['org.opencontainers.image.licenses'], 'Apache-2.0')
+          assert.equal(labels['org.opencontainers.image.licenses'], 'MIT')
           assert.equal(labels['org.opencontainers.image.vendor'], 'AMTI')
           const documentation = docker(
             'run',
@@ -223,7 +223,14 @@ test(
             const root = '/app/.output/public/_nuxt';
             const bundled = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.js'))
               .some(file => readFileSync(root + '/' + file, 'utf8').includes('# Observed documentation'));
-            if (!bundled || existsSync('/app/docs')) process.exit(1);
+            const license = readdirSync(root, { recursive: true }).filter(file => file.endsWith('.js'))
+              .some(file => {
+                const code = readFileSync(root + '/' + file, 'utf8');
+                return code.includes('/*! html-to-image') && code.includes('Copyright (c) 2017-2025 W.Y.')
+                  && code.includes('Permission is hereby granted, free of charge')
+                  && code.includes('SOFTWARE.') && code.includes('THE SOFTWARE IS PROVIDED');
+              });
+            if (!bundled || !license || existsSync('/app/docs') || existsSync('/app/NOTICE')) process.exit(1);
             console.log('Documentation is bundled without source directories');
           `
           )
@@ -231,11 +238,11 @@ test(
 
           assert.match(
             docker('run', '--rm', '--entrypoint', 'cat', image, '/app/LICENSE'),
-            /Apache License[\s\S]*Version 2\.0/
+            /MIT License[\s\S]*Copyright \(c\) 2026 AMTI/
           )
-          assert.match(
-            docker('run', '--rm', '--entrypoint', 'cat', image, '/app/NOTICE'),
-            /Observed[\s\S]*Copyright 2026 AMTI/
+          assert.doesNotMatch(
+            docker('run', '--rm', '--entrypoint', 'cat', image, '/app/LICENSE'),
+            /Third-party component/
           )
         }
       )

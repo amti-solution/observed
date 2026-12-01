@@ -140,7 +140,7 @@ Docker publish metadata tests execute the workflow validation script with stable
 
 Unit tests simulate failed transaction rollback and advisory unlock without opening a real database connection, checking that broken connections are destroyed and original application errors survive. Query-runner tests cover partial failure, stable aliases, request cancellation, and stale result suppression. Upstream tests cover malformed responses and interrupted bodies; notification tests cover JSON fallback when a readable stream is unavailable. Browser coverage verifies that a surviving query keeps its own legend on desktop and mobile. Dashboard tests reject duplicate identities and verify restore behavior for panels sharing a title.
 
-Formatting checks run the same Prettier/ESLint pipeline without modifying source files. Release checks also verify that both LICENSE and the AMTI/Observed NOTICE are included in the client archive and application image, with Apache-2.0 image metadata.
+Formatting checks run the same Prettier/ESLint pipeline without modifying source files. Release checks also verify that the standard MIT LICENSE with AMTI copyright is included in the client archive and application image, with MIT image metadata and no separate NOTICE file. The image-export bundle retains its dependency license comment.
 
 ## Built-in documentation
 
