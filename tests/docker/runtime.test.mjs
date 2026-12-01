@@ -14,7 +14,7 @@ const settings = process.env.DOCKER_TEST_ENV_FILE
 const project = process.env.DOCKER_TEST_PROJECT
 
 test(
-  'Docker runtime supports auth, sensor queries, notifications, persistence, backups and readiness',
+  'Docker runtime supports auth, metric queries, notifications, persistence, backups and readiness',
   {
     skip: !origin || !settings || !project,
     timeout: 180000
@@ -127,15 +127,15 @@ test(
       }
       const session = await api('auth/' + (config.setupRequired ? 'setup' : 'sign-in'), 'POST', {
         ...credentials,
-        ...(config.setupRequired ? { name: 'Docker test engineer' } : {})
+        ...(config.setupRequired ? { name: 'Docker test analyst' } : {})
       })
       token = session.accessToken
       const source = await api('data-sources', 'POST', {
-        name: 'Docker sensor ' + randomUUID(),
+        name: 'Docker metric ' + randomUUID(),
         url: 'http://host.docker.internal:' + influx.address().port,
         queryLanguage: 'flux',
-        organization: 'sensors',
-        database: 'bridge',
+        organization: 'metrics',
+        database: 'service',
         secret: 'test-only-token'
       })
       const query =
@@ -150,16 +150,16 @@ test(
         ).rows[0]._value,
         sample
       )
-      t.diagnostic('Runtime privileges, authentication and container-to-host sensor query passed')
+      t.diagnostic('Runtime privileges, authentication and container-to-host metric query passed')
       const dashboard = await api('dashboards', 'POST', {
-        name: 'Docker bridge ' + randomUUID(),
+        name: 'Docker service ' + randomUUID(),
         description: '',
         range: '1h',
         refresh: 'auto',
         panels: []
       })
       const alert = await api('alert-rules', 'POST', {
-        name: 'Docker tilt ' + randomUUID(),
+        name: 'Docker latency ' + randomUUID(),
         dataSourceId: source.id,
         query,
         range: '1h',

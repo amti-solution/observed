@@ -7,10 +7,7 @@ function createAlertRules() {
   const apiRequest = useApiRequest()
   const { refreshAccess } = useAuthentication()
   const { canCreateAlert: canWrite, canEditAlert, canDeleteAlert } = useAccessPermissions()
-  usePageSeo(
-    'Alerts',
-    'Monitor readings and data availability with automatic in-app alerts and optional email notifications in Observed.'
-  )
+  usePageSeo('Alerts', 'Manage alert rules and email notifications in Observed.')
   const { data: alerts, error: loadError, status, refresh } = useAlertRuleRecords()
   const { data: sources, status: sourcesStatus, error: sourcesError } = useDataSources()
   const {

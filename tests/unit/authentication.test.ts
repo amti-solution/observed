@@ -353,7 +353,7 @@ test('notification preferences require an explicit boolean and cannot target ano
 
 test('Remember me is opt-in and accepts only a boolean in password sign-in', () => {
   const input = {
-    email: 'engineer@example.test',
+    email: 'analyst@example.test',
     password: 'test-password'
   }
   assert.equal(signInSchema.parse(input).rememberMe, false)
@@ -374,7 +374,7 @@ test('Remember me is opt-in and accepts only a boolean in password sign-in', () 
 })
 
 test('profile password confirmation is required only when changing the password', () => {
-  const base = { name: 'Engineer' }
+  const base = { name: 'Analyst' }
   assert.equal(profileFormSchema.safeParse(base).success, true)
   const input = {
     ...base,

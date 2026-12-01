@@ -38,7 +38,7 @@ test('authenticated SSE decodes chunked unicode frames and cancels cleanly on si
     'event: heartbeat\r\ndata:\r\n\r\nevent: notifications\r\ndata: '
     + JSON.stringify({
       ...update,
-      note: 'Strain ε'
+      note: 'Request rate Δ'
     })
     + '\r\n\r\n'
   const bytes = new TextEncoder().encode(text)

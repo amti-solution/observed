@@ -78,7 +78,7 @@ const alert = {
   reducer: 'last',
   field: '',
   smtpAccountId: first.id,
-  emailRecipients: ['engineer@example.test']
+  emailRecipients: ['analyst@example.test']
 }
 export const state = {
   source,

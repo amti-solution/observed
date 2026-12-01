@@ -32,7 +32,7 @@ const result = (age: number | null, value: number | null = 10): QueryResponse =>
   }
 })
 const rule = alertRuleSchema.parse({
-  name: 'Sensor unavailable',
+  name: 'Metric unavailable',
   dataSourceId: randomUUID(),
   query:
     'from(bucket: v.defaultBucket) |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> last()',

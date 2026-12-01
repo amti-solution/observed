@@ -1,7 +1,7 @@
 {
   "name": "Observed",
   "short_name": "Observed",
-  "description": "Custom dashboards, sensor trends, and threshold alerts for structural health monitoring.",
+  "description": "Build custom dashboards with InfluxDB data, explore time-series metrics, and receive email alerts.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

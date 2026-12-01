@@ -20,7 +20,7 @@ test(
       })
       const dashboard = {
         ...state.dashboard,
-        name: 'North span bridge — displacement and tilt monitoring dashboard'
+        name: 'Production API — queue depth and latency monitoring dashboard'
       }
       const admin = {
         id: randomUUID(),
@@ -31,8 +31,8 @@ test(
       }
       const user = {
         id: randomUUID(),
-        name: 'Bridge engineer',
-        email: 'engineer@example.test',
+        name: 'Service analyst',
+        email: 'analyst@example.test',
         role: 'editor',
         enabled: true
       }

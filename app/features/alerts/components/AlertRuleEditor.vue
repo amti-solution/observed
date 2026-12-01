@@ -69,7 +69,7 @@ useNotice(() =>
     v-model:open="open"
     fullscreen
     :title="editing ? 'Edit alert rule' : 'New alert rule'"
-    description="Query sensor measurements and preview an alert condition. In-app alerts are automatic; Email is optional."
+    description="Query InfluxDB data and preview an alert condition. In-app alerts are automatic; Email is optional."
     :close="false"
     :dismissible="!busy"
     :ui="{ content: 'rounded-none', header: 'hidden', body: 'panel-editor-body' }"

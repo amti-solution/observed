@@ -29,7 +29,7 @@ test('dashboard absolute ranges use the configured zone instead of the browser z
           json: {
             user: {
               id: crypto.randomUUID(),
-              name: 'Engineer',
+              name: 'Analyst',
               role: 'admin',
               enabled: true
             },

@@ -21,7 +21,7 @@ test('authenticator verifies standard TOTP vectors and rejects stale or malforme
 
   assert.equal(authenticator.verify(secret, '287082', 180000), null)
   assert.equal(authenticator.verify(secret, '12345', 59000), null)
-  const enrollment = await authenticator.enroll('engineer@example.test')
+  const enrollment = await authenticator.enroll('analyst@example.test')
   assert.match(enrollment.uri, /^otpauth:\/\/totp\//)
   assert.equal(new URL(enrollment.uri).searchParams.get('issuer'), 'Observed')
   assert.match(enrollment.qrCode, /^data:image\/png;base64,/)

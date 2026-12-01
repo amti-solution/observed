@@ -110,7 +110,7 @@ test(
           'auth/session': {
             user: {
               id: state.source.id,
-              name: 'Engineer',
+              name: 'Analyst',
               email: 'import@example.test',
               role: 'admin',
               enabled: true

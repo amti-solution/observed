@@ -3,8 +3,8 @@ import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { baseUrl } from './environment.mjs'
 
-export async function exerciseSensorAlertFlow(browser) {
-  let sensorValue = 0.28
+export async function exerciseMetricAlertFlow(browser) {
+  let metricValue = 0.28
   let queryCount = 0
   const influx = createServer((request, response) => {
     request.resume()
@@ -15,7 +15,7 @@ export async function exerciseSensorAlertFlow(browser) {
         '#datatype,string,long,dateTime:RFC3339,double\n,result,table,_time,_value\n,,0,'
         + new Date().toISOString()
         + ','
-        + sensorValue
+        + metricValue
         + '\n'
       )
     })
@@ -24,7 +24,7 @@ export async function exerciseSensorAlertFlow(browser) {
   let context
   let source
   let rule
-  const name = 'Bridge pier tilt simulation ' + randomUUID().slice(0, 8)
+  const name = 'Service instance latency simulation ' + randomUUID().slice(0, 8)
   const evidence = []
 
   try {
@@ -51,21 +51,21 @@ export async function exerciseSensorAlertFlow(browser) {
       password: 'notification-test-password'
     })
     source = await api('data-sources', {
-      name: 'Simulated bridge tilt sensor ' + randomUUID().slice(0, 8),
+      name: 'Simulated service latency metric ' + randomUUID().slice(0, 8),
       url: 'http://127.0.0.1:' + influx.address().port,
       queryLanguage: 'flux',
-      organization: 'bridge-engineering',
-      database: 'pier-sensors',
+      organization: 'service-analysting',
+      database: 'instance-metrics',
       secret: 'simulation-token'
     })
     rule = await api('alert-rules', {
       name,
       summary:
-        'Tilt sensor on pier P2. Review sustained movement against the configured 0.5° threshold.',
+        'Latency metric on instance P2. Review sustained movement against the configured 0.5° threshold.',
       severity: 'warning',
       dataSourceId: source.id,
       query:
-        'from(bucket: "pier-sensors") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "tilt" and r._field == "angle") |> last()',
+        'from(bucket: "instance-metrics") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "latency" and r._field == "angle") |> last()',
       range: '5m',
       enabled: false,
       interval: 86400,
@@ -110,10 +110,10 @@ export async function exerciseSensorAlertFlow(browser) {
     const expectedStates = ['normal', 'normal', 'firing', 'firing', 'normal', 'normal']
 
     for (let index = 0; index < values.length; index++) {
-      sensorValue = values[index]
+      metricValue = values[index]
       const evaluation = await api('alert-rules/' + rule.id + '/evaluate')
       assert.equal(evaluation.state, expectedStates[index])
-      assert.equal(evaluation.value, sensorValue)
+      assert.equal(evaluation.value, metricValue)
 
       if (index === 2) {
         await page.getByText('Firing · ' + name, { exact: true }).waitFor({ timeout: 10000 })
@@ -122,7 +122,7 @@ export async function exerciseSensorAlertFlow(browser) {
           .filter({ has: page.getByText(name, { exact: true }) })
           .getByText('Firing', { exact: true })
           .waitFor()
-        await page.screenshot({ path: '/tmp/observed-sensor-firing.png' })
+        await page.screenshot({ path: '/tmp/observed-metric-firing.png' })
       }
 
       if (index === 4) {
@@ -132,14 +132,14 @@ export async function exerciseSensorAlertFlow(browser) {
           .filter({ has: page.getByText(name, { exact: true }) })
           .getByText('Normal', { exact: true })
           .waitFor()
-        await page.screenshot({ path: '/tmp/observed-sensor-recovery.png' })
+        await page.screenshot({ path: '/tmp/observed-metric-recovery.png' })
       }
 
       const inbox = await api('notifications', undefined, 'GET')
       const events = inbox.items.filter(item => item.alertRuleId === rule.id)
       assert.equal(events.length, index < 2 ? 0 : index < 4 ? 1 : 2)
       evidence.push({
-        tiltDegrees: sensorValue,
+        latencyDegrees: metricValue,
         thresholdDegrees: 0.5,
         state: evaluation.state,
         notificationCount: events.length
@@ -180,14 +180,14 @@ export async function exerciseSensorAlertFlow(browser) {
       JSON.stringify(
         {
           passed: true,
-          sensor: 'Bridge pier P2 tilt',
+          metric: 'Service instance P2 latency',
           queryExecutions: queryCount,
           createdRuleWithoutEmail: rule.emailRecipients.length === 0,
           samples: evidence,
           firingToast: true,
           recoveryToast: true,
           readReceipt: true,
-          screenshots: ['/tmp/observed-sensor-firing.png', '/tmp/observed-sensor-recovery.png']
+          screenshots: ['/tmp/observed-metric-firing.png', '/tmp/observed-metric-recovery.png']
         },
         null,
         2

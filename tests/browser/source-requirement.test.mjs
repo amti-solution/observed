@@ -51,7 +51,7 @@ async function open(browser, path, options = {}) {
       'auth/session': {
         user: {
           id: state.dashboard.id,
-          name: 'Test Engineer',
+          name: 'Test Analyst',
           email: 'source-test@example.test',
           enabled: true,
           role: options.role ?? 'admin',
@@ -146,7 +146,7 @@ test(
           if (role === 'editor') {
             await page
               .getByText(
-                'Ask an administrator to connect InfluxDB before creating dashboards and sensor alerts.',
+                'Ask an administrator to connect InfluxDB before creating dashboards and alerts.',
                 { exact: true }
               )
               .waitFor()

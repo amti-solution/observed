@@ -17,7 +17,7 @@ test('dashboard refresh supports all presets, Auto and persisted custom interval
   for (const { value } of dashboardRefreshOptions) {
     assert.equal(
       dashboardSchema.parse({
-        name: 'Bridge',
+        name: 'Service',
         description: '',
         panels: [],
         refresh: value,

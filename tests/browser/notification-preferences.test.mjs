@@ -13,8 +13,8 @@ test(
     try {
       let user = {
         id: randomUUID(),
-        name: 'Structural engineer',
-        email: 'engineer@example.test',
+        name: 'Dashboard analyst',
+        email: 'analyst@example.test',
         role: 'admin',
         enabled: true,
         hasPassword: false,
@@ -106,7 +106,7 @@ test(
           sequence: String(events.length + 1),
           alertRuleId: randomUUID(),
           alertName: name,
-          sourceName: 'Bridge sensors',
+          sourceName: 'Service metrics',
           state,
           value: 0.7,
           threshold: 0.5,
@@ -117,26 +117,26 @@ test(
       await page.goto(baseUrl + '/profile')
       await popups().waitFor()
       assert.equal(await popups().getAttribute('aria-checked'), 'true')
-      event('Initial pier tilt')
-      await title('Firing · Initial pier tilt').waitFor({ timeout: 10000 })
+      event('Initial instance latency')
+      await title('Firing · Initial instance latency').waitFor({ timeout: 10000 })
       await popups().click()
       await page.waitForFunction(
         () => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'false'
       )
-      await title('Firing · Initial pier tilt').waitFor({ state: 'hidden' })
-      event('Muted deck strain')
+      await title('Firing · Initial instance latency').waitFor({ state: 'hidden' })
+      event('Muted request latency')
       await page
         .getByRole('button', {
           name: 'Notifications',
           exact: true
         })
         .click()
-      await page.getByText('Muted deck strain', { exact: true }).waitFor({ timeout: 10000 })
-      assert.equal(await title('Firing · Muted deck strain').count(), 0)
+      await page.getByText('Muted request latency', { exact: true }).waitFor({ timeout: 10000 })
+      assert.equal(await title('Firing · Muted request latency').count(), 0)
       const menu = page.getByRole('region', { name: 'Alert notifications' })
-      assert.equal(await menu.getByText('Initial pier tilt', { exact: true }).count(), 1)
+      assert.equal(await menu.getByText('Initial instance latency', { exact: true }).count(), 1)
       await page.keyboard.press('Escape')
-      await page.getByLabel('Name', { exact: true }).fill('Bridge engineer')
+      await page.getByLabel('Name', { exact: true }).fill('Service analyst')
       await page
         .getByRole('button', {
           name: 'Save changes',
@@ -164,9 +164,9 @@ test(
       await page.waitForFunction(
         () => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true'
       )
-      assert.equal(await title('Firing · Muted deck strain').count(), 0)
-      event('Pier tilt recovered', 'recovered')
-      await title('Recovered · Pier tilt recovered').waitFor({ timeout: 10000 })
+      assert.equal(await title('Firing · Muted request latency').count(), 0)
+      event('Instance latency recovered', 'recovered')
+      await title('Recovered · Instance latency recovered').waitFor({ timeout: 10000 })
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

@@ -56,7 +56,7 @@ test(
             user: {
               id: state.source.id,
               role: 'admin',
-              name: 'Engineer',
+              name: 'Analyst',
               email: 'bar@example.test',
               enabled: true
             },

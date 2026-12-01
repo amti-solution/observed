@@ -22,7 +22,7 @@ async function home(browser, options = {}) {
   }
   const user = {
     id: randomUUID(),
-    name: configuration.name ?? 'Jordan Engineer',
+    name: configuration.name ?? 'Jordan Analyst',
     email: 'home@example.test',
     enabled: true,
     realtimeAlertToasts: false,
@@ -119,8 +119,8 @@ test(
       const dashboards = Array.from({ length: 6 }, (_, index) => ({
         ...state.dashboard,
         id: randomUUID(),
-        name: `Bridge ${index + 1} sensors`,
-        description: 'Structural measurements and trends.'
+        name: `Service ${index + 1} metrics`,
+        description: 'Application metrics and trends.'
       }))
       const rules = ['normal', 'firing', 'error', 'no_data', undefined].map((phase, index) => ({
         ...state.alert,
@@ -149,7 +149,7 @@ test(
         {
           id: randomUUID(),
           alertRuleId: rules[1].id,
-          alertName: 'Pier tilt recovery',
+          alertName: 'Instance latency recovery',
           sourceName: state.source.name,
           state: 'recovered',
           occurredAt: new Date().toISOString(),
@@ -185,7 +185,7 @@ test(
       }
 
       const activity = page.getByRole('region', { name: 'Recent monitoring activity' })
-      await activity.getByText('Pier tilt recovery', { exact: true }).waitFor()
+      await activity.getByText('Instance latency recovery', { exact: true }).waitFor()
       assert.equal(
         await page
           .getByRole('link', {
@@ -245,7 +245,7 @@ test(
         0
       )
       assert.equal(
-        await admin.page.getByText('Connect your first sensor source', { exact: true }).count(),
+        await admin.page.getByText('Connect your first metric source', { exact: true }).count(),
         0
       )
       assert.equal(
@@ -727,9 +727,9 @@ test(
       const name = 'W'.repeat(100)
       const dashboard = {
         ...state.dashboard,
-        name: 'Bridge'.repeat(24),
+        name: 'Service'.repeat(24),
         folder: 'NorthSpan'.repeat(13),
-        description: 'Sensor'.repeat(160)
+        description: 'Metric'.repeat(160)
       }
       const { page, errors } = await home(browser, {
         name,

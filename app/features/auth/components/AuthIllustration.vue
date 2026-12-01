@@ -8,16 +8,16 @@
   >
     <defs>
       <linearGradient
-        id="auth-structure-surface"
-        x1="100"
-        y1="60"
-        x2="520"
-        y2="310"
+        id="auth-chart-surface"
+        x1="120"
+        y1="140"
+        x2="120"
+        y2="285"
         gradientUnits="userSpaceOnUse"
       >
         <stop
           stop-color="currentColor"
-          stop-opacity="0.08"
+          stop-opacity="0.12"
         />
         <stop
           offset="1"
@@ -29,174 +29,228 @@
     <g
       class="auth-diagram-soft"
       stroke="currentColor"
-      stroke-width="1"
     >
       <path
-        d="M20 252 320 80 620 252 320 332Z M80 286 380 114 M140 320 440 148 M200 320 500 148 M260 320 560 148 M80 218 380 390 M140 184 440 356 M200 150 500 322 M260 116 560 288"
+        d="M20 60h600M20 120h600M20 180h600M20 240h600M20 300h600M80 20v300M160 20v300M240 20v300M320 20v300M400 20v300M480 20v300M560 20v300"
       />
     </g>
     <g
+      class="auth-diagram-node"
       stroke="currentColor"
-      stroke-linejoin="round"
       stroke-linecap="round"
-    >
-      <path
-        d="m116 230 145-84 268 153-145 84Z"
-        transform="translate(0 -58)"
-        fill="url(#auth-structure-surface)"
-        stroke-opacity="0.16"
-      />
-      <g
-        class="auth-diagram-node"
-        stroke-width="1.5"
-      >
-        <path d="M128 214 390 63 530 144 268 295Z M128 214v15l140 81 262-151v-15 M268 295v15" />
-        <path
-          d="M196 175v-85l43-25v85 M411 204V119l43-25v85 M196 90l43 25 M196 131l43 25 M411 119l43 25 M411 160l43 25"
-        />
-        <path
-          d="M128 214 196 90 268 295 M239 65l72 205 M342 252l69-133 72 126 M454 94l76 50"
-          stroke-opacity="0.5"
-        />
-        <path
-          d="m144 205 140 81 M181 184l140 81 M218 162l140 81 M255 141l140 81 M292 120l140 81 M329 99l140 81 M366 78l140 81"
-          stroke-opacity="0.2"
-        />
-        <path
-          d="M196 217v57l18 10 25-14v-27 M411 248v45l18 10 25-14v-65 M214 227v57 M429 238v65"
-          stroke-opacity="0.35"
-        />
-      </g>
-      <g
-        stroke-opacity="0.35"
-        stroke-dasharray="3 5"
-      >
-        <path d="M196 90V36H88 M342 252v60h162 M454 144h104V80" />
-      </g>
-      <g>
-        <circle
-          data-sensor="strain"
-          cx="196"
-          cy="90"
-          r="10"
-          fill="currentColor"
-          fill-opacity="0.08"
-          stroke-opacity="0.2"
-        />
-        <circle
-          cx="196"
-          cy="90"
-          r="4"
-          fill="currentColor"
-        />
-        <circle
-          cx="342"
-          cy="252"
-          r="10"
-          fill="currentColor"
-          fill-opacity="0.08"
-          stroke-opacity="0.2"
-        />
-        <circle
-          cx="342"
-          cy="252"
-          r="4"
-          fill="currentColor"
-        />
-        <circle
-          cx="454"
-          cy="144"
-          r="10"
-          fill="currentColor"
-          fill-opacity="0.08"
-          stroke-opacity="0.2"
-        />
-        <circle
-          cx="454"
-          cy="144"
-          r="4"
-          fill="currentColor"
-        />
-      </g>
-    </g>
-    <g
-      data-graph="strain"
-      stroke="currentColor"
+      stroke-linejoin="round"
     >
       <rect
-        x="26"
-        y="95"
-        width="142"
-        height="68"
-        rx="8"
+        x="76"
+        y="28"
+        width="476"
+        height="282"
+        rx="12"
         fill="var(--ui-bg)"
-        stroke-opacity="0.15"
+        stroke-opacity="0.3"
       />
       <path
-        d="M38 145h118M38 127h118M38 109h118"
-        stroke-opacity="0.06"
-      />
-      <path
-        d="m38 144 12-2 12 3 12-12 12 5 12-18 12 8 12-16 12 8 12-14 10 5v40H38Z"
-        fill="currentColor"
-        fill-opacity="0.05"
-        stroke="none"
-      />
-      <path
-        data-signal="trend"
-        d="m38 144 12-2 12 3 12-12 12 5 12-18 12 8 12-16 12 8 12-14 10 5"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        d="M76 66h476"
+        stroke-opacity="0.18"
       />
       <circle
-        cx="156"
-        cy="111"
+        cx="98"
+        cy="47"
         r="3"
         fill="currentColor"
         stroke="none"
       />
+      <circle
+        cx="110"
+        cy="47"
+        r="3"
+        fill="currentColor"
+        fill-opacity="0.4"
+        stroke="none"
+      />
+      <circle
+        cx="122"
+        cy="47"
+        r="3"
+        fill="currentColor"
+        fill-opacity="0.2"
+        stroke="none"
+      />
+      <rect
+        x="98"
+        y="86"
+        width="128"
+        height="60"
+        rx="8"
+        stroke-opacity="0.18"
+      />
+      <rect
+        x="242"
+        y="86"
+        width="128"
+        height="60"
+        rx="8"
+        stroke-opacity="0.18"
+      />
+      <rect
+        x="386"
+        y="86"
+        width="144"
+        height="60"
+        rx="8"
+        stroke-opacity="0.18"
+      />
+      <rect
+        x="98"
+        y="164"
+        width="288"
+        height="124"
+        rx="8"
+        stroke-opacity="0.18"
+      />
+      <rect
+        x="404"
+        y="164"
+        width="126"
+        height="124"
+        rx="8"
+        stroke-opacity="0.18"
+      />
+      <path
+        d="M114 190h256M114 218h256M114 246h256M114 274h256"
+        stroke-opacity="0.08"
+      />
+      <path
+        d="m114 260 24-10 24 5 24-29 24 7 24-35 24 11 24-26 24 8 24-24 24 7 16-10v110H114Z"
+        fill="url(#auth-chart-surface)"
+        stroke="none"
+      />
+      <path
+        data-signal="trend"
+        d="m114 260 24-10 24 5 24-29 24 7 24-35 24 11 24-26 24 8 24-24 24 7 16-10"
+        stroke-width="2"
+      />
+      <path
+        d="M114 202h256"
+        stroke-dasharray="4 5"
+        stroke-opacity="0.25"
+      />
+      <circle
+        data-point="latest"
+        cx="370"
+        cy="164"
+        r="4"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path
+        d="M426 270v-30M442 270v-62M458 270v-47M474 270v-79M490 270v-64M506 270v-92"
+        stroke-width="7"
+        stroke-opacity="0.45"
+      />
+      <path
+        d="M418 276h100"
+        stroke-opacity="0.15"
+      />
+    </g>
+    <g class="auth-diagram-label">
+      <text
+        x="148"
+        y="51"
+      >
+        DASHBOARD
+      </text>
+      <text
+        x="112"
+        y="107"
+      >
+        REQUESTS
+      </text>
+      <text
+        x="256"
+        y="107"
+      >
+        RESPONSE TIME
+      </text>
+      <text
+        x="400"
+        y="107"
+      >
+        AVAILABILITY
+      </text>
+      <text
+        x="112"
+        y="132"
+      >
+        1,248
+      </text>
+      <text
+        x="256"
+        y="132"
+      >
+        42 ms
+      </text>
+      <text
+        x="400"
+        y="132"
+      >
+        99.9%
+      </text>
     </g>
     <g
-      data-graph="vibration"
       stroke="currentColor"
+      stroke-linejoin="round"
     >
       <rect
         x="458"
-        y="207"
+        y="4"
         width="156"
-        height="67"
+        height="58"
         rx="8"
         fill="var(--ui-bg)"
-        stroke-opacity="0.15"
+        stroke-opacity="0.2"
       />
       <path
-        d="M470 240h132"
-        stroke-opacity="0.12"
-        stroke-dasharray="2 4"
+        d="M474 24h18v14h-18z m0 0 9 8 9-8"
+        stroke-opacity="0.65"
+      />
+      <circle
+        data-point="alert"
+        cx="596"
+        cy="20"
+        r="3"
+        fill="currentColor"
+        stroke="none"
+      />
+      <rect
+        x="20"
+        y="230"
+        width="132"
+        height="70"
+        rx="8"
+        fill="var(--ui-bg)"
+        stroke-opacity="0.2"
       />
       <path
         data-signal="wave"
-        d="m470 240 10-1 6 4 6-9 6 14 6-24 6 34 6-41 6 48 6-42 6 29 6-19 6 12 6-8 6 5 6-3 6 2h14"
+        d="m32 278 12-6 12 3 12-16 12 5 12-12 12 4 12-17 12 6 12-8"
         stroke-width="1.5"
         stroke-linecap="round"
-        stroke-linejoin="round"
       />
     </g>
-    <!-- prettier-ignore -->
     <g class="auth-diagram-label">
       <text
-        x="88"
-        y="24"
-      >STRAIN</text>
+        x="500"
+        y="36"
+      >
+        EMAIL ALERTS
+      </text>
       <text
-        x="520"
-        y="68"
-      >VIBRATION</text>
-      <text
-        x="512"
-        y="316"
-      >DISPLACEMENT</text>
+        x="32"
+        y="249"
+      >
+        INFLUXDB
+      </text>
     </g>
   </svg>
 </template>

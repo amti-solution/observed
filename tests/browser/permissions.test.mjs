@@ -70,24 +70,24 @@ test(
         ...(config.setupRequired ? { name: 'Access administrator' } : {})
       })
       const source = await api(admin, 'data-sources', 'POST', {
-        name: 'Bridge A ' + randomUUID(),
+        name: 'Service A ' + randomUUID(),
         url: 'http://127.0.0.1:' + influx.address().port,
         queryLanguage: 'flux',
-        organization: 'sensors',
-        database: 'bridge-a',
+        organization: 'metrics',
+        database: 'service-a',
         secret: 'test-only-token'
       })
       const secondSource = await api(admin, 'data-sources', 'POST', {
         ...source,
-        name: 'Shared building source ' + randomUUID(),
-        database: 'building-b',
+        name: 'Shared service source ' + randomUUID(),
+        database: 'service-b',
         secret: 'test-only-token'
       })
-      const query = 'from(bucket: "bridge-a") |> range(start: -1h)'
-      const secondQuery = 'from(bucket: "private-sensors") |> range(start: -1h)'
+      const query = 'from(bucket: "service-a") |> range(start: -1h)'
+      const secondQuery = 'from(bucket: "private-metrics") |> range(start: -1h)'
       const panel = {
         id: randomUUID(),
-        title: 'Pier tilt',
+        title: 'Instance latency',
         type: 'stat',
         span: 6,
         height: 6,
@@ -96,17 +96,17 @@ test(
         additionalQueries: []
       }
       const dashboard = await api(admin, 'dashboards', 'POST', {
-        name: 'Allowed bridge ' + randomUUID(),
+        name: 'Allowed service ' + randomUUID(),
         description: '',
-        folder: 'Allowed bridge',
+        folder: 'Allowed service',
         range: '1h',
         refresh: 0,
         panels: [panel]
       })
       const privateDashboard = await api(admin, 'dashboards', 'POST', {
         ...dashboard,
-        name: 'Private bridge ' + randomUUID(),
-        folder: 'Private bridge',
+        name: 'Private service ' + randomUUID(),
+        folder: 'Private service',
         panels: [
           {
             ...panel,
@@ -117,7 +117,7 @@ test(
         ]
       })
       const rule = await api(admin, 'alert-rules', 'POST', {
-        name: 'Allowed tilt ' + randomUUID(),
+        name: 'Allowed latency ' + randomUUID(),
         dataSourceId: source.id,
         query,
         range: '1h',
@@ -132,7 +132,7 @@ test(
       })
       const privateRule = await api(admin, 'alert-rules', 'POST', {
         ...rule,
-        name: 'Private tilt ' + randomUUID(),
+        name: 'Private latency ' + randomUUID(),
         dataSourceId: secondSource.id,
         query: secondQuery
       })
@@ -176,7 +176,7 @@ test(
       )
       const createUser = role =>
         api(admin, 'users', 'POST', {
-          name: role + ' engineer ' + randomUUID(),
+          name: role + ' analyst ' + randomUUID(),
           email: randomUUID() + '@example.test',
           password: 'permission-test-password',
           role,
@@ -295,7 +295,7 @@ test(
       assert.ok((await api(viewer, 'data-sources')).some(item => item.id === secondSource.id))
       assert.deepEqual(
         (await api(viewer, 'dashboard-folders')).map(item => item.name),
-        ['Allowed bridge']
+        ['Allowed service']
       )
 
       for (const [path, method, body] of [
@@ -323,8 +323,8 @@ test(
         range: '1h',
         variables: [
           {
-            name: 'sensor',
-            label: 'Sensor',
+            name: 'metric',
+            label: 'Metric',
             type: 'query',
             values: [],
             current: '',
@@ -345,7 +345,7 @@ test(
         const payload = {
           alertRuleId: alert.id,
           alertName: name,
-          sourceName: 'Bridge sensors',
+          sourceName: 'Service metrics',
           state: 'firing',
           value: 0.7,
           threshold: 0.5,
@@ -488,7 +488,7 @@ test(
       await creatorPage.close()
       await api(editor, 'dashboards/' + uiCreatedId, 'DELETE')
       const own = await api(editor, 'dashboards', 'POST', {
-        name: 'My bridge dashboard',
+        name: 'My service dashboard',
         description: '',
         range: '1h',
         refresh: 0,
@@ -497,18 +497,18 @@ test(
       assert.equal(own.createdBy, editorUser.id)
       await api(editor, 'dashboards/' + own.id, 'PUT', {
         ...own,
-        name: 'My bridge dashboard edited'
+        name: 'My service dashboard edited'
       })
       assert.equal((await request(editor, 'dashboards/' + dashboard.id)).status(), 403)
-      const ownWithSensors = await api(editor, 'dashboards', 'POST', {
+      const ownWithMetrics = await api(editor, 'dashboards', 'POST', {
         ...dashboard,
-        name: 'Editor bridge with shared sensors'
+        name: 'Editor service with shared metrics'
       })
-      await api(editor, 'dashboards/' + ownWithSensors.id)
-      await api(editor, 'dashboards/' + ownWithSensors.id, 'DELETE')
+      await api(editor, 'dashboards/' + ownWithMetrics.id)
+      await api(editor, 'dashboards/' + ownWithMetrics.id, 'DELETE')
       const ownAlert = await api(editor, 'alert-rules', 'POST', {
         ...rule,
-        name: 'Editor shared sensor alert'
+        name: 'Editor shared metric alert'
       })
       await api(editor, 'alert-rules/' + ownAlert.id, 'DELETE')
       await api(editor, 'dashboards/' + own.id, 'DELETE')
@@ -551,7 +551,7 @@ test(
       })
       await api(editor, 'queries', 'POST', {
         dataSourceId: secondSource.id,
-        query: 'new sensor query',
+        query: 'new metric query',
         range: '1h'
       })
       await api(editor, 'dashboards/' + dashboard.id, 'PUT', {
@@ -572,18 +572,18 @@ test(
       )
       const created = await api(editor, 'dashboards', 'POST', {
         ...dashboard,
-        name: 'Editor-created bridge'
+        name: 'Editor-created service'
       })
       assert.equal(created.createdBy, editorUser.id)
       await api(editor, 'dashboards/' + created.id)
       const createdAlert = await api(editor, 'alert-rules', 'POST', {
         ...rule,
-        name: 'Editor-created tilt'
+        name: 'Editor-created latency'
       })
       await api(editor, 'alert-rules/' + createdAlert.id)
       await api(editor, 'queries', 'POST', {
         dataSourceId: source.id,
-        query: 'new authorized sensor query',
+        query: 'new authorized metric query',
         range: '1h'
       })
       assert.equal(
@@ -596,7 +596,7 @@ test(
       await api(editor, 'dashboards/' + created.id, 'DELETE')
       await api(editor, 'queries', 'POST', {
         dataSourceId: secondSource.id,
-        query: 'arbitrary sensor query',
+        query: 'arbitrary metric query',
         range: '1h'
       })
       const beforeImport = queries

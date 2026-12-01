@@ -78,7 +78,7 @@ useErrorToast(
     compact
     icon="i-lucide-panels-top-left"
     title="Dashboards"
-    description="Build and organize sensor dashboards for your structures."
+    description="Build and organize custom dashboards."
   >
     <template #actions>
       <UButton
@@ -142,7 +142,7 @@ useErrorToast(
       size="sm"
       class="surface py-space-lg"
       :title="dashboards.length ? 'No matching dashboards' : 'Create your first dashboard'"
-      :description="dashboards.length ? 'Try a different search or filter.' : 'Visualize your sensor data or import dashboard JSON.'"
+      :description="dashboards.length ? 'Try a different search or filter.' : 'Visualize your data or import dashboard JSON.'"
       :actions="dashboards.length || !canWrite ? [] : [{ label: 'Create dashboard', disabled: !hasDataSources, to: '/dashboards/new', icon: 'i-lucide-plus', size: 'sm' }]"
     />
     <ContentPanel v-else-if="view === 'list'">
@@ -253,7 +253,7 @@ useErrorToast(
         <UFormField label="Folder name">
           <UInput
             v-model="folderName"
-            placeholder="Bridge monitoring"
+            placeholder="Application metrics"
             class="w-full"
             @keydown.enter="createFolder"
           />

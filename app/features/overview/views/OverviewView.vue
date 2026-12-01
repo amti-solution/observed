@@ -45,10 +45,7 @@ const quickAccessItems = computed(() => [
       ]
     : [])
 ])
-usePageSeo(
-  'Overview',
-  'Your Observed home for sensor dashboards, alert conditions, and recent monitoring activity.'
-)
+usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Observed.')
 </script>
 
 <template>
@@ -118,7 +115,7 @@ usePageSeo(
       <UEmpty
         v-if="!canViewDashboards && !canViewAlerts"
         title="Your monitoring home is ready"
-        description="Ask an administrator to assign your sensor dashboards and alert rules."
+        description="Ask an administrator to assign dashboards and alert rules."
         icon="i-lucide-shield"
         variant="naked"
         class="p-space-lg"
@@ -235,7 +232,7 @@ usePageSeo(
                 />
                 <div class="min-w-none flex-fill">
                   <p class="truncate text-sm font-medium text-highlighted">{{ rule.name }}</p>
-                  <p class="mt-space-xs truncate text-xs text-muted">{{ sourceNames[rule.dataSourceId] || 'Sensor source' }} ·
+                  <p class="mt-space-xs truncate text-xs text-muted">{{ sourceNames[rule.dataSourceId] || 'Data source' }} ·
                     {{ alertState(rule).message }}</p>
                 </div>
                 <UBadge

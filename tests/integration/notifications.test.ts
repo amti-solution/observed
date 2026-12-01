@@ -26,7 +26,7 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
 
     for (const id of users) {
       await pool.query(
-        'INSERT INTO observe.users(id,email,name,role,enabled) VALUES($1,$2,\'Engineer\',\'viewer\',true)',
+        'INSERT INTO observe.users(id,email,name,role,enabled) VALUES($1,$2,\'Analyst\',\'viewer\',true)',
         [id, id + '@example.test']
       )
     }
@@ -39,11 +39,11 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
 
     const store = createResourceRepository(database)
     const source = await store.create('dataSources', {
-      name: 'Bridge sensors',
+      name: 'Service metrics',
       url: 'http://influx.example.test',
       queryLanguage: 'flux',
-      organization: 'sensors',
-      database: 'bridge',
+      organization: 'metrics',
+      database: 'service',
       username: ''
     })
     let value = 0.7
@@ -73,9 +73,9 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     )
     const notifications = new NotificationService(new PostgresNotificationRepository(database))
     const rule = await alerts.saveAlert({
-      name: 'Pier tilt',
+      name: 'Instance latency',
       dataSourceId: source.id,
-      query: 'tilt',
+      query: 'latency',
       range: '1h',
       enabled: true,
       smtpAccountId: null,
@@ -101,7 +101,7 @@ test('PostgreSQL notifications persist transitions atomically with per-user read
     const recovery = await notifications.update(users[0]!, initial.cursor)
     assert.equal(recovery.events.length, 1)
     assert.equal(recovery.events[0]?.state, 'recovered')
-    assert.equal(recovery.events[0]?.sourceName, 'Bridge sensors')
+    assert.equal(recovery.events[0]?.sourceName, 'Service metrics')
     await notifications.markRead(users[0]!, { through: initial.cursor })
     assert.equal(
       (await notifications.snapshot(users[0]!)).unread,

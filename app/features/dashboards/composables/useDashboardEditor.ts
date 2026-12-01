@@ -98,9 +98,7 @@ function createDashboardEditor() {
   )
   usePageSeo(
     () => draft.value.name,
-    () =>
-      draft.value.description
-      || 'Explore sensor measurements and structural trends in a custom Observed dashboard.'
+    () => draft.value.description || 'Explore time-series metrics in a custom Observed dashboard.'
   )
 
   function persistedDashboard(value: DashboardDefinition) {

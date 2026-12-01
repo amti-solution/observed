@@ -156,7 +156,7 @@ test('dashboard contracts reject duplicate panel and row identities', () => {
   const id = randomUUID()
   const panel = {
     id,
-    title: 'Sensor',
+    title: 'Metric',
     type: 'line',
     span: 6,
     dataSourceId: null,
@@ -164,7 +164,7 @@ test('dashboard contracts reject duplicate panel and row identities', () => {
     additionalQueries: []
   }
   const base = {
-    name: 'Sensors',
+    name: 'Metrics',
     description: '',
     range: '1h',
     refresh: 0,
@@ -177,7 +177,7 @@ test('dashboard contracts reject duplicate panel and row identities', () => {
         panel,
         {
           ...panel,
-          title: 'Another sensor'
+          title: 'Another metric'
         }
       ]
     }).success,

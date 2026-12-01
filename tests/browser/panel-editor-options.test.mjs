@@ -817,7 +817,7 @@ test(
           name: 'Mapping text 1',
           exact: true
         })
-        .fill('Sensor offline')
+        .fill('Metric offline')
       await editor
         .getByRole('switch', {
           name: 'Custom color',
@@ -826,7 +826,7 @@ test(
         .click()
       const metric = editor
         .locator('.query-visualization')
-        .getByText('Sensor offline', { exact: true })
+        .getByText('Metric offline', { exact: true })
       await metric.waitFor()
       assert.equal(
         await metric.evaluate(element => getComputedStyle(element).color),
@@ -1023,7 +1023,7 @@ test(
             exact: true
           })
           .inputValue(),
-        'Sensor offline'
+        'Metric offline'
       )
       await choose(
         page,
@@ -1042,7 +1042,7 @@ test(
         'Colored text'
       )
       const cell = reopened.getByRole('cell', {
-        name: 'Sensor offline',
+        name: 'Metric offline',
         exact: true
       })
       await cell.waitFor()
@@ -1050,7 +1050,7 @@ test(
       await page.waitForFunction(() =>
         [...document.querySelectorAll('[role="dialog"] td span')].some(
           element =>
-            element.textContent?.trim() === 'Sensor offline'
+            element.textContent?.trim() === 'Metric offline'
             && getComputedStyle(element).color === 'rgb(115, 191, 105)'
         )
       )
@@ -1107,7 +1107,7 @@ test(
   { timeout: 60000 },
   async () => {
     const browser = await chromium.launch(launchOptions)
-    const label = 'Sensor unavailable until the next reading'
+    const label = 'Metric unavailable until the next reading'
 
     try {
       for (const type of ['gauge', 'bargauge']) {

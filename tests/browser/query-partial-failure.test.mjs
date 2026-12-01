@@ -24,8 +24,8 @@ test(
         options: {
           ...dashboard.panels[0].options,
           queryAliases: {
-            0: 'Unavailable sensor',
-            1: 'Working sensor'
+            0: 'Unavailable metric',
+            1: 'Working metric'
           }
         }
       })
@@ -68,7 +68,7 @@ test(
             user: {
               id: state.source.id,
               role: 'admin',
-              name: 'Engineer',
+              name: 'Analyst',
               email: 'queries@example.test',
               enabled: true
             },
@@ -104,14 +104,14 @@ test(
       })
       await legend
         .getByRole('button', {
-          name: 'Working sensor',
+          name: 'Working metric',
           exact: true
         })
         .waitFor()
       assert.equal(
         await legend
           .getByRole('button', {
-            name: 'Unavailable sensor',
+            name: 'Unavailable metric',
             exact: true
           })
           .count(),
@@ -126,7 +126,7 @@ test(
         assert.equal(
           await legend
             .getByRole('button', {
-              name: 'Working sensor',
+              name: 'Working metric',
               exact: true
             })
             .count(),

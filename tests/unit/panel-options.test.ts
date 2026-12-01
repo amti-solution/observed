@@ -269,7 +269,7 @@ test('panel contracts reject invalid axis bounds, field overrides and ambiguous 
   )
 })
 
-test('sensor field names do not resolve inherited object properties as appearance settings', () => {
+test('metric field names do not resolve inherited object properties as appearance settings', () => {
   const options = defaultPanelOptions()
   const rows = [
     {
@@ -309,10 +309,10 @@ test('editor validation keeps messages readable while naming affected field over
   assert.equal(
     panelValidationMessage([
       {
-        path: ['options', 'fieldOptions', 'tilt', 'max'],
+        path: ['options', 'fieldOptions', 'latency', 'max'],
         message
       }
     ]),
-    'tilt · ' + message
+    'latency · ' + message
   )
 })

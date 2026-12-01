@@ -25,7 +25,7 @@ function setAccount(value: string) {
         >
           <UInput
             v-model="form.name"
-            placeholder="Pier tilt above threshold"
+            placeholder="Response time above threshold"
             class="w-full"
           />
         </UFormField>
@@ -36,7 +36,7 @@ function setAccount(value: string) {
           <UTextarea
             v-model="form.summary"
             :rows="3"
-            placeholder="Describe the sensor location and what your team should check."
+            placeholder="Describe the condition and what to check."
             class="w-full"
           />
         </UFormField>
@@ -113,7 +113,7 @@ function setAccount(value: string) {
         >
           <UInputTags
             v-model="form.emailRecipients"
-            placeholder="engineer@example.com"
+            placeholder="alerts@example.com"
             aria-label="Email recipients"
             class="w-full"
             :max="50"

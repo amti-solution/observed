@@ -9,10 +9,7 @@ function createDashboardLibrary() {
     canEditDashboard,
     canDeleteDashboard
   } = useAccessPermissions()
-  usePageSeo(
-    'Dashboards',
-    'Build and organize custom sensor dashboards for buildings, bridges, and other structures.'
-  )
+  usePageSeo('Dashboards', 'Build and organize custom dashboards with InfluxDB data.')
   const { data: dashboards, error: loadError, status, refresh } = useDashboards()
   const { data: sources, error: sourcesError, hasDataSources } = useDataSourceRequirement(canWrite)
   const { busy, perform, error } = useAsyncAction()

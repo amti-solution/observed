@@ -40,12 +40,12 @@ test('partial query failure preserves query identity and aliases without changin
   const options = {
     ...defaultPanelOptions(),
     queryAliases: {
-      0: 'Failed sensor',
-      1: 'Working sensor'
+      0: 'Failed metric',
+      1: 'Working metric'
     }
   }
   const series = toTimeSeries(batch.results, undefined, options)
-  assert.equal(series[0]?.label, 'Working sensor')
+  assert.equal(series[0]?.label, 'Working metric')
   assert.match(series[0]?.id ?? '', /^B ·/)
 })
 

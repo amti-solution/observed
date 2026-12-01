@@ -16,7 +16,7 @@ FROM oven/bun:${BUN_VERSION}-alpine AS runtime
 RUN apk upgrade --no-cache
 WORKDIR /app
 LABEL org.opencontainers.image.title="Observed" \
-      org.opencontainers.image.description="Structural health monitoring dashboards and sensor alerts" \
+      org.opencontainers.image.description="Custom InfluxDB dashboards with email alerts" \
       org.opencontainers.image.source="https://github.com/amti-solution/observed" \
       org.opencontainers.image.vendor="AMTI" \
       org.opencontainers.image.licenses="Apache-2.0"

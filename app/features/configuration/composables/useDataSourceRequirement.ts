@@ -13,8 +13,8 @@ export function useDataSourceRequirement(showNotice: MaybeRefOrGetter<boolean> =
       ? {
           title: 'Connect InfluxDB',
           description: isAdmin.value
-            ? 'Add an InfluxDB data source to create dashboards and sensor alerts.'
-            : 'Ask an administrator to connect InfluxDB before creating dashboards and sensor alerts.',
+            ? 'Add an InfluxDB data source to create dashboards and alerts.'
+            : 'Ask an administrator to connect InfluxDB before creating dashboards and alerts.',
           color: 'warning',
           actions: isAdmin.value
             ? [

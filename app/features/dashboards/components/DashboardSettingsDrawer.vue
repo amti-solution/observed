@@ -85,14 +85,14 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
           >
             <UInput
               v-model="draft.name"
-              placeholder="Structure monitoring"
+              placeholder="Application metrics"
               class="w-full"
             />
           </UFormField>
           <UFormField label="Description">
             <UTextarea
               v-model="draft.description"
-              placeholder="Describe the structure and sensor measurements"
+              placeholder="Describe this dashboard and its metrics"
               :rows="3"
               class="w-full"
             />
@@ -113,7 +113,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             <UInput
               :model-value="tagText"
               class="w-full"
-              placeholder="bridge, north-span, structural"
+              placeholder="production, api, performance"
               @update:model-value="tagText = String($event); draft.tags = tagText.split(',').map(tag => tag.trim()).filter(Boolean)"
             />
           </UFormField>
@@ -155,7 +155,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               >
                 <UInput
                   v-model="variable.name"
-                  placeholder="sensor"
+                  placeholder="instance"
                   class="w-full"
                 />
               </UFormField><UButton
@@ -170,7 +170,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
             <UFormField label="Display label">
               <UInput
                 v-model="variable.label"
-                placeholder="Sensor"
+                placeholder="Instance"
                 class="w-full"
               />
             </UFormField>
@@ -219,7 +219,7 @@ useErrorToast(() => (settings.value ? error.value || settingsError.value : ''))
               hint="Comma separated"
             >
               <UInput
-                placeholder="sensor-a, sensor-b"
+                placeholder="api-01, api-02"
                 :model-value="variable.values.join(', ')"
                 class="w-full"
                 @change="updateVariable(variable, ($event.target as HTMLInputElement).value)"

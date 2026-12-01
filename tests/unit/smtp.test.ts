@@ -44,9 +44,9 @@ test('SMTP settings and recipient lists validate and normalize without header in
     false
   )
   const input = {
-    name: 'Tilt',
+    name: 'Latency',
     dataSourceId: randomUUID(),
-    query: 'tilt',
+    query: 'latency',
     range: '1h',
     enabled: true,
     interval: 60,
@@ -54,10 +54,10 @@ test('SMTP settings and recipient lists validate and normalize without header in
     reducer: 'last',
     threshold: 1,
     smtpAccountId: randomUUID(),
-    emailRecipients: ['Engineer@Example.test', 'owner@example.test']
+    emailRecipients: ['Analyst@Example.test', 'owner@example.test']
   }
   assert.deepEqual(alertRuleSchema.parse(input).emailRecipients, [
-    'engineer@example.test',
+    'analyst@example.test',
     'owner@example.test'
   ])
 
@@ -120,7 +120,7 @@ test('SMTP service encrypts credentials, preserves blank edits, clears relay cre
     true
   )
   await service.verify(saved.id)
-  await service.send(saved.id, 'engineer@example.test', {
+  await service.send(saved.id, 'analyst@example.test', {
     subject: 'Test',
     text: 'Test',
     html: '<p>Test</p>'
@@ -128,9 +128,9 @@ test('SMTP service encrypts credentials, preserves blank edits, clears relay cre
   const rule = await store.create(
     'alertRules',
     alertRuleSchema.parse({
-      name: 'Tilt',
+      name: 'Latency',
       dataSourceId: randomUUID(),
-      query: 'tilt',
+      query: 'latency',
       range: '1h',
       enabled: false,
       interval: 60,
@@ -138,7 +138,7 @@ test('SMTP service encrypts credentials, preserves blank edits, clears relay cre
       reducer: 'last',
       threshold: 1,
       smtpAccountId: saved.id,
-      emailRecipients: ['engineer@example.test']
+      emailRecipients: ['analyst@example.test']
     })
   )
   await assert.rejects(service.deleteAccount(saved.id), /Remove this SMTP account/)
@@ -212,10 +212,10 @@ test('SMTP gateway verifies and delivers multipart email to a local capture serv
     for (const state of ['firing', 'normal'] as const) {
       await gateway.send(
         settings,
-        'engineer@example.test',
+        'analyst@example.test',
         formatAlertNotification(
           {
-            name: 'Tilt',
+            name: 'Latency',
             operator: 'gt',
             threshold: 1
           },
@@ -224,16 +224,16 @@ test('SMTP gateway verifies and delivers multipart email to a local capture serv
             value: 2,
             time: '2026-11-24T00:00:00Z'
           },
-          'Sensors'
+          'Metrics'
         )
       )
     }
 
     assert.equal(received.length, 2)
-    assert.deepEqual(received[0]!.recipients, ['engineer@example.test'])
+    assert.deepEqual(received[0]!.recipients, ['analyst@example.test'])
     assert.match(received[0]!.body, /multipart\/alternative/)
-    assert.match(received[0]!.body, /Subject: \[Observed\] Firing: Tilt/)
-    assert.match(received[1]!.body, /Subject: \[Observed\] Recovered: Tilt/)
+    assert.match(received[0]!.body, /Subject: \[Observed\] Firing: Latency/)
+    assert.match(received[1]!.body, /Subject: \[Observed\] Recovered: Latency/)
     assert.match(received[0]!.body, /Content-Type: text\/plain/)
     assert.match(received[0]!.body, /Content-Type: text\/html/)
     await assert.rejects(

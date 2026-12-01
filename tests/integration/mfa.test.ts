@@ -37,7 +37,7 @@ test('MFA is optional, encrypts secrets, gates password sessions, consumes proof
   const auth = new AuthService(accounts, passwords, new JwtAccessTokens(key), false, undefined, mfa)
   const credentials = {
     email: 'mfa@example.test',
-    name: 'MFA engineer',
+    name: 'MFA analyst',
     password: 'test-only-mfa-password'
   }
   const code = (secret: string) => new TOTP({ secret }).generate({ timestamp: now })

@@ -78,7 +78,7 @@ for (const publicOrigin of [
             'auth/session': {
               user: {
                 id: randomUUID(),
-                name: 'Engineer',
+                name: 'Analyst',
                 email: 'production@example.test',
                 role: 'admin',
                 enabled: true
@@ -162,7 +162,7 @@ for (const publicOrigin of [
             name: 'Row title',
             exact: false
           })
-          .fill('Temporary deck row')
+          .fill('Temporary group')
         await temporaryRow
           .getByRole('button', {
             name: 'Add row',
@@ -209,7 +209,7 @@ for (const publicOrigin of [
             name: 'Panel title',
             exact: true
           })
-          .fill('Pier tilt')
+          .fill('Instance latency')
         await editor
           .getByRole('tab', {
             name: 'Code',
@@ -221,7 +221,7 @@ for (const publicOrigin of [
             name: 'Query',
             exact: true
           })
-          .fill('from(bucket: "bridge-sensors") |> range(start: -1h)')
+          .fill('from(bucket: "service-metrics") |> range(start: -1h)')
         const queried = page.waitForResponse(
           response =>
             response.url().endsWith('/api/observe/queries')
@@ -274,7 +274,7 @@ for (const publicOrigin of [
             name: 'Row title',
             exact: false
           })
-          .fill('Bridge deck')
+          .fill('Service metrics')
         await row
           .getByRole('button', {
             name: 'Add row',
@@ -313,7 +313,7 @@ for (const publicOrigin of [
             exact: true
           })
           .waitFor()
-        await page.getByText('Pier tilt', { exact: true }).first().waitFor()
+        await page.getByText('Instance latency', { exact: true }).first().waitFor()
         const panelCard = page.locator('.panel-surface').first()
         const menuButton = panelCard.getByRole('button', {
           name: 'Panel actions',

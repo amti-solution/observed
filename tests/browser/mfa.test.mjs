@@ -71,7 +71,7 @@ test(
       }
 
       const session = await api(context, 'auth/setup', 'POST', {
-        name: 'MFA engineer',
+        name: 'MFA analyst',
         email,
         password
       })

@@ -136,7 +136,7 @@ test('relational workspace CRUD, foreign keys, snapshots and concurrent revision
       reducer: 'last',
       field: 'value',
       smtpAccountId: destination.id,
-      emailRecipients: ['engineer@example.test']
+      emailRecipients: ['analyst@example.test']
     })
     assert.equal((await repository.dueAlerts(new Date(Date.now() + 1000))).length, 1)
     await assert.rejects(repository.delete('smtpAccounts', destination.id), conflict)
@@ -180,9 +180,9 @@ test('email migration discards the retired channel while preserving rules, encry
       ciphertext: 'encrypted-source'
     })
     const rule = await records.create('alertRules', {
-      name: 'Tilt',
+      name: 'Latency',
       dataSourceId: source.id,
-      query: 'tilt',
+      query: 'latency',
       range: '1h',
       enabled: false,
       interval: 60,
@@ -257,20 +257,20 @@ test('SMTP accounts recover from the intermediate schema even when migration 11 
       invalidAccountId
     ])
     const rule = await records.create('alertRules', {
-      name: 'Tilt',
+      name: 'Latency',
       dataSourceId: source.id,
-      query: 'tilt',
+      query: 'latency',
       range: '1h',
       enabled: false,
       interval: 60,
       smtpAccountId: invalidAccountId,
-      emailRecipients: ['engineer@example.test'],
+      emailRecipients: ['analyst@example.test'],
       operator: 'gt',
       reducer: 'last',
       field: '_value',
       threshold: 0.5,
       notificationFiring: true,
-      notifiedRecipients: ['engineer@example.test']
+      notifiedRecipients: ['analyst@example.test']
     })
     await database.close()
     upgraded = new PostgresDatabase(connection!)

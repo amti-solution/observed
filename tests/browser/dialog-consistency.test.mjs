@@ -16,15 +16,15 @@ test('regular dialogs share compact spacing, borderless sections, subtle overlay
     })
     const editor = {
       id: crypto.randomUUID(),
-      name: 'Bridge engineer',
-      email: 'engineer.editor@example.test',
+      name: 'Service analyst',
+      email: 'analyst.editor@example.test',
       role: 'editor',
       enabled: true
     }
     const admin = {
       id: crypto.randomUUID(),
-      name: 'Engineer',
-      email: 'engineer@example.test',
+      name: 'Analyst',
+      email: 'analyst@example.test',
       role: 'admin',
       enabled: true,
       hasPassword: true

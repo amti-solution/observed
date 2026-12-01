@@ -17,7 +17,7 @@ test('malformed upstream query responses become actionable gateway errors', asyn
   const client = new InfluxClient(async () => '<html>Unexpected proxy response</html>')
   await assert.rejects(
     client.query(source, {
-      query: 'SELECT value FROM sensor',
+      query: 'SELECT value FROM metric',
       range: '1h'
     }),
     (error: unknown) => {

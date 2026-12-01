@@ -20,7 +20,11 @@ async function assertProductCopy(page) {
       )
     ].join('\n')
   )
-  assert.doesNotMatch(copy, /\bworkspace\b|\bObserve\b|AMTI Observe/i, page.url())
+  assert.doesNotMatch(
+    copy,
+    /\bworkspace\b|\bObserve\b|AMTI Observe|structural|structure monitoring|civil engineers?|contractors?|\bsensors?\b|\bbridges?\b/i,
+    page.url()
+  )
 }
 
 async function inspectDialog(page, name, trigger, dismiss = 'Cancel') {
@@ -65,8 +69,8 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
             user: signedIn
               ? {
                   id: state.source.id,
-                  name: 'Engineer',
-                  email: 'engineer@example.test',
+                  name: 'Analyst',
+                  email: 'analyst@example.test',
                   role: 'admin',
                   enabled: true,
                   hasPassword: true
@@ -147,8 +151,9 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       .waitFor()
     await assertProductCopy(page)
     assert.equal(await page.title(), 'Sign in · Observed')
-    assert.match(await page.locator('.auth-story').innerText(), /Structural Health Monitoring/i)
-    assert.match(await page.locator('.auth-story').innerText(), /buildings, bridges/)
+    assert.match(await page.locator('.auth-story').innerText(), /Custom dashboards/i)
+    assert.match(await page.locator('.auth-story').innerText(), /email alerts/i)
+    assert.match(await page.locator('.auth-story').innerText(), /InfluxDB data/)
     assert.equal(
       await page.locator('meta[name="application-name"]').getAttribute('content'),
       'Observed'
@@ -201,7 +206,7 @@ test('Observed identity follows page navigation while preserving AMTI assets', a
       )
       assert.match(
         await page.locator('meta[name="description"]').getAttribute('content'),
-        /sensor|monitoring|Observed/i
+        /metric|dashboard|InfluxDB|Observed/i
       )
       const brand = page.getByRole('link', {
         name: 'Observed overview',
@@ -406,8 +411,8 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
         await page
           .getByText('Create the first administrator account for Observed.', { exact: true })
           .waitFor()
-        await page.locator('input[name="name"]').fill('Engineer')
-        await page.locator('input[name="email"]').fill('engineer@example.test')
+        await page.locator('input[name="name"]').fill('Analyst')
+        await page.locator('input[name="email"]').fill('analyst@example.test')
         await page.locator('input[name="password"]').fill('incorrect-password')
         await page
           .getByRole('button', {
@@ -442,7 +447,7 @@ test('sign-in, provider errors and initial setup use Observed copy without retir
       }
 
       if (scenario === 'sign-in') {
-        await page.locator('input[name="email"]').fill('engineer@example.test')
+        await page.locator('input[name="email"]').fill('analyst@example.test')
         await page.locator('input[name="password"]').fill('incorrect-password')
         await page
           .getByRole('button', {

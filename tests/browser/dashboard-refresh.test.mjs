@@ -37,7 +37,7 @@ test('refresh presets schedule queries, Off cancels them, and Auto/day settings 
           json: {
             user: {
               id: crypto.randomUUID(),
-              name: 'Engineer',
+              name: 'Analyst',
               role: 'admin',
               enabled: true
             },

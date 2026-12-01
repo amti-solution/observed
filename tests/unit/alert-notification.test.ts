@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { formatAlertNotification } from '~~/server/features/alerts/application/format-alert-notification'
 
 const rule = {
-  name: 'Bridge pier tilt > 0.5°',
-  summary: 'Check the tilt sensor.',
+  name: 'Response time > 0.5 s',
+  summary: 'Check the latency metric.',
   severity: 'warning' as const,
   operator: 'gt' as const,
   threshold: 0.5
@@ -20,7 +20,7 @@ test('multipart firing and recovery email identify the alert, source, value, thr
         value: 0.625,
         time
       },
-      'Sensor measurements'
+      'Metric measurements'
     )
     assert.match(
       message.subject,
@@ -28,18 +28,18 @@ test('multipart firing and recovery email identify the alert, source, value, thr
     )
 
     for (const detail of [
-      'Data source: Sensor measurements',
+      'Data source: Metric measurements',
       'Current value: 0.625',
       'Threshold: > 0.5',
       '20 Nov 2026, 01:42:00 UTC',
       'Severity: Warning',
-      'Check the tilt sensor.'
+      'Check the latency metric.'
     ]) {
       assert.ok(message.text.includes(detail))
     }
 
     assert.ok(message.html.includes('<!doctype html>'))
-    assert.ok(message.html.includes('Sensor measurements'))
+    assert.ok(message.html.includes('Metric measurements'))
     assert.ok(message.html.includes(state === 'firing' ? 'Firing' : 'Recovered'))
   }
 })
@@ -76,7 +76,7 @@ test('all operators, null readings, omitted details and event timezone remain ex
   ] as const) {
     const message = formatAlertNotification(
       {
-        name: 'Tilt',
+        name: 'Latency',
         operator,
         threshold: 0
       },

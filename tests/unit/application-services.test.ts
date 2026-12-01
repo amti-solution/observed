@@ -234,11 +234,11 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
     listSources: async () => [
       {
         id: sourceId,
-        name: 'Bridge sensors',
+        name: 'Service metrics',
         url: 'http://influx.test',
         queryLanguage: 'flux',
         organization: 'test',
-        database: 'sensors',
+        database: 'metrics',
         hasSecret: true
       }
     ],
@@ -266,9 +266,9 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
     { now: () => now }
   )
   const input = {
-    name: 'Pier tilt',
+    name: 'Instance latency',
     dataSourceId: sourceId,
-    query: 'tilt',
+    query: 'latency',
     range: '1h' as const,
     smtpAccountId: null,
     emailRecipients: [],
@@ -290,7 +290,7 @@ test('in-app alerts work without Email, deduplicate episodes and honor pending, 
     store.notifications.map(item => item.state),
     ['firing']
   )
-  assert.equal(store.notifications[0]?.sourceName, 'Bridge sensors')
+  assert.equal(store.notifications[0]?.sourceName, 'Service metrics')
   queryFails = true
   await service.evaluateAlert(rule.id)
   assert.equal(store.notifications.length, 1)
@@ -364,7 +364,7 @@ test('dashboard restore keeps distinct identities and row membership for panels 
     dataSourceId: sourceId
   }
   const original = {
-    name: 'Sensors',
+    name: 'Metrics',
     description: '',
     range: '1h' as const,
     refresh: 0,
@@ -372,7 +372,7 @@ test('dashboard restore keeps distinct identities and row membership for panels 
     sections: [
       {
         id: rowId,
-        title: 'Deck',
+        title: 'Group',
         y: 0
       }
     ],
@@ -402,11 +402,11 @@ test('dashboard restore keeps distinct identities and row membership for panels 
   })
   const source = {
     id: sourceId,
-    name: 'Sensors',
+    name: 'Metrics',
     url: 'http://influx.example.test',
     queryLanguage: 'flux' as const,
     organization: 'test',
-    database: 'sensors',
+    database: 'metrics',
     hasSecret: false
   }
   const sources: DataSourceAccess = {

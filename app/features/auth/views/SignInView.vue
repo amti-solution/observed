@@ -62,7 +62,7 @@ useNotice(() =>
           {{ challenge ? 'Verify your sign-in' : settingUp ? 'Set up Observed' : 'Welcome back.' }}
         </h1>
         <p class="auth-form-description">
-          {{ challenge ? recovery ? 'Use one of your saved recovery codes.' : 'Enter the code from your authenticator app.' : settingUp ? 'Create the first administrator account for Observed.' : 'View sensor dashboards, explore trends, and review alerts.' }}
+          {{ challenge ? recovery ? 'Use one of your saved recovery codes.' : 'Enter the code from your authenticator app.' : settingUp ? 'Create the first administrator account for Observed.' : 'Sign in to access your dashboards.' }}
         </p>
       </div>
       <UForm

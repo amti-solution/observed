@@ -96,7 +96,7 @@ test(
       await api('auth/' + (config.setupRequired ? 'setup' : 'sign-in'), 'POST', {
         email: 'notifications@example.test',
         password: 'notification-test-password',
-        ...(config.setupRequired ? { name: 'Production engineer' } : {})
+        ...(config.setupRequired ? { name: 'Production analyst' } : {})
       })
       const page = await context.newPage()
       const errors = []
@@ -118,13 +118,13 @@ test(
         name: 'Add data source',
         exact: true
       })
-      const sourceName = 'Production bridge sensors ' + randomUUID().slice(0, 8)
+      const sourceName = 'Production service metrics ' + randomUUID().slice(0, 8)
       await sourceDialog.getByRole('textbox', { name: /^Name/ }).fill(sourceName)
       await sourceDialog
         .getByRole('textbox', { name: /^URL/ })
         .fill('http://127.0.0.1:' + influx.address().port)
-      await sourceDialog.getByRole('textbox', { name: /^Organization/ }).fill('bridge-monitoring')
-      await sourceDialog.getByRole('textbox', { name: /^Default bucket/ }).fill('bridge-sensors')
+      await sourceDialog.getByRole('textbox', { name: /^Organization/ }).fill('service-monitoring')
+      await sourceDialog.getByRole('textbox', { name: /^Default bucket/ }).fill('service-metrics')
       await sourceDialog.getByLabel('API token', { exact: false }).fill('qa-only-influx-token')
       await sourceDialog
         .getByRole('button', {
@@ -259,7 +259,7 @@ test(
         .click()
       assert.equal((await verified).status(), 200)
       assert.equal(messages.length, 0, 'Connection verification must not send mail')
-      const query = 'from(bucket: "bridge-sensors") |> range(start: -1h)'
+      const query = 'from(bucket: "service-metrics") |> range(start: -1h)'
       await page.goto(baseUrl + '/dashboards')
       await page
         .getByRole('button', {
@@ -284,14 +284,14 @@ test(
         )
       const foreignSource = randomUUID()
       const importedDefinition = {
-        name: 'Production bridge dashboard',
+        name: 'Production service dashboard',
         description: '',
         range: '1h',
         refresh: 0,
         panels: [
           {
             id: randomUUID(),
-            title: 'Pier tilt',
+            title: 'Instance latency',
             type: 'stat',
             span: 6,
             height: 5,
@@ -452,7 +452,7 @@ test(
       })
       assert.equal(invalidSave.status(), 422)
       const invalidMessage = (await invalidSave.json()).data.message
-      assert.match(invalidMessage, /Panel "Pier tilt"/)
+      assert.match(invalidMessage, /Panel "Instance latency"/)
       assert.match(invalidMessage, /Variable "Bucket"/)
       await api('dashboards/' + importedId, 'PUT', {
         ...imported,
@@ -478,13 +478,13 @@ test(
         'A selected source variable must retain a database dependency even without static fallbacks'
       )
 
-      await page.getByText('Pier tilt', { exact: true }).first().waitFor()
+      await page.getByText('Instance latency', { exact: true }).first().waitFor()
       await page.goto(baseUrl + '/alerts?new=1')
       const alertEditor = page.getByRole('dialog', {
         name: 'New alert rule',
         exact: true
       })
-      const alertName = 'Production tilt threshold ' + randomUUID().slice(0, 8)
+      const alertName = 'Production latency threshold ' + randomUUID().slice(0, 8)
       await alertEditor.getByRole('textbox', { name: /^Rule name/ }).fill(alertName)
       await alertEditor
         .getByRole('combobox', {
@@ -526,7 +526,7 @@ test(
         name: 'Email recipients',
         exact: true
       })
-      await recipients.fill('engineer@example.test')
+      await recipients.fill('analyst@example.test')
       await recipients.press('Enter')
       await recipients.fill('owner@example.test')
       await recipients.press('Enter')
@@ -565,7 +565,7 @@ test(
       assert.ok(rule)
       assert.equal(rule.enabled, false)
       assert.equal(rule.smtpAccountId, account.id)
-      assert.deepEqual(rule.emailRecipients, ['engineer@example.test', 'owner@example.test'])
+      assert.deepEqual(rule.emailRecipients, ['analyst@example.test', 'owner@example.test'])
       assert.equal(messages.length, 0, 'Preview and a paused rule must not send mail')
       assert.equal(
         (
@@ -600,7 +600,7 @@ test(
         const decoded = message.body.replace(/=\r?\n/g, '').replace(/=3D/g, '=')
         const recipient = message.recipients[0]
         const other =
-          recipient === 'engineer@example.test' ? 'owner@example.test' : 'engineer@example.test'
+          recipient === 'analyst@example.test' ? 'owner@example.test' : 'analyst@example.test'
         assert.ok(decoded.includes(`Sent to ${recipient} by Observed.`))
         assert.ok(!decoded.includes(other), 'Another recipient must not appear in the message')
         assert.ok(

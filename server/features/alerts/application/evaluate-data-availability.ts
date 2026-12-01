@@ -71,7 +71,7 @@ export function evaluateAlertCondition(
       ...base,
       state: 'error',
       message:
-        'Return numeric readings with valid sample timestamps. Check the selected fields and sensor clock.'
+        'Return numeric readings with valid sample timestamps. Check the selected fields and source clock.'
     }
   }
 

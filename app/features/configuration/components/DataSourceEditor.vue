@@ -33,7 +33,7 @@ useErrorToast(() => (open.value ? error.value : ''))
       <UInput
         v-model="form.name"
         class="w-full"
-        placeholder="Bridge sensor data"
+        placeholder="Application metrics"
       />
     </UFormField>
     <UFormField
@@ -81,7 +81,7 @@ useErrorToast(() => (open.value ? error.value : ''))
       >
         <UInput
           v-model="form.database"
-          :placeholder="form.queryLanguage === 'flux' ? 'bridge-sensors' : 'sensor_metrics'"
+          :placeholder="form.queryLanguage === 'flux' ? 'metrics' : 'metrics'"
           class="w-full"
         />
       </UFormField>

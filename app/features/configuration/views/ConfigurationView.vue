@@ -50,7 +50,7 @@ useErrorToast(loadError, 'Could not load configuration')
     compact
     icon="i-lucide-settings-2"
     title="Configuration"
-    description="Connect sensor data and manage SMTP accounts."
+    description="Connect InfluxDB and manage SMTP accounts."
   >
     <template #actions>
       <UButton
@@ -93,7 +93,7 @@ useErrorToast(loadError, 'Could not load configuration')
         variant="naked"
         icon="i-lucide-database"
         title="Connect your first InfluxDB"
-        description="Connect InfluxDB to query sensor measurements and build dashboards."
+        description="Connect InfluxDB to query metrics and build dashboards."
         size="sm"
         class="surface py-space-lg"
         :actions="[{ label: 'Add data source', icon: 'i-lucide-plus', size: 'sm', onClick: () => edit() }]"

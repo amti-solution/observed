@@ -5,7 +5,7 @@ function createConfiguration() {
   const apiRequest = useApiRequest()
   usePageSeo(
     'Configuration',
-    'Connect InfluxDB sensor data and configure SMTP email accounts in Observed.'
+    'Connect InfluxDB data and configure SMTP email accounts in Observed.'
   )
   const { data: sources, error: loadError, status, refresh } = useDataSources()
   const { busy, perform, error } = useAsyncAction()

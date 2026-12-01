@@ -121,7 +121,7 @@ useDataSourceRequirement(canWrite)
     compact
     icon="i-lucide-bell"
     title="Alerts"
-    description="Monitor readings and data availability with in-app alerts and optional email notifications."
+    description="Manage alert rules and email notifications."
   >
     <template #actions>
       <UButton

@@ -18,35 +18,35 @@
     >
       <div class="auth-story-content">
         <p class="auth-eyebrow">
-          Structural Health Monitoring
+          Custom dashboards
         </p>
         <h2 class="auth-headline">
-          Monitor structures.<br><span class="text-primary">Track sensor data.</span>
+          Your data.<br><span class="text-primary">Your dashboards.</span>
         </h2>
         <p class="auth-story-description">
-          Track sensor readings across your buildings, bridges, and structures.<br>Explore trends
-          and get notified when thresholds are reached.
+          Build custom dashboards with InfluxDB data.<br>Explore trends and get email alerts when
+          conditions change.
         </p>
         <AuthIllustration />
       </div>
       <ul class="auth-features">
         <li>
           <UIcon
-            name="i-lucide-radio"
+            name="i-lucide-database"
             class="size-icon-sm text-primary"
-          /><span>Sensor data</span>
+          /><span>InfluxDB data</span>
         </li>
         <li>
           <UIcon
             name="i-lucide-chart-no-axes-combined"
             class="size-icon-sm text-primary"
-          /><span>Visual trends</span>
+          /><span>Custom dashboards</span>
         </li>
         <li>
           <UIcon
-            name="i-lucide-bell"
+            name="i-lucide-mail"
             class="size-icon-sm text-primary"
-          /><span>Threshold alerts</span>
+          /><span>Email alerts</span>
         </li>
       </ul>
     </aside>

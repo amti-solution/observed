@@ -45,24 +45,24 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     assert.equal((await permissions.get(adminId)).permissions.dashboards.scope, 'all')
     const records = createResourceRepository(database)
     const source = await records.create('dataSources', {
-      name: 'Bridge sensors',
+      name: 'Service metrics',
       url: 'http://influx.test',
       queryLanguage: 'flux',
-      organization: 'sensors',
-      database: 'bridge',
+      organization: 'metrics',
+      database: 'service',
       username: ''
     })
     const dashboard = await records.create('dashboards', {
-      name: 'Bridge',
+      name: 'Service',
       range: '1h',
       refresh: 0,
       description: '',
       panels: []
     })
     const rule = await records.create('alertRules', {
-      name: 'Tilt',
+      name: 'Latency',
       dataSourceId: source.id,
-      query: 'tilt',
+      query: 'latency',
       range: '1h',
       interval: 60,
       enabled: true,
@@ -75,13 +75,13 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     })
     const otherRule = await records.create('alertRules', {
       ...rule,
-      name: 'Private tilt'
+      name: 'Private latency'
     })
     // Creation and creator permissions commit together, including All View overrides.
     const ownDashboard = await records.create(
       'dashboards',
       {
-        name: 'Editor bridge',
+        name: 'Editor service',
         range: '1h',
         refresh: 0,
         description: '',
@@ -109,7 +109,7 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     const secondOwn = await records.create(
       'dashboards',
       {
-        name: 'Second editor bridge',
+        name: 'Second editor service',
         range: '1h',
         refresh: 0,
         description: '',
@@ -252,7 +252,7 @@ test('PostgreSQL permissions derive notifications from alert grants and enforce 
     for (const [index, ruleId] of [rule.id, otherRule.id].entries()) {
       const payload = {
         alertRuleId: ruleId,
-        alertName: index ? 'Private tilt' : 'Tilt',
+        alertName: index ? 'Private latency' : 'Latency',
         sourceName: source.name,
         state: 'firing',
         value: 0.7,

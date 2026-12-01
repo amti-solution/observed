@@ -114,7 +114,7 @@ async function fixture(browser, width = 1440) {
       'auth/session': {
         user: {
           id: randomUUID(),
-          name: 'Test engineer',
+          name: 'Test analyst',
           email: 'freshness@example.test',
           role: 'admin',
           enabled: true
@@ -231,7 +231,7 @@ test(
         name: 'New alert rule',
         exact: true
       })
-      await alert.getByLabel('Rule name', { exact: false }).fill('Sensor data stopped')
+      await alert.getByLabel('Rule name', { exact: false }).fill('Metric data stopped')
       await alert
         .getByRole('combobox', {
           name: 'Alert type',

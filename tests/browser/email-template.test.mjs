@@ -14,13 +14,13 @@ const examples = JSON.parse(
       '-e',
       String.raw`
   import { formatAlertNotification } from './server/features/alerts/application/format-alert-notification';
-  const rule = { name: 'Sensor tilt above threshold', summary: 'Check the latest readings and sensor connection.\nReview the alert history before taking action.', severity: 'warning', operator: 'gt', threshold: 0.5 };
+  const rule = { name: 'Metric latency above threshold', summary: 'Check the latest readings and metric connection.\nReview the alert history before taking action.', severity: 'warning', operator: 'gt', threshold: 0.5 };
   const time = '2026-11-24T03:30:00.000Z';
-  const build = (input, state, value, example = false, source = 'Bridge sensors') => formatAlertNotification(input, { state, value, time }, source, { example, recipient: 'johndoe@example.com' });
+  const build = (input, state, value, example = false, source = 'Service metrics') => formatAlertNotification(input, { state, value, time }, source, { example, recipient: 'johndoe@example.com' });
   console.log(JSON.stringify({
     firing: build(rule, 'firing', 0.75), recovered: build(rule, 'normal', 0.25), example: build(rule, 'firing', 0.75, true),
-    minimal: build({ name: 'Displacement', operator: 'lte', threshold: 0.000001 }, 'normal', null),
-    long: build({ ...rule, name: 'Sensor'.repeat(24), summary: 'Measurement'.repeat(80), threshold: 100000000000000 }, 'firing', 100000000000001, false, 'Source'.repeat(24))
+    minimal: build({ name: 'Queue depth', operator: 'lte', threshold: 0.000001 }, 'normal', null),
+    long: build({ ...rule, name: 'Metric'.repeat(24), summary: 'Measurement'.repeat(80), threshold: 100000000000000 }, 'firing', 100000000000001, false, 'Source'.repeat(24))
   }));
 `
     ],

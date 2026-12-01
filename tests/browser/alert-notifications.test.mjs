@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
-import { exerciseSensorAlertFlow } from './sensor-alert-flow.mjs'
+import { exerciseMetricAlertFlow } from './metric-alert-flow.mjs'
 
 const connection = process.env.NOTIFICATION_TEST_DATABASE_URL
 
@@ -33,7 +33,7 @@ test(
           data: {
             email: 'notifications@example.test',
             password: 'notification-test-password',
-            ...(configuration.setupRequired ? { name: 'Monitoring engineer' } : {})
+            ...(configuration.setupRequired ? { name: 'Monitoring analyst' } : {})
           }
         }
       )
@@ -43,13 +43,13 @@ test(
         const item = {
           alertRuleId: randomUUID(),
           alertName: name,
-          sourceName: 'Bridge sensors',
+          sourceName: 'Service metrics',
           state,
           value: state === 'firing' ? 0.7 : 0.2,
           threshold: 0.5,
           operator: 'gt',
           severity: 'warning',
-          summary: 'Check the sensor measurements on the bridge pier.',
+          summary: 'Check the metric measurements on the service instance.',
           occurredAt: new Date().toISOString()
         }
         await pool.query(
@@ -58,7 +58,7 @@ test(
         )
       }
 
-      await event('Previous pier tilt', 'firing')
+      await event('Previous instance latency', 'firing')
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -99,26 +99,26 @@ test(
       )
       const inboxPanel = page.getByRole('region', { name: 'Alert notifications' })
       await notificationButton.click()
-      await inboxPanel.getByText('Previous pier tilt', { exact: true }).waitFor()
+      await inboxPanel.getByText('Previous instance latency', { exact: true }).waitFor()
       assert.equal(
         await page.getByRole('region', { name: 'Alert notifications' }).locator('footer').count(),
         0
       )
       assert.equal(
-        await page.getByText('Firing · Previous pier tilt', { exact: true }).count(),
+        await page.getByText('Firing · Previous instance latency', { exact: true }).count(),
         0,
         'Old events must not replay as toasts'
       )
-      await event('Deck strain', 'firing')
-      await page.getByText('Firing · Deck strain', { exact: true }).waitFor({ timeout: 10000 })
+      await event('Request latency', 'firing')
+      await page.getByText('Firing · Request latency', { exact: true }).waitFor({ timeout: 10000 })
       await inboxPanel
         .getByRole('listitem')
-        .filter({ has: page.getByText('Deck strain', { exact: true }) })
+        .filter({ has: page.getByText('Request latency', { exact: true }) })
         .getByRole('button', { name: 'Mark as read' })
         .click()
       await inboxPanel
         .getByRole('listitem')
-        .filter({ has: page.getByText('Deck strain', { exact: true }) })
+        .filter({ has: page.getByText('Request latency', { exact: true }) })
         .getByRole('button', { name: 'Mark as read' })
         .waitFor({ state: 'hidden' })
       assert.equal(
@@ -146,8 +146,10 @@ test(
         }
       }
 
-      await event('Deck strain', 'recovered')
-      await page.getByText('Recovered · Deck strain', { exact: true }).waitFor({ timeout: 10000 })
+      await event('Request latency', 'recovered')
+      await page
+        .getByText('Recovered · Request latency', { exact: true })
+        .waitFor({ timeout: 10000 })
       const savedReads = page.waitForResponse(
         response =>
           response.url().endsWith('/api/observe/notifications/read')
@@ -174,7 +176,7 @@ test(
           exact: true
         })
         .click()
-      await inboxPanel.getByText('Previous pier tilt', { exact: true }).waitFor()
+      await inboxPanel.getByText('Previous instance latency', { exact: true }).waitFor()
       assert.equal(
         await inboxPanel
           .getByRole('button', {
@@ -184,7 +186,7 @@ test(
           .count(),
         0
       )
-      assert.equal(await page.getByText('Recovered · Deck strain', { exact: true }).count(), 0)
+      assert.equal(await page.getByText('Recovered · Request latency', { exact: true }).count(), 0)
       // All roles receive automatic in-app alerts, independently of Email and other users' reads.
       const userEmail = randomUUID() + '@example.test'
       const createUser = await context.request.post(baseUrl + '/api/observe/users', {
@@ -243,11 +245,11 @@ test(
       const source = await context.request.post(baseUrl + '/api/observe/data-sources', {
         headers: { origin: baseUrl },
         data: {
-          name: 'Bridge sensors ' + randomUUID(),
+          name: 'Service metrics ' + randomUUID(),
           url: 'http://influx.example.test',
           queryLanguage: 'flux',
-          organization: 'sensors',
-          database: 'bridge',
+          organization: 'metrics',
+          database: 'service',
           secret: 'test-only-token'
         }
       })
@@ -268,7 +270,7 @@ test(
         exact: true
       })
       await editor.waitFor()
-      const ruleName = 'Bridge tilt ' + randomUUID()
+      const ruleName = 'Service latency ' + randomUUID()
       await editor.getByRole('textbox', { name: 'Rule name' }).fill(ruleName)
       await editor
         .getByRole('tab', {
@@ -281,7 +283,7 @@ test(
           name: 'Query',
           exact: true
         })
-        .fill('from(bucket: "bridge") |> range(start: -15m)')
+        .fill('from(bucket: "service") |> range(start: -15m)')
       await editor
         .getByRole('button', {
           name: 'Save rule',
@@ -315,7 +317,7 @@ test(
       await page.waitForTimeout(2500)
       assert.equal(await page.getByText('Firing · After sign out', { exact: true }).count(), 0)
       assert.deepEqual(errors, [])
-      await exerciseSensorAlertFlow(browser)
+      await exerciseMetricAlertFlow(browser)
     } finally {
       await browser.close()
       await pool.end()

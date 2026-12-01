@@ -19,9 +19,9 @@ test('classic inbox preserves notification content and read actions without mobi
         sequence: String(index + 1),
         alertRuleId: crypto.randomUUID(),
         alertName: index
-          ? 'Long sensor alert name for bridge expansion joint monitoring'
-          : 'Deck displacement',
-        sourceName: 'Building sensors / a long measurement source',
+          ? 'Long metric alert name for service expansion joint monitoring'
+          : 'Queue depth',
+        sourceName: 'Building metrics / a long measurement source',
         state,
         value: index ? null : 0.018583,
         threshold: 0.03,
@@ -51,8 +51,8 @@ test('classic inbox preserves notification content and read actions without mobi
             json: {
               user: {
                 id: crypto.randomUUID(),
-                name: 'Engineer',
-                email: 'engineer@example.test',
+                name: 'Analyst',
+                email: 'analyst@example.test',
                 role: 'admin',
                 enabled: true,
                 realtimeAlertToasts: false
@@ -97,7 +97,7 @@ test('classic inbox preserves notification content and read actions without mobi
         })
         .click()
       const panel = page.getByRole('region', { name: 'Alert notifications' })
-      await panel.getByText('Deck displacement', { exact: true }).waitFor()
+      await panel.getByText('Queue depth', { exact: true }).waitFor()
       assert.equal(await panel.locator('li').count(), 2)
       assert.equal(await panel.getByText('Current value 0.018583', { exact: true }).count(), 1)
       assert.equal(await panel.locator('dl, [data-slot=badge]').count(), 0)

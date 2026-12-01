@@ -10,7 +10,7 @@ const key = () => randomBytes(32).toString('base64')
 test('container setup encodes database credentials and supports an external database', () => {
   const environment = {
     OBSERVE_SECRET_KEY: key(),
-    POSTGRES_USER: 'sensor@team',
+    POSTGRES_USER: 'metric@team',
     POSTGRES_PASSWORD: 'special:/?#@%password',
     POSTGRES_DB: 'observed metrics'
   }
