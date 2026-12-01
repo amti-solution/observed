@@ -87,7 +87,7 @@ node --test --test-concurrency=1 \
 
 The permissions test also verifies Overview counts for Admin, Editor, and Viewer against the real API/database, and opens both creation editors through Quick access.
 
-These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Sensor data comes from a simulated server, not production InfluxDB/email. Never target an active deployment merely to obtain a screenshot.
+These tests initialize/sign in the fixture account `notifications@example.test` using test credentials in source, create accounts/resources, insert events, and may TRUNCATE notifications. Start with a fresh QA database to avoid conflicting administrator credentials. Metric data comes from a simulated server, not production InfluxDB/email. Never target an active deployment merely to obtain a screenshot.
 
 ## Docker runtime
 
@@ -104,7 +104,7 @@ DOCKER_TEST_ENV_FILE=/tmp/observed-smoke.env \
 node --test tests/docker/runtime.test.mjs
 ```
 
-The test requires a local origin and a project name ending in `-smoke`. Use a fixed host port for this suite; Docker assigns a new random port when a container published on port `0` is recreated. The runtime test enables the PostgreSQL profile in the single Compose file. It checks container privileges, setup/auth, host sensor simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
+The test requires a local origin and a project name ending in `-smoke`. Use a fixed host port for this suite; Docker assigns a new random port when a container published on port `0` is recreated. The runtime test enables the PostgreSQL profile in the single Compose file. It checks container privileges, setup/auth, host metric simulation, queries, firing/recovery, SSE, persistence after app recreation, readiness during database outage, backup/restore, credential decryption, and browser sign-in. It sends no real external email messages. Remove only the dedicated QA stack/volumes:
 
 ```sh
 docker compose --env-file /tmp/observed-smoke.env down --volumes

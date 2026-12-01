@@ -1,9 +1,9 @@
 {
-  "name": "Pier P2 tilt threshold",
-  "summary": "Review pier P2 tilt readings.",
+  "name": "Instance api-02 latency threshold",
+  "summary": "Review instance api-02 latency readings.",
   "severity": "warning",
   "dataSourceId": "11111111-1111-4111-8111-111111111111",
-  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"structure_sensors\" and r._field == \"tilt\")\n  |> filter(fn: (r) => r.sensor == \"P2\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"metrics\" and r._field == \"latency\")\n  |> filter(fn: (r) => r.instance == \"api-02\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
   "range": "1h",
   "enabled": true,
   "emailRecipients": [],

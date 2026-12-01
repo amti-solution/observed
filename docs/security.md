@@ -20,7 +20,7 @@ Password, account/challenge, verification, and management throttles apply. MFA h
 
 Middleware checks routes/roles, PermissionService checks resources, collection/notification reads are filtered, and Editor deletion requires ownership. Frontend route guards are not the access boundary.
 
-All signed-in users may query all sources. This does not isolate raw sensor data between tenants. Administrators control source URLs and credentials. Private network connectivity is intentional; no source network sandbox is provided. Limit administrator access and egress according to installation needs.
+All signed-in users may query all sources. This does not isolate raw metric data between tenants. Administrators control source URLs and credentials. Private network connectivity is intentional; no source network sandbox is provided. Limit administrator access and egress according to installation needs.
 
 The per-user alert pop-up preference changes client presentation only. It does not grant access, change rule permissions, stop event persistence/streaming, or suppress email delivery. Only the authenticated principal can change their own preference.
 

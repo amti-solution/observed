@@ -1,6 +1,6 @@
 # Observed documentation
 
-Observed is a dashboard and monitoring application for visualizing metrics, configuring alerts, and receiving notifications from your connected data sources. This documentation describes the implementation in this repository, rather than a list of planned features. Documentation and application-owned text use English.
+Observed is a custom dashboard application for InfluxDB time-series data, with charts, tables, alert rules, and email notifications through SMTP. These guides cover using, deploying, and developing the application. Documentation and application-owned text use English.
 
 ## Read in the application
 

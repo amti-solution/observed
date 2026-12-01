@@ -1,6 +1,6 @@
 # Observed
 
-Observed brings your metrics into custom dashboards, with visualizations, threshold and no-data alerts, and notifications.
+Observed is a custom dashboard application for InfluxDB data, with charts, tables, and email alerts.
 
 This guide deploys the ready-to-run image from [Docker Hub](https://hub.docker.com/r/amtisolustion/observed). Images support Linux AMD64 and ARM64.
 

@@ -4,7 +4,7 @@ This review covers the Observed source tree after release 1.0.6 and the security
 
 ## Scope
 
-The review inspected authentication and OIDC, session rotation/revocation, role and resource permissions, notifications, request parsing, JSON import and field configuration, credential encryption, parameterized persistence, upstream requests, SMTP delivery, documentation rendering, dependencies, and the Docker runtime. Automated verification uses disposable PostgreSQL databases and simulated sensor/SMTP services. It does not send real email or probe customer infrastructure.
+The review inspected authentication and OIDC, session rotation/revocation, role and resource permissions, notifications, request parsing, JSON import and field configuration, credential encryption, parameterized persistence, upstream requests, SMTP delivery, documentation rendering, dependencies, and the Docker runtime. Automated verification uses disposable PostgreSQL databases and simulated metric/SMTP services. It does not send real email or probe customer infrastructure.
 
 ## Remediated findings
 

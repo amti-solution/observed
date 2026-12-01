@@ -7,8 +7,8 @@ This reference describes implementation details for developers and advanced quer
 ```flux
 from(bucket: v.defaultBucket)
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
-  |> filter(fn: (r) => r._measurement == "structure_sensors")
-  |> filter(fn: (r) => r._field == "tilt" and r.sensor == "P2")
+  |> filter(fn: (r) => r._measurement == "metrics")
+  |> filter(fn: (r) => r._field == "latency" and r.instance == "api-02")
   |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
 ```
 
@@ -17,10 +17,10 @@ The server provides `v.defaultBucket`, `v.timeRangeStart`, `v.timeRangeStop`, an
 ## InfluxQL example
 
 ```sql
-SELECT mean("tilt") AS "tilt"
-FROM "structure_sensors"
-WHERE $timeFilter AND "sensor" = 'P2'
-GROUP BY time($__interval), "sensor" fill(null)
+SELECT mean("latency") AS "latency"
+FROM "metrics"
+WHERE $timeFilter AND "instance" = 'api-02'
+GROUP BY time($__interval), "instance" fill(null)
 ```
 
 The server substitutes `$timeFilter` and `$__interval`. Metadata queries such as `SHOW MEASUREMENTS LIMIT 100` help with discovery. InfluxQL is checked for read-only operations; use read-only upstream credentials as well.
@@ -29,16 +29,16 @@ The server substitutes `$timeFilter` and `$__interval`. Metadata queries such as
 
 ## Examples
 
-Create `sensor` with values `P1`, `P2`, and `P3`. Use it in Flux:
+Create `instance` with values `api-01`, `api-02`, and `api-03`. Use it in Flux:
 
 ```flux
-|> filter(fn: (r) => r.sensor == "$sensor")
+|> filter(fn: (r) => r.instance == "$instance")
 ```
 
 Supported Flux equality selectors become `contains` membership expressions for multiple values. For regex selection:
 
 ```flux
-|> filter(fn: (r) => r.sensor =~ /^${sensor:regex}$/)
+|> filter(fn: (r) => r.instance =~ /^${instance:regex}$/)
 ```
 
 String/regex interpolation escapes values for their context. `${name:json}` produces JSON; `${name:pipe}` joins values with `|`; `${name:raw}` removes quoting only for one validated numeric/duration/boolean value. Do not use raw interpolation to inject arbitrary query fragments.

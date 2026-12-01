@@ -106,7 +106,7 @@ For a delivery test, use a dedicated test rule, controlled test readings, and an
 
 Choose **Alert type → No data** to monitor missing or stale readings instead of a numeric threshold.
 
-1. Select the source and a query for one sensor or one clearly defined stream.
+1. Select the source and a query for one metric or one clearly defined stream.
 2. Use time-range macros in the query: `v.timeRangeStart` (and preferably `v.timeRangeStop`) in Flux, or `$timeFilter` in InfluxQL. The query builder uses these conventions. Fixed time windows cannot reliably follow the configured duration and are rejected for this alert type.
 3. Set **No data for (seconds)**, between 30 seconds and 30 days. For example, `300` means five minutes.
 4. Optionally select a **Timestamp field** and **Reading field**. Auto recognizes `_time`, `time`, or `timestamp`, and numeric readings. Return original sample times with `Z` or an explicit offset.
@@ -120,10 +120,10 @@ Example Flux query, with the bucket and field adjusted to your source:
 from(bucket: v.defaultBucket)
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
   |> filter(fn: (r) => r._measurement == "readings" and r._field == "value")
-  |> filter(fn: (r) => r.device == "sensor-a")
+  |> filter(fn: (r) => r.device == "metric-a")
   |> last()
 ```
 
-Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query is healthy when any selected reading is recent; create separate rules for individual sensors when each must be monitored.
+Use original samples rather than window means, `fill(usePrevious: true)`, or generated heartbeat values. A combined query is healthy when any selected reading is recent; create separate rules for individual metrics when each must be monitored.
 
 Query failures, invalid/future timestamps, and truncated results produce **Error**, not Firing or recovery. They need a separate investigation. No-data rules reuse the same permissions, pause/mute behavior, in-app notifications, optional email, and firing/recovery deduplication as threshold rules. Their notifications show **Data age** and **No data for** rather than comparing the reading's numeric value. If no sample exists in the check window, the last reading is unknown; Observed does not invent a timestamp.

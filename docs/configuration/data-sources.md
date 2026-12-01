@@ -9,7 +9,7 @@ Only Administrators can add, edit, test, or delete connections. Every signed-in 
 *Example screen using demonstration data. Available actions depend on your role and permissions. Select the image to open it at full size.*
 
 1. Open **Configuration → Data sources → Add data source**.
-2. Enter a name identifying the sensor source or structure location.
+2. Enter a name identifying the data source or environment.
 3. Enter the InfluxDB base URL, such as `http://192.168.10.20:8086`. Do not append `/api/v2/query`, URL credentials, parameters, or fragments.
 4. Select the correct query language and supply the matching bucket/database and credentials.
 5. Save, then use **Test connection** in the source list.
@@ -36,7 +36,7 @@ A source referenced by a dashboard or alert cannot be deleted until those refere
 
 ## Query limits
 
-Remote transport has a 12-second timeout and an 8 MiB response limit. Query results are limited to 5,000 rows and report `truncated`. Filter measurements, fields, and sensors; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
+Remote transport has a 12-second timeout and an 8 MiB response limit. Query results are limited to 5,000 rows and report `truncated`. Filter measurements, fields, and instances; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
 
 Use InfluxDB credentials with minimum read privileges. The InfluxQL read-only check is an additional defense; upstream credentials remain the main privilege boundary, including for Flux. See [panel queries](../guides/panels-and-queries.md) for examples.
 

@@ -4,7 +4,7 @@
 
 Install Git, the Bun version declared by `packageManager` in [package.json](../../package.json) (currently 1.4.4), Node.js compatible with the Nuxt dependencies for tooling, and PostgreSQL. The Docker deployment uses PostgreSQL 18. Choose [Docker](docker.md) if you do not want a local database installation.
 
-Provide an InfluxDB instance containing sensor data. The application does not create buckets or insert sensor samples automatically.
+Provide an InfluxDB instance containing metric data. The application does not create buckets or insert metric samples automatically.
 
 ## Start the application
 

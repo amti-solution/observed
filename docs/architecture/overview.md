@@ -8,14 +8,14 @@ flowchart LR
   HTTP --> Auth[Authentication and permissions]
   Auth --> Services[Application services]
   Services --> PG[(PostgreSQL: configuration and accounts)]
-  Services --> Influx[(InfluxDB: sensor metrics)]
+  Services --> Influx[(InfluxDB: metrics)]
   Scheduler[Alert scheduler] --> Services
   Services --> SMTP[SMTP server]
   PG --> Stream[Notification SSE]
   Stream --> Browser
 ```
 
-Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs the API, scheduler, and SSE in the application server process. PostgreSQL stores application state; InfluxDB is external. No message broker, Redis instance, or sensor ingestion service is bundled.
+Nuxt uses `ssr: false`; the UI renders in the browser. Nitro's Bun preset runs the API, scheduler, and SSE in the application server process. PostgreSQL stores application state; InfluxDB is external. No message broker, Redis instance, or metric ingestion service is bundled.
 
 ## Source structure
 

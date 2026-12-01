@@ -1,6 +1,6 @@
 # Database and migrations
 
-PostgreSQL stores application state in the `observe` schema. Sensor time-series measurements remain in InfluxDB. The database combines relational metadata and foreign keys with JSONB for flexible panel/alert configuration.
+PostgreSQL stores application state in the `observe` schema. Time-series measurements remain in InfluxDB. The database combines relational metadata and foreign keys with JSONB for flexible panel/alert configuration.
 
 ## Active tables
 

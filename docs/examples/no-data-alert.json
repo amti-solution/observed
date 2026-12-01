@@ -1,9 +1,9 @@
 {
-  "name": "Sensor data missing",
-  "summary": "Check sensor power and data delivery.",
+  "name": "No data received",
+  "summary": "Check the upstream data feed and query selection.",
   "severity": "warning",
   "dataSourceId": "11111111-1111-4111-8111-111111111111",
-  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"readings\" and r._field == \"value\" and r.device == \"sensor-a\")\n  |> last()",
+  "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"readings\" and r._field == \"value\" and r.instance == \"api-01\")\n  |> last()",
   "range": "1h",
   "enabled": true,
   "emailRecipients": [],

@@ -27,6 +27,6 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME || 'amtisolustion' }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_NAMESPACE || 'amtisolustion' }}/${{ vars.DOCKERHUB_REPOSITORY || 'observed' }}
-          short-description: Custom dashboards, metric visualization, and alert notifications with Observed.
+          short-description: Custom InfluxDB dashboards with charts, tables, and email alerts.
           readme-filepath: ./README.md
           enable-url-completion: true

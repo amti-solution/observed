@@ -2,7 +2,7 @@
 
 ## What to preserve
 
-PostgreSQL backups include source/SMTP settings, dashboards/versions, rules/evaluations, accounts, permissions, sessions, and notifications. They do not contain InfluxDB measurements; sensor databases need separate backup policies.
+PostgreSQL backups include source/SMTP settings, dashboards/versions, rules/evaluations, accounts, permissions, sessions, and notifications. They do not contain InfluxDB measurements; InfluxDB needs a separate backup policy.
 
 Keep the `OBSERVE_SECRET_KEY` matching each backup. Without it, saved credentials cannot be decrypted. Protect dumps containing account hashes, sessions, and sensitive configuration even though source credentials are encrypted.
 

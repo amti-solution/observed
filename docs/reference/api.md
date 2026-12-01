@@ -16,7 +16,7 @@ curl --request POST http://localhost:3000/api/observe/auth/sign-in \
   --data-binary @/absolute/private/sign-in.json
 ```
 
-The file contains `{"email":"engineer@example.test","password":"YOUR_PASSWORD"}`. Responses and cookie headers contain session credentials: do not copy them into logs/issues. For non-browser refresh, retain response cookies in a private cookie jar and send them to `/auth/refresh`; an access Bearer token does not replace the refresh cookie.
+The file contains `{"email":"analyst@example.test","password":"YOUR_PASSWORD"}`. Responses and cookie headers contain session credentials: do not copy them into logs/issues. For non-browser refresh, retain response cookies in a private cookie jar and send them to `/auth/refresh`; an access Bearer token does not replace the refresh cookie.
 
 To run a query, privately set shell variable `OBSERVED_ACCESS_TOKEN` to an active access token:
 

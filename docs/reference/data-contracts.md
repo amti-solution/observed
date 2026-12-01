@@ -9,7 +9,7 @@ Zod schemas in [shared/domain](../../shared/domain) are the source of truth. Typ
 - [alert-rule.json](../examples/alert-rule.json): a threshold rule with no SMTP accounts and automatic in-app events.
 - [permissions.json](../examples/permissions.json): Selected dashboard/alert grants.
 
-All example IDs and sensor names are placeholders. Replace `dataSourceId` with an existing source ID and permission grants with real resource IDs. Examples contain no credentials and do not create sensor measurements.
+All example IDs and metric names are placeholders. Replace `dataSourceId` with an existing source ID and permission grants with real resource IDs. Examples contain no credentials and do not create measurements.
 
 ## Dashboards and panels
 
@@ -74,8 +74,8 @@ Response:
 
 ```json
 {
-  "columns": ["_time", "_value", "sensor"],
-  "rows": [{"_time": "2026-01-01T00:00:00Z", "_value": 0.12, "sensor": "P2"}],
+  "columns": ["_time", "_value", "instance"],
+  "rows": [{"_time": "2026-01-01T00:00:00Z", "_value": 0.12, "instance": "api-02"}],
   "duration": 24,
   "truncated": false,
   "timeRange": {"from": "2025-12-31T23:00:00.000Z", "to": "2026-01-01T00:00:00.000Z"}

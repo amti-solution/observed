@@ -1,6 +1,6 @@
 # Introduction
 
-Observed helps you bring metrics together, build custom dashboards, and stay informed with alerts and notifications.
+Observed is a custom dashboard application for InfluxDB time-series data. Build charts, tables, and summary panels, define alert rules, and receive email alerts through SMTP. In-app notifications also keep alert activity available inside the application.
 
 ## What you can do
 

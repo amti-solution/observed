@@ -25,32 +25,32 @@ const user = {
 }
 const source = {
   ...state.source,
-  name: 'Site metrics'
+  name: 'InfluxDB metrics'
 }
 const panel = {
   ...state.dashboard.panels[0],
-  title: 'Temperature trend',
+  title: 'Response time trend',
   span: 8,
   height: 6,
   query:
-    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "temperature" and r._field == "value")',
+    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "request_metrics" and r._field == "value")',
   options: {
     ...state.dashboard.panels[0].options,
-    unit: 'celsius',
+    unit: 'milliseconds',
     decimals: 1
   }
 }
 const dashboard = {
   ...state.dashboard,
-  name: 'Site monitoring',
-  description: 'Recent readings and device status',
+  name: 'Application performance',
+  description: 'Request trends and service availability',
   folder: 'Operations',
   panels: [
     panel,
     {
       ...panel,
       id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-      title: 'Latest temperature',
+      title: 'Latest response time',
       type: 'stat',
       span: 4,
       options: {
@@ -62,11 +62,11 @@ const dashboard = {
 }
 const alert = {
   ...state.alert,
-  name: 'Temperature above limit',
+  name: 'Response time above limit',
   query:
-    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "temperature" and r._field == "value")',
+    'from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == "request_metrics" and r._field == "value")',
   threshold: 35,
-  summary: 'Check the device and surrounding conditions.',
+  summary: 'Review application response times and request processing.',
   severity: 'warning',
   pendingFor: 300,
   reducer: 'last',
@@ -100,10 +100,10 @@ const notifications = {
 const readings = Array.from({ length: 30 }, (_, index) => ({
   _time: new Date(Date.now() - (29 - index) * 120000).toISOString(),
   value: 24 + Math.sin(index / 3) * 2 + index / 40,
-  device: 'Device A'
+  instance: 'Instance A'
 }))
 const query = {
-  columns: ['_time', 'value', 'device'],
+  columns: ['_time', 'value', 'instance'],
   rows: readings,
   duration: 12,
   truncated: false
@@ -224,9 +224,9 @@ try {
     if (path.startsWith('data-sources/') && path.endsWith('/schema')) {
       return route.fulfill({
         json: {
-          measurements: ['temperature'],
+          measurements: ['request_metrics'],
           fields: ['value'],
-          tags: ['device']
+          tags: ['instance']
         }
       })
     }
@@ -235,7 +235,7 @@ try {
       return route.fulfill({
         json: {
           columns: ['_value'],
-          rows: [{ _value: 'temperature' }],
+          rows: [{ _value: 'request_metrics' }],
           duration: 1,
           truncated: false
         }

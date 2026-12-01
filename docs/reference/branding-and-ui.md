@@ -2,7 +2,7 @@
 
 ## Identity
 
-The product name is **Observed**. Describe it in documentation as a dashboard and monitoring application for metrics, visualizations, threshold alerts, and notifications. Keep user guides focused on everyday tasks in plain language. Put technology names, protocols, storage details, and implementation behavior in developer or administrator references when needed for setup or troubleshooting. Avoid limiting the documentation to a specific industry, profession, or type of asset. Domain-specific examples may illustrate a feature without defining the whole product. Keep the AMTI logo; documentation changes do not alter the application UI or metadata.
+The product name is **Observed**. Describe it in documentation as a custom dashboard application for InfluxDB time-series data, with threshold/no-data alerts, email delivery through SMTP, and in-app notifications. Keep user guides focused on everyday tasks in plain language. Put technology names, protocols, storage details, and implementation behavior in developer or administrator references when needed for setup or troubleshooting. Avoid limiting the documentation to a specific industry, profession, or type of asset. Use general examples such as application metrics, request rates, response times, and service availability. Keep the AMTI logo; documentation changes do not alter the application UI or metadata.
 
 Identity is centralized in [product.ts](../../shared/config/product.ts). Global metadata lives in [nuxt.config.ts](../../nuxt.config.ts); pages use the SEO helper. Observed is a private console with `noindex, nofollow`, not a public landing page.
 
@@ -59,7 +59,7 @@ Use inline styles and layout tables because email clients cannot run Nuxt UI or 
 
 ## Authentication introduction panel
 
-The desktop sign-in and setup layout pairs the existing form with a subtle grid background and a quiet structural illustration: a bridge, sensor points, measurement labels, and small trend/waveform graphics. Signal strokes draw in once and sensor emphasis animates subtly; reduced-motion preferences disable those effects. The illustration is decorative SVG and makes no live data claims. Keep the AMTI logo, Observed identity, existing form controls, and appearance toggle. The introduction panel is hidden on smaller screens; authentication remains usable without document scrolling.
+The desktop sign-in and setup layout pairs the existing form with a subtle grid background and a decorative dashboard illustration: metric cards, time-series charts, and an email-alert preview. Signal strokes draw in once and selected data points animate subtly; reduced-motion preferences disable these effects. The illustration makes no live-data claims. Keep the AMTI logo, Observed identity, existing form controls, and appearance toggle. The introduction panel is hidden on smaller screens; authentication remains usable without document scrolling.
 
 ## Standalone documentation
 
