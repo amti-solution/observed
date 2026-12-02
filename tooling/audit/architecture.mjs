@@ -1,13 +1,22 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
 
 const root = process.cwd()
-const files = execFileSync('rg', ['--files', 'app', 'server', 'shared'], { encoding: 'utf8' })
-  .trim()
-  .split('\n')
-  .sort()
+
+function sourceFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith('.')) {
+      return []
+    }
+
+    const relative = path.posix.join(directory, entry.name)
+
+    return entry.isDirectory() ? sourceFiles(relative) : entry.isFile() ? [relative] : []
+  })
+}
+
+const files = ['app', 'server', 'shared'].flatMap(sourceFiles).sort()
 const runtimeFiles = files.filter(file => /\.(ts|vue)$/.test(file) && !file.endsWith('.d.ts'))
 const source = new Map(files.map(file => [file, fs.readFileSync(file, 'utf8')]))
 const autoImports = new Map()

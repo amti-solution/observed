@@ -17,6 +17,8 @@ bun run build
 
 Lint covers semantic UI and Tailwind rules. Typecheck verifies Nuxt/TypeScript contracts. Unit tests cover auth/permissions, layout/refresh/import, queries, services, transport, container environment, health, and notifications. Build verifies deployable output. The architecture audit checks static dependencies/reachability and prohibited inline notifications; it does not prove all runtime behavior correct.
 
+The architecture audit enumerates source files through Node's filesystem API and does not require ripgrep or another system search utility on CI runners.
+
 `docs:check` validates local Markdown links, schema examples, environment templates, and endpoint coverage. Regenerate the inventory when runtime source changes. Historical test counts are not permanent requirements.
 
 ## Production build audit
