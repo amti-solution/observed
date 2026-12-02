@@ -1,4 +1,4 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineWorkspaceHandler(async () => getWorkspace().dataSources.listSources())
+export default defineApplicationHandler(async () => getApplication().dataSources.listSources())

@@ -1,5 +1,5 @@
 import type { ApplicationLogger } from '~~/server/domain/logging'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { DataSource, DataSourceInput } from '#shared/domain/data-source'
 import type { QueryRequest } from '#shared/domain/query'
 
@@ -97,7 +97,7 @@ export class DataSourceService {
     const available = new Set((await this.listSources()).map(source => source.id))
 
     if (ids.some(id => !available.has(id))) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Select an existing data source'
       })
@@ -106,7 +106,7 @@ export class DataSourceService {
 
   async deleteSource(id: string) {
     if (await this.repository.isReferenced('dataSources', id)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Remove this data source from its dashboards and alerts before deleting it'
       })

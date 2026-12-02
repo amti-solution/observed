@@ -1,9 +1,9 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { accessToken, clearSessionCookies, refreshCookie } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
-  const { auth } = getWorkspace()
+export default defineApplicationHandler(async (event) => {
+  const { auth } = getApplication()
 
   try {
     await auth.signOut(getCookie(event, refreshCookie))

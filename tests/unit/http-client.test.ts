@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { WorkspaceApi } from '../../app/core/http/workspace-api'
+import { ApplicationApi } from '../../app/core/http/application-api'
 import { SessionRenewal } from '../../app/core/http/session-renewal'
-import type { ApiFetcher } from '../../app/core/http/workspace-api'
+import type { ApiFetcher } from '../../app/core/http/application-api'
 
 test('parallel requests share one session renewal and retry once', async () => {
   let refreshes = 0
@@ -28,7 +28,7 @@ test('parallel requests share one session renewal and retry once', async () => {
   }
 
   const renewal = new SessionRenewal(fetcher, action => action())
-  const api = new WorkspaceApi(
+  const api = new ApplicationApi(
     fetcher,
     () => renewal.renew(),
     async () => assert.fail('Valid sessions must not expire')
@@ -47,7 +47,7 @@ test('public authentication does not recursively refresh, while private auth rou
     throw { statusCode: 401 }
   }
 
-  const api = new WorkspaceApi(
+  const api = new ApplicationApi(
     fetcher,
     async () => {
       renews++
@@ -69,7 +69,7 @@ test('network failures and cancelled requests do not expire a session', async ()
     throw { statusCode: 503 }
   }
 
-  const api = new WorkspaceApi(
+  const api = new ApplicationApi(
     fetcher,
     async () => assert.fail('Do not refresh a 503'),
     async () => {

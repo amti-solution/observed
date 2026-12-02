@@ -1,11 +1,11 @@
 import { getApplicationLogger } from '~~/server/bootstrap/logging'
 import { AlertScheduler } from '~~/server/features/alerts/application/alert-scheduler'
-import { closeWorkspace, getWorkspace } from '~~/server/bootstrap/workspace'
+import { closeApplication, getApplication } from '~~/server/bootstrap/application'
 
 export default defineNitroPlugin((app) => {
   const logger = getApplicationLogger()
   const scheduler = new AlertScheduler(
-    () => getWorkspace().alerts.evaluateDueAlerts(),
+    () => getApplication().alerts.evaluateDueAlerts(),
     (error) => {
       logger.write('error', 'alert.scheduler_failed', { error })
       console.error('Alert evaluation failed')
@@ -16,7 +16,7 @@ export default defineNitroPlugin((app) => {
   app.hooks.hook('close', async () => {
     try {
       await scheduler.stop()
-      await closeWorkspace()
+      await closeApplication()
     } catch (error) {
       logger.write('error', 'application.shutdown_failed', { error })
 

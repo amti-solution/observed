@@ -1,7 +1,7 @@
 import type { AlertRuleInput, AlertEvaluation } from '#shared/domain/alert-rule'
 import type { QueryResponse, QueryRequest } from '#shared/domain/query'
 import { latestReading } from '#shared/utils/data-availability'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import { evaluateThreshold } from './evaluate-threshold'
 
 /** The availability check always queries the timeout window ending at evaluation time. */
@@ -19,14 +19,14 @@ export function alertQuery(
     || input.noDataFor < 30
     || input.noDataFor > 2592000
   ) {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 422,
       statusMessage: 'Set a no-data duration from 30 to 2,592,000 seconds.'
     })
   }
 
   if (!/v\.timeRangeStart\b|\$timeFilter\b|\$__timeFilter\(\)|\$\{?__from\b/.test(input.query)) {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 422,
       statusMessage:
         'No-data checks require time range macros: v.timeRangeStart for Flux or $timeFilter for InfluxQL.'

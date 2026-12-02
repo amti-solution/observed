@@ -49,7 +49,7 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     :title="greeting"
   >
@@ -301,5 +301,5 @@ usePageSeo('Overview', 'Your dashboards, alert rules, and recent activity in Obs
         </ContentPanel>
       </div>
     </div>
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

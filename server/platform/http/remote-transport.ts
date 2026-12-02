@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 export async function readRemote(url: URL, options: RequestInit = {}) {
   let response: Response
@@ -10,7 +10,7 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
       signal: AbortSignal.timeout(12000)
     })
   } catch {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 502,
       statusMessage: 'Remote service could not be reached'
     })
@@ -18,7 +18,7 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
 
   if (!response.body) {
     if (!response.ok) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 502,
         statusMessage: `Remote service returned HTTP ${response.status}`
       })
@@ -43,7 +43,7 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
       size += value.byteLength
 
       if (size > 8 * 1024 * 1024) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 502,
           statusMessage: 'Remote response exceeded 8 MB'
         })
@@ -54,11 +54,11 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
 
     result += decoder.decode()
   } catch (error) {
-    if (error instanceof WorkspaceError) {
+    if (error instanceof ApplicationError) {
       throw error
     }
 
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 502,
       statusMessage: 'Remote response could not be read. The service disconnected or timed out.',
       cause: error
@@ -84,7 +84,7 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
       // Non-JSON upstream responses still expose their HTTP status.
     }
 
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 502,
       statusMessage: `Remote service returned HTTP ${response.status}`,
       ...(message ? { data: { message } } : {})

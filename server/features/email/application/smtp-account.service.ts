@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { EmailTransport, EmailMessage, SecretVault } from '~~/server/domain/ports'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { StoredSmtpAccount, StoredEntity } from '~~/server/domain/resources'
@@ -32,7 +32,7 @@ export class SmtpAccountService {
       : undefined
 
     if (settings.username && !ciphertext) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Enter the SMTP account password'
       })
@@ -74,7 +74,7 @@ export class SmtpAccountService {
 
   async deleteAccount(id: string) {
     if (await this.repository.isReferenced('smtpAccounts', id)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Remove this SMTP account from its alert rules before deleting it'
       })

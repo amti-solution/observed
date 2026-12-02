@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type {
   AlertNotification,
   NotificationSnapshot,
@@ -79,7 +79,7 @@ export class PostgresNotificationRepository implements NotificationRepository {
     )
 
     if ('id' in target && !result.rowCount) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Notification not found'
       })

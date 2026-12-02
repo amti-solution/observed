@@ -1,5 +1,5 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import type { AuthProvider } from '#shared/domain/auth'
 import {
   accessToken,
@@ -9,14 +9,14 @@ import {
   oauthCookie
 } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const provider = getRouterParam(event, 'provider') as AuthProvider
 
   if (!['google', 'microsoft'].includes(provider)) {
     throw createError({ statusCode: 404 })
   }
 
-  const { auth, oidc, vault } = getWorkspace()
+  const { auth, oidc, vault } = getApplication()
   await auth.checkOAuthLimit(clientIp(event))
   const linking = getQuery(event).link === '1'
   const principal = linking ? await auth.authenticate(accessToken(event) || '') : undefined

@@ -14,11 +14,11 @@ import type {
   PasswordHasher,
   SessionRecord
 } from '~~/server/features/auth/domain/authentication.ports'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 export const tokenHash = (value: string) => createHash('sha256').update(value).digest('hex')
 const unauthorized = () =>
-  new WorkspaceError({
+  new ApplicationError({
     statusCode: 401,
     statusMessage: 'Invalid or expired session'
   })
@@ -53,7 +53,7 @@ export class AuthService {
 
   async assertSetupOpen() {
     if (await this.repository.isSetupComplete()) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Initial setup is already complete. Sign in with your account.'
       })
@@ -95,7 +95,7 @@ export class AuthService {
     const valid = await this.passwords.verify(password, hash)
 
     if (!user?.enabled || !user.passwordHash || !valid) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 401,
         statusMessage: 'Email or password is incorrect'
       })
@@ -202,7 +202,7 @@ export class AuthService {
 
   async saveUser(input: UserInput, actorId: string, id?: string) {
     if (!id && !input.password) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'A password is required for new users'
       })
@@ -235,7 +235,7 @@ export class AuthService {
         || !input.currentPassword
         || !(await this.passwords.verify(input.currentPassword, user.passwordHash))
       ) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 422,
           statusMessage:
             'Current password is incorrect. OAuth-only accounts must ask an administrator to set a password.'

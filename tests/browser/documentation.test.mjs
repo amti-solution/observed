@@ -56,7 +56,7 @@ test('public documentation uses its own responsive layout without application ch
           exact: true
         })
         .waitFor()
-      assert.equal(await page.locator('#observe-navigation, #workspace-main').count(), 0)
+      assert.equal(await page.locator('#observe-navigation, #application-main').count(), 0)
       assert.equal(
         await page
           .getByRole('button', {

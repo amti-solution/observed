@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { InfluxClient } from '~~/server/features/queries/infrastructure/influx-client'
 import { readRemote } from '~~/server/platform/http/remote-transport'
 import type { DataSourceInput } from '#shared/domain/data-source'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 const source: DataSourceInput = {
   name: 'Test source',
@@ -21,7 +21,7 @@ test('malformed upstream query responses become actionable gateway errors', asyn
       range: '1h'
     }),
     (error: unknown) => {
-      assert.ok(error instanceof WorkspaceError)
+      assert.ok(error instanceof ApplicationError)
       assert.equal(error.statusCode, 502)
       assert.match(error.message, /invalid response/)
       assert.doesNotMatch(error.message, /<html>/)
@@ -42,7 +42,7 @@ test('response interruption is reported as an upstream failure and its reader is
 
   try {
     await assert.rejects(readRemote(new URL('http://influx.example.test')), (error: unknown) => {
-      assert.ok(error instanceof WorkspaceError)
+      assert.ok(error instanceof ApplicationError)
       assert.equal(error.statusCode, 502)
       assert.match(error.message, /disconnected or timed out/)
       assert.doesNotMatch(error.message, /private transport detail/)

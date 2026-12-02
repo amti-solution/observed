@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'workspace',
+  layout: 'application',
   breadcrumb: 'Overview'
 })
 </script>

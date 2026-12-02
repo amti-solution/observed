@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 /** Inspect executable tokens, leaving quoted identifiers, strings and regex values intact. */
 export function assertReadOnlyInfluxQl(query: string) {
@@ -67,7 +67,7 @@ export function assertReadOnlyInfluxQl(query: string) {
 }
 
 function invalid() {
-  return new WorkspaceError({
+  return new ApplicationError({
     statusCode: 422,
     statusMessage: 'Use one read-only SELECT or SHOW statement without INTO or statement separators'
   })

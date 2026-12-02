@@ -16,7 +16,7 @@ if (!connection || !new URL(connection).pathname.endsWith('_test')) {
 
 const conflict = (error: unknown) => (error as { statusCode: number }).statusCode === 409
 
-test('relational workspace CRUD, foreign keys, snapshots and concurrent revision protection', async () => {
+test('relational application CRUD, foreign keys, snapshots and concurrent revision protection', async () => {
   const pool = new pg.Pool({ connectionString: connection })
   const database = new PostgresDatabase(connection!)
   const repository = createResourceRepository(database)

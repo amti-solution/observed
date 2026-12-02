@@ -9,9 +9,9 @@ const { kiosk } = useDashboardKiosk()
     storage-key="observed"
     class="relative inset-auto h-dvh flex-col bg-default text-default"
   >
-    <WorkspaceHeader v-if="!kiosk" />
+    <ApplicationHeader v-if="!kiosk" />
     <div class="flex min-h-none flex-fill overflow-hidden">
-      <WorkspaceSidebar
+      <ApplicationSidebar
         v-if="!kiosk"
         class="hidden lg:flex"
       />
@@ -20,7 +20,7 @@ const { kiosk } = useDashboardKiosk()
         class="min-h-none min-w-none flex-fill overflow-hidden"
       >
         <main
-          id="workspace-main"
+          id="application-main"
           aria-label="Main content"
           tabindex="0"
           class="min-h-none min-w-none flex-fill overflow-y-auto overscroll-y-contain focus-visible:outline-primary"
@@ -29,6 +29,6 @@ const { kiosk } = useDashboardKiosk()
         </main>
       </UDashboardPanel>
     </div>
-    <WorkspaceBottomNavigation v-if="!kiosk" />
+    <ApplicationBottomNavigation v-if="!kiosk" />
   </UDashboardGroup>
 </template>

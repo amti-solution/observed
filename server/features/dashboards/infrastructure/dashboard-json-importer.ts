@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import { randomUUID } from 'node:crypto'
 import { dashboardSchema } from '#shared/domain/dashboard'
 import { ranges } from '#shared/domain/query'
@@ -80,7 +80,7 @@ export class DashboardJsonImporter {
       !('title' in model)
       && ['name', 'range', 'refresh', 'variables'].some(key => key in model)
     ) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Invalid Observed dashboard JSON',
         data: {
@@ -93,7 +93,7 @@ export class DashboardJsonImporter {
     }
 
     if (!Array.isArray(model.panels) || !string(model.title)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage:
           'Unsupported dashboard format. Use an Observed dashboard export or a classic Grafana dashboard JSON file with title and panels.'

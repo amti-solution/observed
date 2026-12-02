@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import { mapDashboardSources, dashboardSourceIssues } from '#shared/utils/dashboard-source-mapping'
 import { panelOptionsSchema } from '#shared/domain/panel'
 
@@ -39,7 +39,7 @@ export class DashboardService {
       return
     }
 
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 422,
       statusMessage: 'Review dashboard data source mappings',
       data: {
@@ -65,14 +65,14 @@ export class DashboardService {
       ?? (sources.length === 1 ? sources[0]!.id : null)
 
     if (!dataSourceId) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Choose the InfluxDB data source for this dashboard.'
       })
     }
 
     if (!current.importMetadata?.sourceDocument) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Import a dashboard JSON file to restore its original configuration.'
       })
@@ -161,7 +161,7 @@ export class DashboardService {
     const source = selectedId ? available.find(source => source.id === selectedId) : null
 
     if (selectedId && !source) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage:
           'The selected default data source is no longer available. Refresh the source list and choose another source.'
@@ -201,7 +201,7 @@ export class DashboardService {
 
   async deleteFolder(id: string) {
     if (await this.repository.isReferenced('dashboardFolders', id)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Move dashboards and alert rules out of this folder first'
       })

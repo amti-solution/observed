@@ -237,7 +237,7 @@ test('availability emails and inbox present duration semantics for firing and re
 
 test('no-data episodes preview without delivery, deduplicate firing and recover only on valid readings', async () => {
   const { AlertService } = await import('~~/server/features/alerts/application/alert.service')
-  const { MemoryStore } = await import('../support/memory-workspace')
+  const { MemoryStore } = await import('../support/memory-application')
   const store = new MemoryStore()
   const accountId = randomUUID()
   let response = result(null)
@@ -312,7 +312,7 @@ test('no-data episodes preview without delivery, deduplicate firing and recover 
 
 test('cosmetic edits of older threshold rules preserve evaluation while availability changes reset it', async () => {
   const { AlertService } = await import('~~/server/features/alerts/application/alert.service')
-  const { MemoryStore } = await import('../support/memory-workspace')
+  const { MemoryStore } = await import('../support/memory-application')
   const store = new MemoryStore()
   const service = new AlertService(
     store,

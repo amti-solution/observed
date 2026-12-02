@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { notificationCursor, notificationReadSchema } from '#shared/domain/notification'
 import type { NotificationUpdate } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
-import { WorkspaceApi } from '~/core/http/workspace-api'
+import { ApplicationApi } from '~/core/http/application-api'
 import { isAllowed } from '~~/server/features/auth/domain/access-policy'
 
 test('all roles can read their inbox and acknowledge notifications without access to configuration writes', () => {
@@ -42,7 +42,7 @@ test('authenticated SSE decodes chunked unicode frames and cancels cleanly on si
     })
     + '\r\n\r\n'
   const bytes = new TextEncoder().encode(text)
-  const api = new WorkspaceApi(
+  const api = new ApplicationApi(
     async <T>(_path: string, options?: { responseType?: string }) => {
       assert.equal(options?.responseType, 'stream')
 
@@ -72,7 +72,7 @@ test('notification JSON fallback initializes the inbox when a response is not a 
   const controller = new AbortController()
   const updates: NotificationUpdate[] = []
   const paths: string[] = []
-  const api = new WorkspaceApi(
+  const api = new ApplicationApi(
     async <T>(path: string) => {
       paths.push(path)
 

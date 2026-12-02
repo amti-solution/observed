@@ -7,8 +7,8 @@ import { PermissionService } from '~~/server/features/permissions/application/pe
 import { PostgresPermissionRepository } from '~~/server/features/permissions/infrastructure/permission.repository'
 import { NotificationService } from '~~/server/features/notifications/application/notification.service'
 import { PostgresNotificationRepository } from '~~/server/features/notifications/infrastructure/notification.repository'
-import { readWorkspaceConfiguration } from './configuration'
-import type { WorkspaceConfiguration } from './configuration'
+import { readApplicationConfiguration } from './configuration'
+import type { ApplicationConfiguration } from './configuration'
 import { DashboardDiagnostics } from '~~/server/features/dashboards/application/dashboard-diagnostics'
 import { VariableResolver } from '~~/server/features/queries/application/variable-resolver'
 import { PostgresDatabase } from '~~/server/platform/database/database'
@@ -28,7 +28,7 @@ import { DashboardService } from '~~/server/features/dashboards/application/dash
 import { AlertService } from '~~/server/features/alerts/application/alert.service'
 import { SmtpAccountService } from '~~/server/features/email/application/smtp-account.service'
 
-export function createWorkspace(configuration: WorkspaceConfiguration) {
+export function createApplication(configuration: ApplicationConfiguration) {
   const logger = getApplicationLogger(configuration.environment)
   const database = new PostgresDatabase(configuration.databaseUrl, undefined, logger)
   const health = new HealthService(() => database.query('SELECT 1'))
@@ -97,17 +97,17 @@ export function createWorkspace(configuration: WorkspaceConfiguration) {
   }
 }
 
-export type Workspace = ReturnType<typeof createWorkspace>
-let workspace: Workspace | undefined
-export function getWorkspace(): Workspace {
-  if (workspace) {
-    return workspace
+export type Application = ReturnType<typeof createApplication>
+let application: Application | undefined
+export function getApplication(): Application {
+  if (application) {
+    return application
   }
 
-  return (workspace = createWorkspace(readWorkspaceConfiguration()))
+  return (application = createApplication(readApplicationConfiguration()))
 }
 
-export async function closeWorkspace() {
-  await workspace?.database.close()
-  workspace = undefined
+export async function closeApplication() {
+  await application?.database.close()
+  application = undefined
 }

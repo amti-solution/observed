@@ -1,12 +1,12 @@
 import type { NotificationUpdate } from '#shared/domain/notification'
-import type { WorkspaceApi } from '~/core/http/workspace-api'
+import type { ApplicationApi } from '~/core/http/application-api'
 
 /** Resumable authenticated SSE, with a JSON fallback when streaming is unavailable. */
 export class NotificationStream {
   private cursor: string | undefined
 
   constructor(
-    private readonly api: WorkspaceApi,
+    private readonly api: ApplicationApi,
     private readonly receive: (update: NotificationUpdate) => void
   ) {}
 

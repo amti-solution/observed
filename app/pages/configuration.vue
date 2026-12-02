@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'workspace' })
+definePageMeta({ layout: 'application' })
 </script>
 
 <template>

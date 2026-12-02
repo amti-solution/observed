@@ -46,7 +46,7 @@ useErrorToast(loadError, 'Could not load configuration')
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     icon="i-lucide-settings-2"
     title="Configuration"
@@ -204,5 +204,5 @@ useErrorToast(loadError, 'Could not load configuration')
       :error="error"
       @confirm="remove"
     />
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

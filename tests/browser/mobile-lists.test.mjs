@@ -190,7 +190,7 @@ test('resource lists share pagination and mobile navigation, and the inbox loads
       await pagination.screenshot({
         path: '/tmp/observed-pagination-' + search.replaceAll(' ', '-').toLowerCase() + '.png'
       })
-      await page.locator('#workspace-main').evaluate((element) => {
+      await page.locator('#application-main').evaluate((element) => {
         element.scrollTop = 0
       })
       await page.screenshot({

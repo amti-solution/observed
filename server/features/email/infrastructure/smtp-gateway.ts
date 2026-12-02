@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer'
 import type { SmtpAccountInput } from '#shared/domain/smtp-account'
 import type { EmailMessage, EmailTransport } from '~~/server/domain/ports'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 export class SmtpGateway implements EmailTransport {
   constructor(
@@ -40,7 +40,7 @@ export class SmtpGateway implements EmailTransport {
     try {
       await transport.verify()
     } catch {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 502,
         statusMessage:
           'SMTP connection failed. Check the server, port, encryption, and credentials.'
@@ -69,7 +69,7 @@ export class SmtpGateway implements EmailTransport {
         throw new Error('Recipient rejected')
       }
     } catch {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 502,
         statusMessage: 'Email delivery failed. Check SMTP settings and recipient addresses.'
       })

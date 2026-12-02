@@ -30,7 +30,7 @@ const groups = computed(() => [
     :ui="{ root: 'font-heading h-header min-h-header shrink-none bg-default ps-space-md pe-space-md sm:ps-space-lg sm:pe-space-xl', left: 'min-w-none flex-fill gap-space-sm', right: 'gap-space-sm' }"
   >
     <template #left>
-      <WorkspaceBrand />
+      <ApplicationBrand />
       <USeparator
         orientation="vertical"
         class="h-icon-md shrink-none"

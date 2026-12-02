@@ -2,7 +2,7 @@ import type { BreadcrumbItem } from '@nuxt/ui'
 import type { MaybeRefOrGetter } from 'vue'
 
 function useBreadcrumbTitles() {
-  return useState<Record<string, string>>('workspace-breadcrumb-titles', () => ({}))
+  return useState<Record<string, string>>('application-breadcrumb-titles', () => ({}))
 }
 
 export function useBreadcrumbTitle(title: MaybeRefOrGetter<string | undefined>) {

@@ -1,13 +1,13 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { accessToken, refreshCookie } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const token = accessToken(event)
 
   if (token) {
     try {
-      const principal = await getWorkspace().auth.authenticate(token)
+      const principal = await getApplication().auth.authenticate(token)
 
       return {
         user: principal.user,

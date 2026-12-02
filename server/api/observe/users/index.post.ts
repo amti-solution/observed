@@ -1,11 +1,11 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { userInputSchema } from '#shared/domain/auth'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { getApplication } from '~~/server/bootstrap/application'
 import { requirePrincipal } from '~~/server/http/authentication'
 import { validateBody } from '~~/server/http/request-validation'
 
-export default defineWorkspaceHandler(async event =>
-  getWorkspace().auth.saveUser(
+export default defineApplicationHandler(async event =>
+  getApplication().auth.saveUser(
     await validateBody(event, userInputSchema),
     requirePrincipal(event).user.id
   )

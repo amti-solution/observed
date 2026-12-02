@@ -1,4 +1,4 @@
-export interface WorkspaceFailure {
+export interface ApplicationFailure {
   statusCode: number
   statusMessage: string
   data?: { message: string }
@@ -6,16 +6,16 @@ export interface WorkspaceFailure {
 }
 
 /** Application failures carry transport-neutral status metadata for HTTP adapters. */
-export class WorkspaceError extends Error {
+export class ApplicationError extends Error {
   readonly statusCode: number
 
   readonly statusMessage: string
 
   readonly data?: { message: string }
 
-  constructor(failure: WorkspaceFailure) {
+  constructor(failure: ApplicationFailure) {
     super(failure.statusMessage, { cause: failure.cause })
-    this.name = 'WorkspaceError'
+    this.name = 'ApplicationError'
     this.statusCode = failure.statusCode
     this.statusMessage = failure.statusMessage
     this.data = failure.data

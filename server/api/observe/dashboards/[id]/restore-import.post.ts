@@ -1,10 +1,10 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { resourceId, validateBody } from '~~/server/http/request-validation'
 import { z } from 'zod'
 
-export default defineWorkspaceHandler(async event =>
-  getWorkspace().dashboards.repairDashboard(
+export default defineApplicationHandler(async event =>
+  getApplication().dashboards.repairDashboard(
     resourceId(event),
     await validateBody(
       event,

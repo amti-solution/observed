@@ -1,10 +1,10 @@
 import { canCreateResource } from '#shared/domain/permissions'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { requirePrincipal } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
-  const accounts = await getWorkspace().email.list()
+export default defineApplicationHandler(async (event) => {
+  const accounts = await getApplication().email.list()
   const user = requirePrincipal(event).user
 
   if (user.role === 'admin') {
@@ -15,7 +15,7 @@ export default defineWorkspaceHandler(async (event) => {
   }
 
   const ids = new Set(
-    (await getWorkspace().permissions.alerts(user)).flatMap(rule =>
+    (await getApplication().permissions.alerts(user)).flatMap(rule =>
       rule.smtpAccountId ? [rule.smtpAccountId] : []
     )
   )

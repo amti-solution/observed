@@ -28,7 +28,7 @@ PostgreSQL stores application state in the `observe` schema. Time-series measure
 | `alert_notifications` | Firing/recovery snapshots and bigint sequence |
 | `notification_reads` | Per-user notification read timestamps |
 
-DDL sources: [resource schema](../../server/platform/database/workspace-schema.ts), [authentication](../../server/platform/database/migrations/authentication.ts), [permissions](../../server/platform/database/migrations/permissions.ts), [notifications](../../server/platform/database/migrations/notifications.ts), [notification preferences](../../server/platform/database/migrations/notification-preferences.ts). The active model has no independent source or notification ACL.
+DDL sources: [resource schema](../../server/platform/database/application-schema.ts), [authentication](../../server/platform/database/migrations/authentication.ts), [permissions](../../server/platform/database/migrations/permissions.ts), [notifications](../../server/platform/database/migrations/notifications.ts), [notification preferences](../../server/platform/database/migrations/notification-preferences.ts). The active model has no independent source or notification ACL.
 
 ## Relationships and deletion
 

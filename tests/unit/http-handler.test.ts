@@ -2,12 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isError } from 'h3'
 import type { H3Event } from 'h3'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 test('expected application rejections become handled HTTP errors without losing their status', async () => {
-  const handler = defineWorkspaceHandler(() => {
-    throw new WorkspaceError({
+  const handler = defineApplicationHandler(() => {
+    throw new ApplicationError({
       statusCode: 409,
       statusMessage: 'Setup is already complete'
     })
@@ -24,8 +24,8 @@ test('expected application rejections become handled HTTP errors without losing 
 
 test('server failures and unexpected exceptions remain reportable', async () => {
   const cause = new Error('Database unavailable')
-  const unavailable = defineWorkspaceHandler(() => {
-    throw new WorkspaceError({
+  const unavailable = defineApplicationHandler(() => {
+    throw new ApplicationError({
       statusCode: 503,
       statusMessage: 'Try again shortly',
       cause
@@ -38,7 +38,7 @@ test('server failures and unexpected exceptions remain reportable', async () => 
 
     return true
   })
-  const unexpected = defineWorkspaceHandler(() => {
+  const unexpected = defineApplicationHandler(() => {
     throw cause
   })
   await assert.rejects(unexpected({} as H3Event), error => error === cause)

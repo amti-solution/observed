@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const collapsed = useState('workspace-sidebar-collapsed', () => true)
+const collapsed = useState('application-sidebar-collapsed', () => true)
 const navigation = useAppNavigation()
 </script>
 

@@ -1,6 +1,6 @@
 import type { ApplicationLogger } from '~~/server/domain/logging'
 import type { AlertNotificationInput } from '#shared/domain/notification'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type {
   AlertEvaluation,
   AlertRuleInput,
@@ -35,7 +35,7 @@ export class AlertService {
       input.smtpAccountId
       && !(await this.email.list()).some(account => account.id === input.smtpAccountId)
     ) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Select an existing SMTP account'
       })
@@ -76,7 +76,7 @@ export class AlertService {
     })
 
     if (!result) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Alert is being evaluated. Try again shortly.'
       })
@@ -230,7 +230,7 @@ export class AlertService {
     })
 
     if (!result && !scheduled) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Alert is already being evaluated'
       })
@@ -255,7 +255,7 @@ export class AlertService {
     })
 
     if (!removed) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 409,
         statusMessage: 'Alert is being evaluated. Try again shortly.'
       })

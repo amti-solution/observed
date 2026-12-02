@@ -1,10 +1,10 @@
 import { notificationCursor } from '#shared/domain/notification'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { requirePrincipal, accessToken } from '~~/server/http/authentication'
 import { sendEventStream } from '~~/server/http/event-stream'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineWorkspaceHandler((event) => {
+export default defineApplicationHandler((event) => {
   const userId = requirePrincipal(event).user.id
   const query = getQuery(event)
   const parsed = notificationCursor.safeParse(query.after ?? '0')
@@ -18,7 +18,7 @@ export default defineWorkspaceHandler((event) => {
 
   let cursor = query.after === undefined ? undefined : parsed.data
   const token = accessToken(event)!
-  const services = getWorkspace()
+  const services = getApplication()
 
   return sendEventStream(
     event,

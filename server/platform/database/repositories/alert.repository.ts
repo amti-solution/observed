@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { PostgresDatabase } from '../database'
 import { resourceMappings, decodeResource } from '../resource-mapping'
 import type { DatabaseRow } from '../resource-mapping'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { PostgresResourceStore } from './resource-store'
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import type { ResourceValues } from '~~/server/domain/resources'
@@ -26,7 +26,7 @@ export class PostgresAlertRepository implements AlertPersistence {
       )
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 404,
           statusMessage: 'Alert rule not found'
         })

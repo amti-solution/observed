@@ -1,11 +1,11 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { setupSchema } from '#shared/domain/auth'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { getApplication } from '~~/server/bootstrap/application'
 import { validateBody } from '~~/server/http/request-validation'
 import { clientIp, writeSession } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
-  const { auth } = getWorkspace()
+export default defineApplicationHandler(async (event) => {
+  const { auth } = getApplication()
   await auth.assertSetupOpen()
   const input = await validateBody(event, setupSchema)
 

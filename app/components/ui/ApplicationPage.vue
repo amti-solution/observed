@@ -10,8 +10,8 @@ defineProps<{
 
 <template>
   <UContainer
-    class="workspace-content"
-    :class="dashboard ? 'workspace-dashboard' : compact ? 'workspace-management' : 'space-y-space-xl'"
+    class="application-content"
+    :class="dashboard ? 'application-dashboard' : compact ? 'application-management' : 'space-y-space-xl'"
   >
     <slot name="header">
       <ContentToolbar

@@ -1,11 +1,11 @@
 import { requirePrincipal } from '~~/server/http/authentication'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { resourceId } from '~~/server/http/request-validation'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const id = resourceId(event)
-  await getWorkspace().permissions.assertDelete(requirePrincipal(event).user, 'dashboards', id)
+  await getApplication().permissions.assertDelete(requirePrincipal(event).user, 'dashboards', id)
 
-  return getWorkspace().dashboards.delete(id)
+  return getApplication().dashboards.delete(id)
 })

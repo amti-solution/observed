@@ -1,11 +1,11 @@
 import { notificationReadSchema } from '#shared/domain/notification'
 import { validateBody } from '~~/server/http/request-validation'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { requirePrincipal } from '~~/server/http/authentication'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineWorkspaceHandler(async (event) => {
-  await getWorkspace().notifications.markRead(
+export default defineApplicationHandler(async (event) => {
+  await getApplication().notifications.markRead(
     requirePrincipal(event).user.id,
     await validateBody(event, notificationReadSchema)
   )

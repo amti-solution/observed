@@ -3,7 +3,7 @@ import { defaultPermissions } from '#shared/domain/permissions'
 import type { Role } from '#shared/domain/auth'
 import type { PermissionRepository } from '../domain/permission.repository'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 export class PostgresPermissionRepository implements PermissionRepository {
   constructor(private readonly database: PostgresDatabase) {}
@@ -22,7 +22,7 @@ export class PostgresPermissionRepository implements PermissionRepository {
     )
 
     if (!rows[0]) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'User not found'
       })
@@ -42,14 +42,14 @@ export class PostgresPermissionRepository implements PermissionRepository {
       ])
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 404,
           statusMessage: 'User not found'
         })
       }
 
       if (rows[0].role === 'admin') {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 409,
           statusMessage:
             'Administrators always have full access. Change the role before restricting permissions.'

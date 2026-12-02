@@ -12,7 +12,7 @@ import type {
   AuthenticationRepository,
   UserRecord
 } from '~~/server/features/auth/domain/authentication.ports'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 type UserRow = {
   id: string
@@ -39,7 +39,7 @@ const mapUser = (row: UserRow): AuthUser => ({
   lastSignInAt: row.last_sign_in_at?.toISOString() ?? null
 })
 const conflict = (message: string) =>
-  new WorkspaceError({
+  new ApplicationError({
     statusCode: 409,
     statusMessage: message
   })
@@ -119,7 +119,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
         const previous = rows[0]
 
         if (!previous) {
-          throw new WorkspaceError({
+          throw new ApplicationError({
             statusCode: 404,
             statusMessage: 'User not found'
           })
@@ -191,7 +191,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       )
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 404,
           statusMessage: 'User not found'
         })
@@ -210,7 +210,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       )
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 401,
           statusMessage: 'Your account changed. Sign in again.'
         })
@@ -233,7 +233,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
     )
 
     if (!rows[0]) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 401,
         statusMessage: 'Account unavailable'
       })
@@ -273,7 +273,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       }
 
       if (!valid) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 401,
           statusMessage: 'Your account changed. Sign in again.'
         })
@@ -286,7 +286,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       )
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 401,
           statusMessage: 'Account unavailable'
         })
@@ -411,7 +411,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
     )
 
     if (rows[0]!.attempts > limit) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 429,
         statusMessage: 'Too many attempts. Try again in 15 minutes.'
       })
@@ -470,7 +470,7 @@ export class PostgresAuthenticationRepository implements AuthenticationRepositor
       }
 
       if (!user) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 403,
           statusMessage:
             'Ask an administrator for an account, then link your provider from your profile'

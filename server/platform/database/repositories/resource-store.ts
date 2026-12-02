@@ -4,7 +4,7 @@ import { dashboardSourceIds } from '#shared/utils/dashboard-source-mapping'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
 import type { Resource, ResourceValues } from '~~/server/domain/resources'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { PostgresDatabase } from '../database'
 import { resourceMappings, decodeResource, encodeResource } from '../resource-mapping'
 import type { DatabaseRow } from '../resource-mapping'
@@ -40,7 +40,7 @@ export class PostgresResourceStore implements ResourceStore {
     const value = await this.find(resource, id)
 
     if (!value) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Record not found'
       })
@@ -94,7 +94,7 @@ export class PostgresResourceStore implements ResourceStore {
     )
 
     if (!rows[0]) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Record not found'
       })
@@ -134,7 +134,7 @@ export class PostgresResourceStore implements ResourceStore {
         )
 
         if (!rows[0] || !['admin', 'editor'].includes(rows[0].role)) {
-          throw new WorkspaceError({
+          throw new ApplicationError({
             statusCode: 403,
             statusMessage: 'Only administrators and editors can create monitoring resources'
           })
@@ -185,7 +185,7 @@ export class PostgresResourceStore implements ResourceStore {
       )
 
       if (!rows[0]) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 404,
           statusMessage: 'Record not found'
         })
@@ -211,7 +211,7 @@ export class PostgresResourceStore implements ResourceStore {
     )
 
     if (!result.rowCount) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Record not found'
       })

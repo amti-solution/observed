@@ -8,12 +8,12 @@ import {
   defaultPermissions,
   effectivePermissions
 } from '#shared/domain/permissions'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { PermissionRepository } from '../domain/permission.repository'
 
 const forbidden = () =>
-  new WorkspaceError({
+  new ApplicationError({
     statusCode: 403,
     statusMessage: 'You do not have permission to access this resource'
   })
@@ -47,7 +47,7 @@ export class PermissionService {
       dashboards.some(id => !availableDashboards.some(item => item.id === id))
       || alerts.some(id => !availableAlerts.some(item => item.id === id))
     ) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'One or more selected resources no longer exist. Refresh and try again.'
       })

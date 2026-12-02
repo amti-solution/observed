@@ -2,7 +2,7 @@ import type { OAuthFlow } from '../domain/authentication.ports'
 import * as oidc from 'openid-client'
 import { z } from 'zod'
 import type { AuthProvider } from '#shared/domain/auth'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 type ProviderSettings = {
   issuer: URL
@@ -26,7 +26,7 @@ export class OidcProviders {
 
   private settings(provider: AuthProvider): ProviderSettings {
     if (!this.enabled().includes(provider)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Sign-in provider is disabled'
       })
@@ -38,7 +38,7 @@ export class OidcProviders {
     const tenant = this.environment.OBSERVE_MICROSOFT_TENANT_ID
 
     if (!clientId || !secret || (provider === 'microsoft' && !z.uuid().safeParse(tenant).success)) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 503,
         statusMessage: 'Complete the sign-in provider environment configuration'
       })

@@ -1,10 +1,10 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { resourceId, validateBody } from '~~/server/http/request-validation'
 import { dataSourceSchema } from '#shared/domain/data-source'
 
-export default defineWorkspaceHandler(async event =>
-  getWorkspace().dataSources.saveSource(
+export default defineApplicationHandler(async event =>
+  getApplication().dataSources.saveSource(
     await validateBody(event, dataSourceSchema),
     resourceId(event)
   )

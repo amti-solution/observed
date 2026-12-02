@@ -79,7 +79,7 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     title="Users"
     description="Manage team access and monitoring permissions."
@@ -252,5 +252,5 @@ useErrorToast(() => loadError.value || (!deleting.value ? error.value : ''))
       :error="error"
       @confirm="remove"
     />
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

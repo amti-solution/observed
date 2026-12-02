@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core'
 import { baseUrl, launchOptions } from './environment.mjs'
 import { state } from './fixtures.mjs'
 
-test('workspace pages, nine visualizations and panel editor fit their containers', async () => {
+test('application pages, nine visualizations and panel editor fit their containers', async () => {
   const browser = await chromium.launch({ ...launchOptions })
 
   try {
@@ -203,7 +203,7 @@ test('workspace pages, nine visualizations and panel editor fit their containers
 
     for (const path of ['/', '/dashboards', '/alerts', '/configuration']) {
       await page.goto(baseUrl + path, { waitUntil: 'load' })
-      await page.locator('.workspace-content').waitFor()
+      await page.locator('.application-content').waitFor()
       assert.ok(
         await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth + 1),
         'Overflow ' + path

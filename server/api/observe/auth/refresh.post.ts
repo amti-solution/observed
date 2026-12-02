@@ -1,12 +1,12 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { clearSessionCookies, refreshCookie, writeSession } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   try {
     return writeSession(
       event,
-      await getWorkspace().auth.refresh(getCookie(event, refreshCookie) || '')
+      await getApplication().auth.refresh(getCookie(event, refreshCookie) || '')
     )
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode === 401) {

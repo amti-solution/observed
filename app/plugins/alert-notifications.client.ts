@@ -31,7 +31,7 @@ export default defineNuxtPlugin((app) => {
       const controller = new AbortController()
       const seen = new Set<string>()
       const toastIds = new Set<string | number>()
-      const stream = new NotificationStream(app.$workspaceApi, (update) => {
+      const stream = new NotificationStream(app.$applicationApi, (update) => {
         if (controller.signal.aborted) {
           return
         }

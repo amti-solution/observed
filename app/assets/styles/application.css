@@ -15,14 +15,14 @@
   font-family: var(--font-mono);
   line-height: 1.8;
 }
-.workspace-content {
+.application-content {
   width: 100%;
   max-width: none;
   background: var(--ui-bg);
   padding: var(--spacing-space-xl);
 }
 @media (min-width: 64rem) {
-  .workspace-content {
+  .application-content {
     padding: var(--spacing-space-xxl);
   }
 }
@@ -31,8 +31,8 @@
 .content-panel-footer {
   padding: var(--spacing-space-md) var(--spacing-space-lg);
 }
-.workspace-dashboard,
-.workspace-management {
+.application-dashboard,
+.application-management {
   max-width: none;
   padding: 0;
   display: flex;
@@ -41,10 +41,10 @@
   min-height: 100%;
   background: var(--ui-bg);
 }
-:is(.workspace-dashboard, .workspace-management) > :not(.content-toolbar) {
+:is(.application-dashboard, .application-management) > :not(.content-toolbar) {
   margin-inline: var(--spacing-space-md);
 }
-.workspace-dashboard > .grid-stack {
+.application-dashboard > .grid-stack {
   margin-bottom: var(--spacing-space-md);
 }
 .content-toolbar {
@@ -88,10 +88,10 @@
   padding: 0;
 }
 
-.workspace-management {
+.application-management {
   padding-bottom: var(--spacing-space-lg);
 }
-.workspace-management > .content-toolbar {
+.application-management > .content-toolbar {
   border-bottom: none;
 }
 
@@ -150,7 +150,7 @@
   font-weight: 500;
   color: var(--ui-text-muted);
 }
-.workspace-management > :not(.content-toolbar) {
+.application-management > :not(.content-toolbar) {
   margin-inline: var(--spacing-space-lg);
 }
 @media (max-width: 64rem) {
@@ -334,7 +334,7 @@
   .content-toolbar {
     padding-inline: var(--spacing-space-md);
   }
-  .workspace-management > :not(.content-toolbar) {
+  .application-management > :not(.content-toolbar) {
     margin-inline: var(--spacing-space-md);
   }
 }

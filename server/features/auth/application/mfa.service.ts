@@ -13,11 +13,11 @@ import type {
   PasswordSecondFactor,
   PasswordSessionGuard
 } from '../domain/mfa.ports'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const invalid = () =>
-  new WorkspaceError({
+  new ApplicationError({
     statusCode: 401,
     statusMessage: 'Invalid or already used verification code. Try a new code.'
   })
@@ -99,7 +99,7 @@ export class MfaService implements PasswordSecondFactor {
       || !account.passwordHash
       || !(await this.passwords.verify(password, account.passwordHash))
     ) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: 'Current password is incorrect.'
       })
@@ -126,7 +126,7 @@ export class MfaService implements PasswordSecondFactor {
 
     return this.repository.update(userId, (account) => {
       if (account.enabled) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 409,
           statusMessage: 'MFA is already enabled.'
         })
@@ -160,7 +160,7 @@ export class MfaService implements PasswordSecondFactor {
         || account.pendingExpiresAt.getTime() <= this.now()
         || account.pendingPasswordHash !== account.passwordHash
       ) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 409,
           statusMessage: 'Authenticator setup expired. Start setup again.'
         })
@@ -251,7 +251,7 @@ export class MfaService implements PasswordSecondFactor {
         || account.passwordHash !== challenge.passwordHash
         || account.version !== challenge.mfaVersion
       ) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 401,
           statusMessage: 'Verification expired. Sign in again.'
         })

@@ -17,7 +17,7 @@ const publicAuthPaths = new Set([
   'auth/sign-out'
 ])
 
-export class WorkspaceApi {
+export class ApplicationApi {
   constructor(
     private readonly fetcher: ApiFetcher,
     private readonly renew: () => Promise<void>,

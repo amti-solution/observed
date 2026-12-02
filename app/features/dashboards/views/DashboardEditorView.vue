@@ -83,7 +83,7 @@ useNotice(() =>
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     data-dashboard-snapshot
     :data-snapshot-loading="!ready || variablesLoading"
     :title="draft.name"
@@ -173,5 +173,5 @@ useNotice(() =>
       :error="error"
       @confirm="remove"
     />
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

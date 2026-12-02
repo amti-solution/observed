@@ -1,7 +1,7 @@
 <template>
   <main class="auth-layout">
     <header class="auth-brand">
-      <WorkspaceBrand />
+      <ApplicationBrand />
       <span
         class="border-s border-default ps-space-lg text-heading font-medium tracking-tight text-highlighted"
       >Observed</span>

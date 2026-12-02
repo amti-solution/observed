@@ -1,9 +1,9 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineWorkspaceHandler((event) => {
+export default defineApplicationHandler((event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  const { auth, oidc } = getWorkspace()
+  const { auth, oidc } = getApplication()
 
   return auth.configuration(oidc.enabled())
 })

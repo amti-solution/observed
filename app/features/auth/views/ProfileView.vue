@@ -41,7 +41,7 @@ useNotice(() =>
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     title="Profile"
     description="Your account, sign-in methods, and active sessions."
@@ -181,5 +181,5 @@ useNotice(() =>
         @revoke="revoke"
       />
     </div>
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

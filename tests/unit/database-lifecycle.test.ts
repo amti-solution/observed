@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type pg from 'pg'
 import { PostgresDatabase } from '~~/server/platform/database/database'
 import { databaseFailure } from '~~/server/platform/database/database-error'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 function harness() {
   const releases: boolean[] = []
@@ -44,7 +44,7 @@ function harness() {
 
 test('failed rollback preserves the application failure and discards the connection', async () => {
   const fixture = harness()
-  const original = new WorkspaceError({
+  const original = new ApplicationError({
     statusCode: 409,
     statusMessage: 'The dashboard changed'
   })
@@ -105,11 +105,11 @@ test('lock contention never runs the action and a successful unlock permits conn
 })
 
 test('database error mapping handles absent errors and never exposes driver messages', () => {
-  assert.equal((databaseFailure(null) as WorkspaceError).statusCode, 503)
+  assert.equal((databaseFailure(null) as ApplicationError).statusCode, 503)
   const mapped = databaseFailure({
     code: '23505',
     message: 'private database detail'
-  }) as WorkspaceError
+  }) as ApplicationError
   assert.equal(mapped.statusCode, 409)
   assert.doesNotMatch(mapped.message, /private database detail/)
 })

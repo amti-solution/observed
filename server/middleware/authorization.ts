@@ -1,10 +1,10 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { accessToken } from '~~/server/http/authentication'
 import { handleCors } from 'h3'
 import { isAllowed, isPublicAuthRoute } from '~~/server/features/auth/domain/access-policy'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const pathname = getRequestURL(event).pathname
 
   if (!pathname.startsWith('/api/observe/')) {
@@ -41,7 +41,7 @@ export default defineWorkspaceHandler(async (event) => {
     })
   }
 
-  const principal = await getWorkspace().auth.authenticate(token)
+  const principal = await getApplication().auth.authenticate(token)
   event.context.principal = principal
 
   if (!isAllowed(principal.user.role, path, method)) {
@@ -51,5 +51,5 @@ export default defineWorkspaceHandler(async (event) => {
     })
   }
 
-  getWorkspace().permissions.assertRoute(principal.user, path, method)
+  getApplication().permissions.assertRoute(principal.user, path, method)
 })

@@ -74,7 +74,7 @@ useErrorToast(
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     icon="i-lucide-panels-top-left"
     title="Dashboards"
@@ -284,5 +284,5 @@ useErrorToast(
       :error="error"
       @confirm="remove"
     />
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

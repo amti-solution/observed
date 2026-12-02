@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
 import type { PostgresDatabase } from '~~/server/platform/database/database'
 import type { MfaAccount, MfaMutation, MfaRepository, MfaSignInRecord } from '../domain/mfa.ports'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 type MfaRow = {
   id: string
@@ -20,7 +20,7 @@ type MfaRow = {
 }
 
 const invalid = () =>
-  new WorkspaceError({
+  new ApplicationError({
     statusCode: 401,
     statusMessage: 'Verification expired. Sign in again.'
   })

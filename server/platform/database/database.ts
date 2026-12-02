@@ -1,4 +1,4 @@
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { ApplicationLogger } from '~~/server/domain/logging'
 import { rememberMeMigration } from './migrations/remember-me'
 import { mfaMigration } from './migrations/mfa'
@@ -9,7 +9,7 @@ import { notificationsMigration } from './migrations/notifications'
 import type { QueryResultRow } from 'pg'
 import { databaseFailure } from './database-error'
 import { authenticationMigration } from './migrations/authentication'
-import { workspaceSchema } from './workspace-schema'
+import { applicationSchema } from './application-schema'
 import { emailDeliveryMigration } from './migrations/email-delivery'
 import { smtpAccountSchemaMigration } from './migrations/smtp-account-schema'
 
@@ -45,7 +45,7 @@ export class PostgresDatabase {
   }
 
   private reportError(error: unknown) {
-    if (!(error instanceof WorkspaceError)) {
+    if (!(error instanceof ApplicationError)) {
       this.logger?.write('error', 'database.operation_failed', { error })
     }
   }
@@ -56,7 +56,7 @@ export class PostgresDatabase {
       await client.query(
         'CREATE SCHEMA IF NOT EXISTS observe; CREATE TABLE IF NOT EXISTS observe.schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())'
       )
-      await client.query(workspaceSchema)
+      await client.query(applicationSchema)
       await client.query(emailDeliveryMigration)
       await client.query(smtpAccountSchemaMigration)
       await client.query(authenticationMigration)

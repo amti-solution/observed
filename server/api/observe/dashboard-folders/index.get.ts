@@ -1,10 +1,10 @@
 import { requirePrincipal } from '~~/server/http/authentication'
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const user = requirePrincipal(event).user
-  const services = getWorkspace()
+  const services = getApplication()
   const folders = await services.dashboards.folders()
 
   if (user.role === 'admin') {

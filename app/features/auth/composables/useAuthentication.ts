@@ -5,7 +5,7 @@ import { canEdit } from '#shared/domain/auth'
 export function useAuthentication() {
   const router = useRouter()
   const apiRequest = useApiRequest()
-  const api = useNuxtApp().$workspaceApi
+  const api = useNuxtApp().$applicationApi
   const user = useState<AuthUser | null>('auth-user', () => null)
   const initialized = useState('auth-initialized', () => false)
   const isAdmin = computed(() => user.value?.role === 'admin')

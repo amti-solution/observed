@@ -1,9 +1,9 @@
-import { WorkspaceApi } from '~/core/http/workspace-api'
+import { ApplicationApi } from '~/core/http/application-api'
 import { SessionRenewal } from '~/core/http/session-renewal'
 
-export default defineNuxtPlugin<{ workspaceApi: WorkspaceApi }>((app) => {
+export default defineNuxtPlugin<{ applicationApi: ApplicationApi }>((app) => {
   let expiring: Promise<void> | undefined
-  const fetcher = <T>(path: string, options?: import('~/core/http/workspace-api').RequestOptions) =>
+  const fetcher = <T>(path: string, options?: import('~/core/http/application-api').RequestOptions) =>
     $fetch<T>(path, options) as Promise<T>
   const renewal = new SessionRenewal(fetcher, action =>
     import.meta.client && navigator.locks
@@ -28,5 +28,5 @@ export default defineNuxtPlugin<{ workspaceApi: WorkspaceApi }>((app) => {
     return expiring
   }
 
-  return { provide: { workspaceApi: new WorkspaceApi(fetcher, () => renewal.renew(), expired) } }
+  return { provide: { applicationApi: new ApplicationApi(fetcher, () => renewal.renew(), expired) } }
 })

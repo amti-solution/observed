@@ -117,7 +117,7 @@ useDataSourceRequirement(canWrite)
 </script>
 
 <template>
-  <WorkspacePage
+  <ApplicationPage
     compact
     icon="i-lucide-bell"
     title="Alerts"
@@ -303,5 +303,5 @@ useDataSourceRequirement(canWrite)
       :error="error"
       @confirm="remove"
     />
-  </WorkspacePage>
+  </ApplicationPage>
 </template>

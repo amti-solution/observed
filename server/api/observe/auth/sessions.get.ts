@@ -1,9 +1,9 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { requirePrincipal } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler((event) => {
+export default defineApplicationHandler((event) => {
   const { user, sessionId } = requirePrincipal(event)
 
-  return getWorkspace().auth.listSessions(user.id, sessionId)
+  return getApplication().auth.listSessions(user.id, sessionId)
 })

@@ -1,15 +1,15 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
-import { getWorkspace } from '~~/server/bootstrap/workspace'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
+import { getApplication } from '~~/server/bootstrap/application'
 import { clientIp, writeSession } from '~~/server/http/authentication'
 import { validateBody } from '~~/server/http/request-validation'
 import { mfaSignInSchema } from '#shared/domain/mfa'
 
-export default defineWorkspaceHandler(async (event) => {
+export default defineApplicationHandler(async (event) => {
   const input = await validateBody(event, mfaSignInSchema)
 
   return writeSession(
     event,
-    await getWorkspace().auth.completeMfaSignIn(
+    await getApplication().auth.completeMfaSignIn(
       input.challengeToken,
       input.code,
       clientIp(event),

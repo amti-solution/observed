@@ -25,7 +25,7 @@ const source: DataSource = {
   queryLanguage: 'flux',
   url: 'http://localhost:8086',
   database: 'metrics',
-  organization: 'workspace',
+  organization: 'application',
   hasSecret: true
 }
 const result = (rows: QueryResponse['rows']): QueryResponse => ({

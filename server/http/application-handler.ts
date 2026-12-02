@@ -1,9 +1,9 @@
 import { createError, defineEventHandler } from 'h3'
 import type { EventHandler, EventHandlerRequest, EventHandlerResponse } from 'h3'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
 /** Translate application failures at the transport boundary; unexpected faults remain visible. */
-export function defineWorkspaceHandler<
+export function defineApplicationHandler<
   Request extends EventHandlerRequest,
   Response extends EventHandlerResponse
 >(handler: EventHandler<Request, Response>) {
@@ -11,7 +11,7 @@ export function defineWorkspaceHandler<
     try {
       return await handler(event)
     } catch (error) {
-      if (!(error instanceof WorkspaceError)) {
+      if (!(error instanceof ApplicationError)) {
         throw error
       }
 

@@ -1,4 +1,4 @@
-import { MemoryStore } from '../support/memory-workspace'
+import { MemoryStore } from '../support/memory-application'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'

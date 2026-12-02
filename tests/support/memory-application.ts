@@ -1,6 +1,6 @@
 import type { AlertNotificationInput } from '#shared/domain/notification'
 import { randomUUID } from 'node:crypto'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import type { Resource, ResourceValues, StoredEntity } from '~~/server/domain/resources'
 import type { ResourceRepository } from '~~/server/domain/resource-repository'
 import type { DashboardDefinition } from '#shared/domain/dashboard'
@@ -24,7 +24,7 @@ export class MemoryStore implements ResourceRepository {
     const record = await this.find(resource, id)
 
     if (!record) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 404,
         statusMessage: 'Record not found'
       })

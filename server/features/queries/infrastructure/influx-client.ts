@@ -1,5 +1,5 @@
 import { assertReadOnlyInfluxQl } from '../domain/read-only-influxql'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 import { parse } from 'csv-parse/sync'
 import { fluxString } from '#shared/domain/query'
 import type { Cell, QueryRequest, QueryResponse } from '#shared/domain/query'
@@ -53,7 +53,7 @@ function fluxRows(csv: string): Row[] {
       errorColumn = columns.indexOf('error')
     } else {
       if (errorColumn >= 0 && record[errorColumn] && columns.includes('reference')) {
-        throw new WorkspaceError({
+        throw new ApplicationError({
           statusCode: 502,
           statusMessage: 'Flux execution error',
           data: { message: record[errorColumn]!.slice(0, 1500) }
@@ -113,7 +113,7 @@ function influxqlRows(data: string): Row[] {
   const failure = response.error || response.results?.find(result => result.error)?.error
 
   if (failure) {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 502,
       statusMessage: 'InfluxQL execution error',
       data: { message: failure.slice(0, 1500) }
@@ -154,11 +154,11 @@ export class InfluxClient {
     try {
       return parseResponse()
     } catch (error) {
-      if (error instanceof WorkspaceError) {
+      if (error instanceof ApplicationError) {
         throw error
       }
 
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 502,
         statusMessage:
           'InfluxDB returned an invalid response. Check the data source URL and query language.',
@@ -177,7 +177,7 @@ export class InfluxClient {
     try {
       window = queryWindow(input, started)
     } catch (error) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: error instanceof Error ? error.message : 'Invalid time range'
       })
@@ -192,7 +192,7 @@ export class InfluxClient {
         window
       )
     } catch (error) {
-      throw new WorkspaceError({
+      throw new ApplicationError({
         statusCode: 422,
         statusMessage: error instanceof Error ? error.message : 'Invalid dashboard variable'
       })

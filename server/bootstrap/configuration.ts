@@ -1,21 +1,21 @@
 import { readTimeZone } from './time-zone'
-import { WorkspaceError } from '~~/server/domain/workspace-error'
+import { ApplicationError } from '~~/server/domain/application-error'
 
-export type WorkspaceConfiguration = {
+export type ApplicationConfiguration = {
   databaseUrl: string
   secretKey: string
   environment: NodeJS.ProcessEnv
   allowOAuthSignup: boolean
   timeZone: string
 }
-export function readWorkspaceConfiguration(
+export function readApplicationConfiguration(
   environment: NodeJS.ProcessEnv = process.env
-): WorkspaceConfiguration {
+): ApplicationConfiguration {
   const databaseUrl = environment.DATABASE_URL
   const secretKey = environment.OBSERVE_SECRET_KEY || ''
 
   if (!databaseUrl) {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 503,
       statusMessage: 'Configure DATABASE_URL'
     })
@@ -26,14 +26,14 @@ export function readWorkspaceConfiguration(
       throw new Error('Invalid protocol')
     }
   } catch {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 503,
       statusMessage: 'Configure a valid PostgreSQL DATABASE_URL'
     })
   }
 
   if (Buffer.from(secretKey, 'base64').length !== 32) {
-    throw new WorkspaceError({
+    throw new ApplicationError({
       statusCode: 503,
       statusMessage: 'Set a 32-byte base64 OBSERVE_SECRET_KEY'
     })

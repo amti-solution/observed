@@ -1,4 +1,4 @@
-import { defineWorkspaceHandler } from '~~/server/http/workspace-handler'
+import { defineApplicationHandler } from '~~/server/http/application-handler'
 import { requirePrincipal } from '~~/server/http/authentication'
 
-export default defineWorkspaceHandler(event => requirePrincipal(event).user)
+export default defineApplicationHandler(event => requirePrincipal(event).user)

@@ -1,4 +1,4 @@
-export const workspaceSchema = `
+export const applicationSchema = `
 CREATE TABLE IF NOT EXISTS observe.data_sources (
   id uuid PRIMARY KEY,
   name text NOT NULL,
