@@ -5,7 +5,7 @@ import { SignJWT, generateKeyPair, exportJWK } from 'jose'
 import { ScryptPasswordHasher } from '~~/server/features/auth/infrastructure/scrypt-password-hasher'
 import { JwtAccessTokens } from '~~/server/features/auth/infrastructure/jwt-access-tokens'
 import { OidcProviders } from '~~/server/features/auth/infrastructure/oidc-providers'
-import { isAllowed, isPublicAuthRoute } from '~~/server/features/auth/domain/access-policy'
+import { isAllowed, isPublicAuthRoute } from '~~/server/http/access-policy'
 import {
   notificationPreferencesSchema,
   setupSchema,

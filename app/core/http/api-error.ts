@@ -1,4 +1,5 @@
 type ApiFailure = {
+  response?: { headers?: Pick<Headers, 'get'> }
   data?: {
     data?: { message?: string }
     statusMessage?: string
@@ -28,4 +29,12 @@ export function apiErrorStatus(error: unknown): number | undefined {
   const failure = error as ApiFailure | null
 
   return failure?.statusCode ?? failure?.status
+}
+
+/** Only an HTTP authentication challenge can trigger automatic session renewal. */
+export function apiRequiresSessionRenewal(error: unknown): boolean {
+  const failure = error as ApiFailure | null
+  const challenge = failure?.response?.headers?.get('www-authenticate') || ''
+
+  return apiErrorStatus(error) === 401 && /^Bearer(?:\s|$)/i.test(challenge)
 }

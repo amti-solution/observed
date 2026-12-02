@@ -1,4 +1,4 @@
-import { apiErrorStatus } from './api-error'
+import { apiErrorStatus, apiRequiresSessionRenewal } from './api-error'
 
 export type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
@@ -34,16 +34,28 @@ export class ApplicationApi {
     try {
       return await this.fetcher<T>(url, options)
     } catch (error) {
-      if (apiErrorStatus(error) !== 401 || publicAuthPaths.has(path) || options?.signal?.aborted) {
+      if (
+        !apiRequiresSessionRenewal(error)
+        || publicAuthPaths.has(path)
+        || options?.signal?.aborted
+      ) {
         throw error
       }
 
       try {
         await this.renew()
-
-        return await this.fetcher<T>(url, options)
       } catch (failure) {
         if (apiErrorStatus(failure) === 401) {
+          await this.expired()
+        }
+
+        throw failure
+      }
+
+      try {
+        return await this.fetcher<T>(url, options)
+      } catch (failure) {
+        if (apiRequiresSessionRenewal(failure)) {
           await this.expired()
         }
 

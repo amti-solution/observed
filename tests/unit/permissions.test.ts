@@ -1,3 +1,4 @@
+import { HttpPermissionPolicy } from '~~/server/http/permission-policy'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -122,7 +123,7 @@ test('resource permissions deny unassigned users and cap edit grants by role', (
 })
 
 test('API decisions protect hidden resources, mutation actions, import and notification access', () => {
-  const service = new PermissionService({} as never, {} as never)
+  const service = new HttpPermissionPolicy(new PermissionService({} as never, {} as never))
   service.assertRoute(editor, 'dashboards/' + dashboardId, 'PUT')
   service.assertRoute(editor, 'dashboards/' + dashboardId + '/versions', 'GET')
   assert.throws(() => service.assertRoute(editor, 'dashboards/' + otherId, 'GET'))
@@ -172,7 +173,9 @@ test('resource permissions do not contain a data-source ACL or restrict authenti
     ),
     ['dashboards', 'alerts']
   )
-  const service = new PermissionService({} as never, {} as ResourceRepository)
+  const service = new HttpPermissionPolicy(
+    new PermissionService({} as never, {} as ResourceRepository)
+  )
 
   for (const role of ['admin', 'editor', 'viewer'] as const) {
     const user = {

@@ -1,10 +1,8 @@
 import type { AuthUser } from '#shared/domain/auth'
 import type { AccessLevel, ResourceKind, UserPermissions } from '#shared/domain/permissions'
 import {
-  canAccessModule,
   canAccessResource,
   canDeleteResource,
-  canCreateResource,
   defaultPermissions,
   effectivePermissions
 } from '#shared/domain/permissions'
@@ -12,13 +10,15 @@ import { ApplicationError } from '~~/server/domain/application-error'
 import type { ResourceStore } from '~~/server/domain/resource-repository'
 import type { PermissionRepository } from '../domain/permission.repository'
 
+import type { ResourceAuthorizer } from '../domain/resource-authorizer'
+
 const forbidden = () =>
   new ApplicationError({
     statusCode: 403,
     statusMessage: 'You do not have permission to access this resource'
   })
 
-export class PermissionService {
+export class PermissionService implements ResourceAuthorizer {
   constructor(
     private readonly permissions: PermissionRepository,
     private readonly records: ResourceStore
@@ -61,58 +61,6 @@ export class PermissionService {
   assertResource(user: AuthUser, kind: ResourceKind, id: string, access: AccessLevel = 'view') {
     if (!canAccessResource(user, kind, id, access)) {
       throw forbidden()
-    }
-  }
-
-  assertRoute(user: AuthUser, path: string, method: string) {
-    if (user.role === 'admin' || path.startsWith('auth/') || path.startsWith('users')) {
-      return
-    }
-
-    if (path === 'notifications' || path.startsWith('notifications/')) {
-      if (!canAccessModule(user, 'notifications')) {
-        throw forbidden()
-      }
-
-      return
-    }
-
-    if (path === 'alert-rules/preview') {
-      if (!canCreateResource(user, 'alerts')) {
-        throw forbidden()
-      }
-
-      return
-    }
-
-    const match = /^(dashboards|alert-rules)\/([^/]+)(?:\/(.+))?$/.exec(path)
-
-    if (match) {
-      const kind = match[1] === 'dashboards' ? 'dashboards' : 'alerts'
-      this.assertResource(
-        user,
-        kind,
-        match[2]!,
-        method === 'GET' || match[3] === 'diagnostics' ? 'view' : 'edit'
-      )
-
-      return
-    }
-
-    if (method === 'GET') {
-      return
-    } // Collection controllers return only authorized records.
-
-    if (path === 'dashboards' || path.startsWith('dashboard-imports/')) {
-      if (!canCreateResource(user, 'dashboards')) {
-        throw forbidden()
-      }
-    } else if (path === 'alert-rules') {
-      if (!canCreateResource(user, 'alerts')) {
-        throw forbidden()
-      }
-    } else if (path.startsWith('dashboard-folders')) {
-      throw forbidden() // Folder administration is restricted to administrators.
     }
   }
 

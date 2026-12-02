@@ -32,6 +32,7 @@ test('API accepts all origins and preflights while retaining authentication', as
       body: '{}'
     })
     assert.equal(protectedResponse.status, 401, 'Origin acceptance must not bypass authentication')
+    assert.match(protectedResponse.headers.get('www-authenticate') || '', /^Bearer/)
   }
 
   const preflight = await fetch(baseUrl + '/api/observe/queries', {

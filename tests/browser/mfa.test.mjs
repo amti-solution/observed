@@ -334,6 +334,45 @@ test(
           exact: true
         })
         .click()
+      const unusedRecovery = Array.from({ length: 11 }, (_, index) =>
+        index.toString(16).padStart(20, '0').match(/.{5}/g).join('-')
+      ).find(value => !codes.includes(value))
+      assert.ok(unusedRecovery)
+      let proofRequests = 0
+      let unexpectedRefreshes = 0
+      const trackProof = (request) => {
+        const path = new URL(request.url()).pathname
+
+        if (path.endsWith('/auth/mfa/recovery-codes') && request.method() === 'POST') {
+          proofRequests++
+        }
+
+        if (path.endsWith('/auth/refresh')) {
+          unexpectedRefreshes++
+        }
+      }
+
+      page.on('request', trackProof)
+      await dialog.getByLabel('Recovery code', { exact: true }).fill(unusedRecovery)
+      const [rejected] = await Promise.all([
+        page.waitForResponse(
+          response =>
+            response.url().endsWith('/auth/mfa/recovery-codes') && response.status() === 401
+        ),
+        dialog
+          .getByRole('button', {
+            name: 'Generate codes',
+            exact: true
+          })
+          .click()
+      ])
+      await page.getByText('MFA action failed', { exact: true }).waitFor()
+      assert.equal(rejected.headers()['www-authenticate'], undefined)
+      assert.equal(new URL(page.url()).pathname, '/profile')
+      assert.equal(proofRequests, 1, 'Invalid proof must not be retried')
+      assert.equal(unexpectedRefreshes, 0, 'An invalid code does not expire a valid session')
+      assert.equal((await api(context, 'auth/me')).id, session.user.id)
+      page.off('request', trackProof)
       await dialog.getByLabel('Recovery code', { exact: true }).fill(codes[2])
       await dialog
         .getByRole('button', {

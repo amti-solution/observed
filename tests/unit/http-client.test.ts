@@ -4,6 +4,15 @@ import { ApplicationApi } from '../../app/core/http/application-api'
 import { SessionRenewal } from '../../app/core/http/session-renewal'
 import type { ApiFetcher } from '../../app/core/http/application-api'
 
+function sessionFailure() {
+  return {
+    statusCode: 401,
+    response: {
+      headers: new Headers({ 'WWW-Authenticate': 'Bearer realm="Observed", error="invalid_token"' })
+    }
+  }
+}
+
 test('parallel requests share one session renewal and retry once', async () => {
   let refreshes = 0
   let valid = false
@@ -21,7 +30,7 @@ test('parallel requests share one session renewal and retry once', async () => {
     }
 
     if (!valid) {
-      throw { statusCode: 401 }
+      throw sessionFailure()
     }
 
     return { ok: true } as T
@@ -44,7 +53,7 @@ test('public authentication does not recursively refresh, while private auth rou
   let renews = 0
   let expirations = 0
   const fetcher: ApiFetcher = async () => {
-    throw { statusCode: 401 }
+    throw sessionFailure()
   }
 
   const api = new ApplicationApi(
@@ -78,4 +87,77 @@ test('network failures and cancelled requests do not expire a session', async ()
   )
   await assert.rejects(api.request('dashboards'))
   assert.equal(expired, false)
+})
+
+test('an invalid protected MFA proof does not renew, retry or sign out a valid session', async () => {
+  let calls = 0
+  let renews = 0
+  let expirations = 0
+  const failure = {
+    statusCode: 401,
+    statusMessage: 'Invalid or already used verification code.'
+  }
+  const api = new ApplicationApi(
+    async () => {
+      calls++
+
+      throw failure
+    },
+    async () => {
+      renews++
+    },
+    async () => {
+      expirations++
+    }
+  )
+  await assert.rejects(
+    api.request('auth/mfa/confirm', {
+      method: 'POST',
+      body: { code: '000000' }
+    })
+  )
+  assert.equal(calls, 1)
+  assert.equal(renews, 0)
+  assert.equal(expirations, 0)
+})
+
+test('a failed refresh expires the session, while a business 401 after renewal does not', async () => {
+  let expirations = 0
+  const revoked = new ApplicationApi(
+    async () => {
+      throw sessionFailure()
+    },
+    async () => {
+      throw { statusCode: 401 }
+    },
+    async () => {
+      expirations++
+    }
+  )
+  await assert.rejects(revoked.request('dashboards'))
+  assert.equal(expirations, 1)
+  let requests = 0
+  const valid = new ApplicationApi(
+    async () => {
+      if (++requests === 1) {
+        throw sessionFailure()
+      }
+
+      throw {
+        statusCode: 401,
+        statusMessage: 'Invalid verification code'
+      }
+    },
+    async () => {},
+    async () => {
+      expirations++
+    }
+  )
+  await assert.rejects(
+    valid.request('auth/mfa/confirm', {
+      method: 'POST',
+      body: { code: '000000' }
+    })
+  )
+  assert.equal(expirations, 1)
 })

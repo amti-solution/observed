@@ -1,3 +1,4 @@
+import { HttpPermissionPolicy } from '~~/server/http/permission-policy'
 import { getApplicationLogger } from './logging'
 import { MfaService } from '~~/server/features/auth/application/mfa.service'
 import { PostgresMfaRepository } from '~~/server/features/auth/infrastructure/mfa.repository'
@@ -90,6 +91,7 @@ export function createApplication(configuration: ApplicationConfiguration) {
     alerts,
     notifications,
     permissions,
+    httpPermissions: new HttpPermissionPolicy(permissions),
     auth,
     mfa,
     oidc,

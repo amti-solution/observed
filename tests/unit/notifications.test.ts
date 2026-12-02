@@ -4,7 +4,7 @@ import { notificationCursor, notificationReadSchema } from '#shared/domain/notif
 import type { NotificationUpdate } from '#shared/domain/notification'
 import { NotificationStream } from '~/features/notifications/utils/notification-stream'
 import { ApplicationApi } from '~/core/http/application-api'
-import { isAllowed } from '~~/server/features/auth/domain/access-policy'
+import { isAllowed } from '~~/server/http/access-policy'
 
 test('all roles can read their inbox and acknowledge notifications without access to configuration writes', () => {
   for (const role of ['admin', 'editor', 'viewer'] as const) {

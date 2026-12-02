@@ -24,7 +24,7 @@ export default defineApplicationHandler((event) => {
     event,
     async () => {
       const principal = await services.auth.authenticate(token)
-      services.permissions.assertRoute(principal.user, 'notifications/stream', 'GET')
+      services.httpPermissions.assertRoute(principal.user, 'notifications/stream', 'GET')
       const update = await services.notifications.update(userId, cursor)
       cursor = update.cursor
 
