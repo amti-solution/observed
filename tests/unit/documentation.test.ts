@@ -74,7 +74,7 @@ test('Markdown security drops executable tags and properties while preserving li
 test('public documentation matching never includes application or API routes', async () => {
   const { isDocumentationRoute } = await import('~~/app/core/utils/documentation-route')
 
-  for (const path of ['/docs', '/docs/', '/docs/guides/alerts']) {
+  for (const path of ['/docs', '/docs/', '/docs/guides/alerts', '/swagger', '/swagger/']) {
     assert.equal(isDocumentationRoute(path), true)
   }
 

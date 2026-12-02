@@ -8,7 +8,7 @@ const files = execFileSync('rg', ['--files', 'app', 'server', 'shared'], { encod
   .trim()
   .split('\n')
   .sort()
-const runtimeFiles = files.filter(file => /\.(ts|vue)$/.test(file))
+const runtimeFiles = files.filter(file => /\.(ts|vue)$/.test(file) && !file.endsWith('.d.ts'))
 const source = new Map(files.map(file => [file, fs.readFileSync(file, 'utf8')]))
 const autoImports = new Map()
 const components = new Map()
@@ -122,7 +122,7 @@ for (const file of runtimeFiles) {
       issues.push(file + ': frontend domain imports presentation')
     }
 
-    if (file.startsWith('server/api/') && /\/(?:infrastructure|platform)\//.test(specifier)) {
+    if (/^server\/(api|routes)\//.test(file) && /\/(?:infrastructure|platform)\//.test(specifier)) {
       issues.push(file + ': HTTP controller imports an adapter')
     }
   }
@@ -167,7 +167,7 @@ for (const file of runtimeFiles) {
 const entries = runtimeFiles.filter(
   file =>
     /^app\/(pages|layouts|plugins|middleware)\//.test(file)
-    || /^server\/(api|middleware|plugins)\//.test(file)
+    || /^server\/(api|routes|middleware|plugins)\//.test(file)
     || ['app/app.vue', 'app/error.vue', 'app/app.config.ts'].includes(file)
 )
 const reachable = new Set()

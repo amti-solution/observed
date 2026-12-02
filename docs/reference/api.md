@@ -1,6 +1,6 @@
 # HTTP API
 
-The application API base path is `/api/observe`. Validated request bodies require `Content-Type: application/json` (an optional charset parameter is accepted) and UUID identifiers. There is no generated OpenAPI/Swagger specification; the catalog below maps every current handler. `:id` and `:provider` are path parameters, not literal URL segments.
+The application API base path is `/api/observe`. Validated request bodies require `Content-Type: application/json` (an optional charset parameter is accepted) and UUID identifiers. The complete OpenAPI 3.1 contract is available in [swagger.yml](../../swagger.yml). Open `/swagger` on your running installation for Swagger UI, or download `/swagger.yml` directly. The catalog below maps every current handler. `:id` and `:provider` are path parameters, not literal URL segments.
 
 ## Authentication and cross-origin requests
 
@@ -48,6 +48,8 @@ Collections generally return arrays; get/create/update returns the record define
 | 429 | Authentication throttling |
 | 502 | Remote connection/response failure |
 | 503 | Configuration, database, or provider not ready |
+
+Missing/invalid access sessions return a `WWW-Authenticate: Bearer` challenge with 401. A rejected MFA proof returns 401 without that challenge, so clients should show the proof error without refreshing or signing out.
 
 Errors follow H3 format with statusCode/statusMessage and sanitized details where available. Do not depend on stack traces. Protected API responses use Cache-Control no-store. There is no universal collection pagination contract; notifications use cursors and versions/history have specific retention limits. Profile session pagination is client-side.
 
@@ -141,3 +143,70 @@ Alert bodies and previews accept `condition: "threshold" | "no_data"` (omitted m
 No-data evaluations add `condition: "no_data"` and `lastSeen` (ISO instant or null); `value` is data age in seconds or null when no sample is available. Notification payloads preserve these fields and use `threshold` for the timeout in seconds and `operator: "gte"`. Older notifications without a condition keep threshold semantics. PostgreSQL stores these additive fields in the existing configuration/runtime/payload JSON; no new migration or access permission is required.
 
 See the [no-data alert JSON example](../examples/no-data-alert.json) for a complete request. Replace the example source ID with an accessible source.
+
+
+## Swagger UI and OpenAPI
+
+Open **`/swagger`** on the same host and port as Observed. This is a standalone public API reference, separate from the application sidebar and bottom navigation. It loads Swagger UI and the specification from the installation itself, without a CDN or online validator. Opening the page does not sign in, create an account, query a data source, or send a notification.
+
+The machine-readable specification is **`/swagger.yml`**, with its committed source at [swagger.yml](../../swagger.yml). It uses OpenAPI 3.1, local component references, a same-origin server URL, reusable request/response schemas, synthetic examples, per-operation role requirements, body limits, and documented side effects. API contract version `1.0.0` is independent of the Docker image version.
+
+### Authorize requests
+
+1. Open **Authentication → POST /api/observe/auth/sign-in**.
+2. Select **Try it out** and replace the synthetic email/password with your own credentials. Values displayed in examples are not real accounts or tokens.
+3. If sign-in returns `mfaRequired: true`, complete **MFA → POST /api/observe/auth/mfa/verify** with its challenge token and a fresh authenticator/recovery code. No session exists before successful verification.
+4. For Bearer authentication, copy the returned `accessToken`, select **Authorize → AccessBearer**, paste only the token, and authorize. Swagger UI does not automatically copy tokens from response bodies.
+5. If already signed in on the same origin, the browser can send its HttpOnly cookies automatically. Swagger UI cannot manually set HttpOnly cookies through the cookie scheme fields.
+6. Access tokens expire after ten minutes. **POST /api/observe/auth/refresh** needs the refresh cookie, not the Bearer token. Refresh rotates the cookie and returns a new access token; update the Authorize value if using Bearer authentication.
+7. **POST /api/observe/auth/sign-out** revokes the session and clears browser cookies. Use **Logout** in Swagger Authorize to clear its in-memory Bearer value as well. Closing/reloading the page clears Swagger authorization; it is not persisted to local storage.
+
+Provider sign-in/linking is a browser redirect flow. Navigate to `/api/observe/auth/oauth/google` or `/api/observe/auth/oauth/microsoft`; use `?link=1` only while signed in to explicitly link the account. Swagger does not provide a separate OAuth client or store provider secrets. Callback state, PKCE and nonce must be provided by the actual flow, rather than fabricated in Try it out.
+
+### Request and response details
+
+- Request bodies are JSON with a 2 MiB limit. There is no multipart upload/import endpoint. Image uploads are embedded image data URLs in panel options; dashboard imports accept parsed JSON in `document`.
+- Collection responses are arrays, not a universal `data` wrapper. UI list pagination does not imply API `page` or `limit` parameters.
+- Source/SMTP list/save responses exclude saved passwords and ciphertext. Omitted credentials preserve saved values on update. Data-source `secret: ""` clears its credential; SMTP clears authentication by setting username to an empty string.
+- Dashboard updates use the current revision; 409 means reload and reconcile instead of overwriting. Previous snapshots are readable through `/versions`; reapply a snapshot using PUT with the current revision.
+- Successful dashboard/source/SMTP/folder/alert deletions return **204 with no body**. User deletion and session revocation return `{ "ok": true }`; notification read actions return `{ "saved": true }`.
+- A successful alert-preview or diagnostic HTTP response can still contain an `error`, `empty` or `unconfigured` evaluation/panel state. Read the payload rather than treating every 200 as healthy upstream data.
+- Error examples are illustrative, not guarantees of exact message text. Use HTTP status and the available sanitized fields. Never log passwords, JWTs, cookies, MFA enrollment material or recovery codes.
+
+### Safe use of Try it out
+
+Try it out is idle until selected and executed. Executed requests operate on the selected live installation and can use any active browser session. Deleting resources, assigning permissions, changing passwords, performing first-time setup, or evaluating enabled/unmuted rules has real effects. Use an isolated test installation and paused rules for experiments. **Preview alert** never sends notifications; **Evaluate a saved alert** can deliver real email and in-app events.
+
+There is no API operation for sending an arbitrary test email or producing server-rendered dashboard PNG/SVG snapshots. The SMTP test endpoint verifies connectivity without sending mail; image snapshots are browser-side features.
+
+### Notification streaming example
+
+Use a private environment variable for the access token; keep it out of shell history and shared logs:
+
+```sh
+curl --no-buffer 'http://localhost:3000/api/observe/notifications/stream?after=0' \
+  --header "Authorization: Bearer $OBSERVED_ACCESS_TOKEN"
+```
+
+A representative frame is:
+
+```text
+event: notifications
+data: {"items":[],"unread":0,"cursor":"9007199254740993","events":[]}
+
+: heartbeat
+```
+
+Real frames include complete event payloads described by `NotificationUpdate`. Keep `cursor` as a string and reconnect with `after`. SSE `Last-Event-ID` alone is not used. Without `after`, the initial snapshot avoids replaying old alert toasts. The stream closes on disconnect or failed reauthentication; use the JSON polling endpoint as a fallback. Browser EventSource cannot set an Authorization header; use same-origin cookies or fetch streaming for Bearer authentication. Swagger UI displays the contract but is not a full-featured SSE client.
+
+### Maintain the contract
+
+The generator reuses HTTP input Zod schemas from `shared/domain`; operation descriptions, response schemas, limits and examples live in `tooling/openapi`. Edit those sources and run:
+
+```sh
+bun run openapi:generate
+bun run openapi:check
+bun run docs:check
+```
+
+Do not edit generated `swagger.yml` by hand. Checks compare all 64 current handler signatures, unique operation IDs, runtime public-route policy, request examples, component references, generated artifact drift and OpenAPI syntax. They run offline without accessing an application database or resolving remote specification references. CI rejects missing/stale operations or schemas. Run the production Swagger browser test after UI/transport changes.

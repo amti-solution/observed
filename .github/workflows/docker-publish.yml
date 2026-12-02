@@ -68,6 +68,7 @@ jobs:
           bun run typecheck
           bun run test
           bun run docs:check
+          bun run audit:architecture
       - name: Build verification image
         run: docker build --pull --no-cache-filter runtime --tag observed:release-check .
       - name: Test Docker database modes

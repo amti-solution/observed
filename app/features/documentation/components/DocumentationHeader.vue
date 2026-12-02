@@ -1,12 +1,13 @@
 <script setup lang="ts">
+const props = withDefaults(defineProps<{ api?: boolean }>(), { api: false })
 const open = ref(false)
 </script>
 
 <template>
   <UHeader
     v-model:open="open"
-    title="Observed documentation"
-    to="/docs"
+    :title="props.api ? 'Observed Swagger' : 'Observed documentation'"
+    :to="props.api ? '/swagger' : '/docs'"
     mode="slideover"
     toggle-side="left"
     :toggle="false"
@@ -15,8 +16,8 @@ const open = ref(false)
   >
     <template #left>
       <NuxtLink
-        to="/docs"
-        aria-label="Observed documentation"
+        :to="props.api ? '/swagger' : '/docs'"
+        :aria-label="props.api ? 'Observed Swagger' : 'Observed documentation'"
         class="flex items-center gap-space-md rounded-md focus-visible:outline-primary"
       >
         <img
@@ -29,7 +30,9 @@ const open = ref(false)
           alt="AMTI"
           class="hidden h-logo-height w-logo object-contain dark:block"
         >
-        <span class="font-heading text-heading font-semibold text-highlighted">Docs</span>
+        <span
+          class="hidden font-heading text-heading font-semibold text-highlighted sm:inline"
+        >{{ props.api ? 'Swagger' : 'Docs' }}</span>
       </NuxtLink>
     </template>
     <template #toggle="{ toggle }">
@@ -43,6 +46,16 @@ const open = ref(false)
       />
     </template>
     <template #right>
+      <UButton
+        :to="props.api ? '/docs' : '/swagger'"
+        :icon="props.api ? 'i-lucide-book-open' : 'i-lucide-braces'"
+        :aria-label="props.api ? 'Docs' : 'Swagger'"
+        color="neutral"
+        variant="outline"
+        size="sm"
+      >
+        <span class="hidden sm:inline">{{ props.api ? 'Docs' : 'Swagger' }}</span>
+      </UButton>
       <UColorModeButton
         size="sm"
         color="neutral"

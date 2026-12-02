@@ -9,7 +9,7 @@ test('public documentation uses its own responsive layout without application ch
   const browser = await chromium.launch(launchOptions)
 
   try {
-    for (const width of [1440, 390]) {
+    for (const width of [1440, 390, 320]) {
       const context = await browser.newContext({
         viewport: {
           width,
@@ -57,6 +57,24 @@ test('public documentation uses its own responsive layout without application ch
         })
         .waitFor()
       assert.equal(await page.locator('#observe-navigation, #application-main').count(), 0)
+      const swagger = page.locator('header').getByRole('link', {
+        name: 'Swagger',
+        exact: true
+      })
+      await swagger.waitFor()
+      assert.equal(await swagger.getAttribute('href'), '/swagger')
+      const brandBounds = await page
+        .getByRole('link', {
+          name: 'Observed documentation',
+          exact: true
+        })
+        .boundingBox()
+      const swaggerBounds = await swagger.boundingBox()
+      assert.ok(
+        brandBounds.x + brandBounds.width <= swaggerBounds.x,
+        'Header branding must not overlap actions'
+      )
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
       assert.equal(
         await page
           .getByRole('button', {

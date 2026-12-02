@@ -1,11 +1,30 @@
 import { readFileSync } from 'node:fs'
 import { product } from './shared/config/product'
 
-const imageLicense = readFileSync(
-  new URL('./node_modules/html-to-image/LICENSE', import.meta.url),
-  'utf8'
-)
-const imageLicenseComment = `/*! html-to-image\n${imageLicense.replaceAll('*/', '* /').trim()}\n*/\n`
+const bundledLicenses = [
+  {
+    name: 'html-to-image',
+    files: ['LICENSE']
+  },
+  {
+    name: 'swagger-ui-dist',
+    files: ['LICENSE', 'NOTICE', 'swagger-ui-bundle.js.LICENSE.txt']
+  }
+].map(({ name, files }) => ({
+  module: `/${name}/`,
+  comment: `/*! ${name}\n${files
+    .map(file => readFileSync(new URL(`./node_modules/${name}/${file}`, import.meta.url), 'utf8'))
+    .join('\n')
+    .replaceAll('*/', '* /')
+    .trim()}\n*/\n`
+}))
+
+function licenseComments(moduleIds: string[]) {
+  return bundledLicenses
+    .filter(license => moduleIds.some(id => id.includes(license.module)))
+    .map(license => license.comment)
+    .join('')
+}
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -119,19 +138,14 @@ export default defineNuxtConfig({
   vite: {
     plugins: [
       {
-        name: 'preserve-image-export-license',
+        name: 'preserve-bundled-licenses',
         augmentChunkHash(chunk) {
-          if (chunk.moduleIds.some(id => id.includes('/html-to-image/'))) {
-            return imageLicenseComment
-          }
+          return licenseComments(chunk.moduleIds)
         },
         generateBundle(_options, bundle) {
           for (const chunk of Object.values(bundle)) {
-            if (
-              chunk.type === 'chunk'
-              && chunk.moduleIds.some(id => id.includes('/html-to-image/'))
-            ) {
-              chunk.code = imageLicenseComment + chunk.code
+            if (chunk.type === 'chunk') {
+              chunk.code = licenseComments(chunk.moduleIds) + chunk.code
             }
           }
         }

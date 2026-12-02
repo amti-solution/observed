@@ -10,6 +10,8 @@ Keep user guides in plain English. Use illustrative names and values, rather tha
 
 The main reading paths and guide links live in [the documentation index](../README.md). Add new task guides there. Markdown documents are discovered automatically; no entry is added to the application sidebar or bottom navigation. A book icon in the application header opens Docs in a new tab.
 
+Docs and Swagger share the same header component, including branding, navigation, color mode, and Open Observed. Docs displays a Swagger button linking to `/swagger`; Swagger displays its own title and a Docs button linking back to `/docs`. It uses an icon on mobile to keep the header compact, with the same accessible label at every screen size.
+
 ## Screenshots
 
 Screenshots are stored in `docs/assets/screenshots` and referenced from guide Markdown using paths such as `../assets/screenshots/panel-editor.png`. The Docker build context explicitly includes the supported PNG/JPEG/WebP documentation assets. The documentation renderer resolves only bundled image assets, so images work in a built installation without fetching them from GitHub or a separate image service. Readers can select an image to open its full-resolution local asset in a new tab. Relative paths also work when reading the repository's Markdown.

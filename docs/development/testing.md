@@ -174,3 +174,10 @@ File logging regressions use temporary directories and isolated databases: defau
 Run `bun run test:production --logging-only` for the built application's isolated logging checks, including default-off behavior and a verified graceful-shutdown record. The normal `test:production` run includes them as well. The harness generates `LOGGING_TEST_DIRECTORY` and `LOGGING_TEST_ENABLED` for these tests; do not set them to active deployment paths. Container tests also verify the read-only root filesystem, writable persistent log volume, shutdown record, and no further file writes after disabling logging.
 
 Data-availability regressions cover zero/null readings, unsorted samples, missing/future timestamps, truncated results, moving no-data windows, preview validation without delivery, and deduplicated firing/recovery through the existing application service. Browser checks preserve the original panel headers and test the no-data alert editor on desktop/mobile. Live delivery uses synthetic sources and local SMTP capture only; do not test outages or email against an active source.
+
+
+## OpenAPI and Swagger UI
+
+`bun run openapi:generate` produces root `swagger.yml` from runtime input schemas and the maintained operation/response catalog. `bun run openapi:check` verifies handler coverage, public-route policy, local references, request examples and artifact drift, then runs Redocly OpenAPI validation. `docs:check` includes these checks. There are no remote specification refs or live API calls in validation.
+
+The Swagger browser test opens public `/swagger` at desktop/mobile sizes, checks local spec/assets and the absence of session/data-source requests, counts the documented operations, exercises a read-only health request, and verifies that Bearer authorization is not persisted after reload. It also checks the downloadable YAML response and its declared security/SSE contracts. All interactions use an isolated server and synthetic responses; no real resource writes, user setup or email delivery occur.

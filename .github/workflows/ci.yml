@@ -36,5 +36,11 @@ jobs:
       - name: Unit and security regressions
         run: bun run test
 
+      - name: Check documentation and OpenAPI
+        run: bun run docs:check
+
+      - name: Check architecture boundaries
+        run: bun run audit:architecture
+
       - name: Build
         run: bun run build

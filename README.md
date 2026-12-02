@@ -355,6 +355,8 @@ Environment changes also require recreating the container. Restarting alone does
 
 Open `/docs` on your Observed installation to read the documentation without signing in. For example, use `http://localhost:3000/docs` or `https://YOUR_DOMAIN/docs`. Documentation has its own layout and navigation, separate from the application. Its URL is not listed in the application sidebar or header.
 
+Open `/swagger` on the same installation for the interactive API reference, or download `/swagger.yml`. See the [API guide](https://github.com/amti-solution/observed/blob/main/docs/reference/api.md) for authentication, permissions, and integration examples.
+
 Deployment security and known trust boundaries are described in the [security guide](https://github.com/amti-solution/observed/blob/main/docs/security.md).
 
 See the [complete documentation](https://github.com/amti-solution/observed/tree/main/docs) for usage, administration, and development. For assistance, contact [AMTI](https://amti.co.id/).
