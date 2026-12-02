@@ -52,9 +52,10 @@ const user = z.object({
 const cell = z.union([z.string(), z.number(), z.boolean(), z.null()])
 const queryResult = z.object({
   columns: z.array(z.string()),
-  rows: z.array(z.record(z.string(), cell)).max(5000),
+  rows: z.array(z.record(z.string(), cell)).max(250000),
   duration: z.number().nonnegative(),
   truncated: z.boolean(),
+  rowLimit: z.number().int().min(1000).max(250000).optional(),
   timeRange: z
     .object({
       from: instant,
@@ -288,7 +289,7 @@ const descriptions: Record<string, string> = {
   DashboardVariable:
     'Variable names must be non-reserved identifiers and unique within a dashboard. Custom/constant/interval variables require values. Query variables require query text. Source variables cannot enable multi-select.',
   QueryInput:
-    'Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB transport timeout is 12 seconds, response limit 8 MiB, and results are capped at 5000 rows. Use read-only upstream credentials.',
+    'Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials.',
   QueryResponse:
     'Tabular result without a data envelope. duration is milliseconds. truncated means the row cap was reached; callers must not assume completeness. The server may supply resolved UTC timeRange.',
   AlertRuleInput:

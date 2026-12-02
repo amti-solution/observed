@@ -11,12 +11,12 @@
 | Missing Google/Microsoft button | The enabled flag must be exactly `true`; restart and verify provider credentials/callbacks. |
 | OAuth rejected despite matching email | No automatic email linking exists. Connect the provider from Profile while locally signed in. Check tenant and email claims. |
 | Credentials fail after restore | Use the encryption key matching the backup. Replacing the key is not a credential migration. |
-| InfluxDB timeout | Test from the runtime/container network, not only the browser/host. Check URL, firewall, token, server, time range, and aggregation. Transport timeout is 12 seconds. |
+| InfluxDB timeout | Test from the runtime/container network, not only the browser/host. Check URL, firewall, token, server, time range, and aggregation. InfluxDB timeout defaults to 30 seconds and is configurable through the query capacity settings. |
 | Container cannot reach host InfluxDB | Use `host.docker.internal`, not container localhost; check listener binding and the host firewall. |
 | Dashboard `No data` | Check time/timestamps, bucket, measurement, fields/tags, source mapping, variables, and query language. Use Check panel data and the inspector. |
 | Imported dashboard differs | Read warnings. Some Grafana plugins/transformations are unsupported; adjust queries and appearance manually. |
 | Clipped chart/legend/table | Increase panel height/width, shorten labels, reposition legends, reduce series, and check local scrolling. Reproduce bugs with sanitized fixtures. |
-| Truncated data | More than 5,000 rows: filter/aggregate or narrow the range. Alert evaluation treats truncation as an error. |
+| Truncated data | The configured row cap was exceeded (50,000 by default): filter/aggregate, narrow the range, or raise query capacity within the documented bounds. Alert evaluation treats truncation as an error. |
 | Dashboard save conflict 409 | A newer revision exists. Preserve a separate draft if needed, reload, and merge changes. |
 | Source/SMTP account cannot be deleted | Remove dashboard/alert references first. |
 | Alert not firing | Check enabled state, numeric field, threshold units, reducer, pending period, interval, query, and server time. |

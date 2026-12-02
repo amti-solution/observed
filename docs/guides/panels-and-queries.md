@@ -36,6 +36,8 @@ Bar and area charts include zero in their automatic range. Set Min/Max to focus 
 
 Give charts enough space for labels and legends. Wide tables scroll within their panels. For a large number of series, filter the data or increase the panel size.
 
+Time-series and area outlines use a thin 1 px default. Adjust **Graph and axes → Line width** in quarter-pixel steps. When samples are crowded together, outlines become thinner automatically to reduce overlap; saved width settings and original samples remain unchanged. Small nonzero axis readings receive extra decimal precision so they do not all appear as `0` or `-0`. Metric values, tables, and tooltips keep their configured decimals.
+
 ## Image panels
 
 Choose **Image** in the visualization selector. Image panels display saved content and do not run queries.
@@ -159,3 +161,7 @@ For Image panels, use descriptive alternative text and test both a desktop and a
 Open **Inspect data** to check the returned fields and rows, query details, duration, and truncation information. Compare the raw result with the formatted panel value. Download CSV when you need a local copy of the displayed result; it is not a full database export.
 
 If the panel shows **No data**, start with the range and filters. If it shows an error, read the source/query message. A truncated result means only part of the response is available: narrow the range, filter more precisely, or aggregate before interpreting it. See [troubleshooting](troubleshooting.md).
+
+## Large results
+
+Charts adapt the number of drawn points to the panel width while retaining peaks. They do not replace the received data used for calculations. Zoom into a shorter time range for individual sample detail. Large tables let you scroll through all returned rows, loading visible rows into the interface as needed. If a result is partial, the panel says so; Query inspector shows the active row limit. An administrator can adjust [query capacity](../configuration/environment.md#query-capacity) for larger installations.

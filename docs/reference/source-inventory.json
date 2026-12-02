@@ -1,5 +1,5 @@
 {
-  "runtimeModules": 326,
+  "runtimeModules": 330,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
@@ -596,7 +596,7 @@
     },
     {
       "path": "app/features/panels/components/PanelChartOptions.vue",
-      "lines": 123,
+      "lines": 124,
       "reachable": true
     },
     {
@@ -681,12 +681,12 @@
     },
     {
       "path": "app/features/queries/components/QueryInspector.vue",
-      "lines": 86,
+      "lines": 97,
       "reachable": true
     },
     {
       "path": "app/features/queries/components/QueryVisualization.vue",
-      "lines": 345,
+      "lines": 357,
       "reachable": true
     },
     {
@@ -726,7 +726,17 @@
     },
     {
       "path": "app/features/queries/utils/chart-definition.ts",
-      "lines": 267,
+      "lines": 278,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/utils/chart-line-width.ts",
+      "lines": 32,
+      "reachable": true
+    },
+    {
+      "path": "app/features/queries/utils/chart-sampling.ts",
+      "lines": 74,
       "reachable": true
     },
     {
@@ -736,7 +746,7 @@
     },
     {
       "path": "app/features/queries/utils/visualization.ts",
-      "lines": 515,
+      "lines": 529,
       "reachable": true
     },
     {
@@ -1151,12 +1161,12 @@
     },
     {
       "path": "server/bootstrap/application.ts",
-      "lines": 115,
+      "lines": 120,
       "reachable": true
     },
     {
       "path": "server/bootstrap/configuration.ts",
-      "lines": 49,
+      "lines": 53,
       "reachable": true
     },
     {
@@ -1167,6 +1177,11 @@
     {
       "path": "server/bootstrap/logging.ts",
       "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/bootstrap/query-limits.ts",
+      "lines": 30,
       "reachable": true
     },
     {
@@ -1386,7 +1401,7 @@
     },
     {
       "path": "server/features/queries/infrastructure/influx-client.ts",
-      "lines": 262,
+      "lines": 275,
       "reachable": true
     },
     {
@@ -1506,7 +1521,7 @@
     },
     {
       "path": "server/platform/http/remote-transport.ts",
-      "lines": 95,
+      "lines": 100,
       "reachable": true
     },
     {
@@ -1552,6 +1567,11 @@
     {
       "path": "shared/config/product.ts",
       "lines": 17,
+      "reachable": true
+    },
+    {
+      "path": "shared/config/query-limits.ts",
+      "lines": 12,
       "reachable": true
     },
     {
@@ -1616,7 +1636,7 @@
     },
     {
       "path": "shared/domain/query.ts",
-      "lines": 84,
+      "lines": 85,
       "reachable": true
     },
     {

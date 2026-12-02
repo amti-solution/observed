@@ -457,7 +457,7 @@ export const operations: OperationDefinition[] = [
     signedIn,
     'QueryResponse',
     'QueryInput',
-    'All signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Result cap is 5000 rows. Upstream credentials should be read-only.',
+    'All signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Default result cap is 50,000 rows, configurable up to 250,000. rowLimit reports the active cap; truncated results are partial. Upstream credentials should be read-only.',
     [502, 504]
   ),
   op(

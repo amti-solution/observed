@@ -72,3 +72,13 @@ Domains/TLS are handled outside the application. Every request origin is accepte
 Set `OBSERVE_TIMEZONE=Asia/Jakarta` for WIB or leave it unset for UTC. Use an IANA identifier such as `Asia/Makassar`, `Asia/Jayapura`, or `Europe/London`. Invalid identifiers are rejected with a configuration error. Restart the server (recreate the app container for Docker) and reload open browsers after changing it. This setting is read at runtime, so an image rebuild is unnecessary.
 
 All users see the same configured zone, regardless of browser or container time zone. Absolute dashboard range inputs use this zone and convert to UTC for queries. Nonexistent local times during daylight saving transitions are rejected; repeated times use the earlier occurrence. Relative ranges and alert evaluation intervals retain their elapsed durations. Stored timestamps remain absolute instants; the setting does not reinterpret existing data. The explicit ISO timestamp panel unit continues to show UTC ISO timestamps.
+
+## Query capacity
+
+| Variable | Default | Allowed range |
+| --- | --- | --- |
+| `OBSERVE_QUERY_MAX_ROWS` | `50000` | 1,000–250,000 rows per query |
+| `OBSERVE_QUERY_MAX_RESPONSE_MB` | `32` | 1–128 MiB per upstream query response |
+| `OBSERVE_QUERY_TIMEOUT_SECONDS` | `30` | 5–120 seconds for fetching and reading the upstream response |
+
+The application validates these values at startup. Unset or empty values use the defaults. Apply them through the process environment, Docker `-e`, or Compose; restart/recreate the application after changes. Larger limits increase concurrent memory and InfluxDB load. These settings affect InfluxDB queries, including alert and variable queries. Other remote services retain their own limits. No-data and threshold alerts reject truncated results.

@@ -183,3 +183,7 @@ Data-availability regressions cover zero/null readings, unsorted samples, missin
 `bun run openapi:generate` produces root `swagger.yml` from runtime input schemas and the maintained operation/response catalog. `bun run openapi:check` verifies handler coverage, public-route policy, local references, request examples and artifact drift, then runs Redocly OpenAPI validation. `docs:check` includes these checks. There are no remote specification refs or live API calls in validation.
 
 The Swagger browser test opens public `/swagger` at desktop/mobile sizes, checks local spec/assets and the absence of session/data-source requests, counts the documented operations, exercises a read-only health request, and verifies that Bearer authorization is not persisted after reload. It also checks the downloadable YAML response and its declared security/SSE contracts. All interactions use an isolated server and synthetic responses; no real resource writes, user setup or email delivery occur.
+
+## Large query regressions
+
+Query capacity tests cover configurable row/byte/time budgets, complete results beyond 5,000 rows, exact-limit versus truncated results in Flux/InfluxQL, peak-preserving render sampling, and raw metric reducers at 250,000 samples. The browser suite renders 50,000 original rows on desktop/mobile, checks bounded SVG geometry, and scrolls a virtualized table to its final row. Docker checks verify custom capacity environment values in the Compose configuration and start the resulting application.

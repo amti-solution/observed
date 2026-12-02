@@ -109,7 +109,7 @@ Errors follow H3 format with statusCode/statusMessage and sanitized details wher
 | `GET /api/observe/notifications` | Signed-in, follows alert access | Snapshot/update with optional ?after=cursor | [handler](../../server/api/observe/notifications/index.get.ts) |
 | `POST /api/observe/notifications/read` | Signed-in, follows alert access | {id: UUID} or {through: cursor}; mark own notifications read | [handler](../../server/api/observe/notifications/read.post.ts) |
 | `GET /api/observe/notifications/stream` | Signed-in, follows alert access | SSE notifications events; optional ?after=cursor | [handler](../../server/api/observe/notifications/stream.get.ts) |
-| `POST /api/observe/queries` | Signed-in, all sources | querySchema; QueryResponse with at most 5,000 rows | [handler](../../server/api/observe/queries/index.post.ts) |
+| `POST /api/observe/queries` | Signed-in, all sources | querySchema; QueryResponse with default 50,000-row cap (configurable up to 250,000) | [handler](../../server/api/observe/queries/index.post.ts) |
 | `POST /api/observe/smtp-accounts/:id/test` | Admin | Verify SMTP connectivity/authentication without sending mail | [handler](../../server/api/observe/smtp-accounts/[id]/test.post.ts) |
 | `DELETE /api/observe/smtp-accounts/:id` | Admin | Delete only when no longer referenced | [handler](../../server/api/observe/smtp-accounts/[id].delete.ts) |
 | `PUT /api/observe/smtp-accounts/:id` | Admin | smtpAccountSchema; omitted password preserves the saved password | [handler](../../server/api/observe/smtp-accounts/[id].put.ts) |

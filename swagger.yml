@@ -1492,7 +1492,7 @@ paths:
         - Queries
       operationId: queryInfluxDb
       summary: Run an InfluxDB query
-      description: "**Access:** Any signed-in user.\n\nAll signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Result cap is 5000 rows. Upstream credentials should be read-only."
+      description: "**Access:** Any signed-in user.\n\nAll signed-in users may query every configured source. Flux and InfluxQL use the source language; callers do not override it here. Supports dashboard variable interpolation and time macros. Default result cap is 50,000 rows, configurable up to 250,000. rowLimit reports the active cap; truncated results are partial. Upstream credentials should be read-only."
       x-access: Any signed-in user.
       x-roles:
         - admin
@@ -3685,7 +3685,7 @@ components:
         - dataSourceId
         - query
         - range
-      description: "Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB transport timeout is 12 seconds, response limit 8 MiB, and results are capped at 5000 rows. Use read-only upstream credentials."
+      description: "Read a configured source. from/to must be provided together, start before end, and span at most 366 days; otherwise use range. InfluxDB defaults to a 30-second timeout, 32 MiB response limit, and 50,000 rows. Runtime environment settings permit up to 120 seconds, 128 MiB, and 250,000 rows; rowLimit reports the configured row cap. Use read-only upstream credentials."
       dependentRequired:
         from:
           - to
@@ -4407,7 +4407,7 @@ components:
           minimum: 0
           maximum: 100
         lineWidth:
-          default: 2
+          default: 1
           type: number
           minimum: 0
           maximum: 6
@@ -5163,7 +5163,7 @@ components:
           items:
             type: string
         rows:
-          maxItems: 5000
+          maxItems: 250000
           type: array
           items:
             type: object
@@ -5180,6 +5180,10 @@ components:
           minimum: 0
         truncated:
           type: boolean
+        rowLimit:
+          type: integer
+          minimum: 1000
+          maximum: 250000
         timeRange:
           type: object
           properties:

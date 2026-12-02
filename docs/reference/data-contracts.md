@@ -82,7 +82,7 @@ Response:
 }
 ```
 
-`duration` is milliseconds. Cells are strings, numbers, booleans, or null. Influx integers unsafe to represent as JavaScript Number remain strings. Results are limited to 5,000 rows; alert evaluation treats truncation as an error.
+`duration` is milliseconds. Cells are strings, numbers, booleans, or null. Influx integers unsafe to represent as JavaScript Number remain strings. Results default to 50,000 rows and can be configured up to 250,000; optional `rowLimit` reports the active per-query cap; alert evaluation treats truncation as an error.
 
 Dashboard refresh is `"auto"` or seconds: 0 means Off; other valid values are 5–86,400. Variable values are strings or arrays of strings, up to 500 values of up to 500 characters each.
 

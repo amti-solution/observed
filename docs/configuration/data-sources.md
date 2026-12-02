@@ -36,7 +36,7 @@ A source referenced by a dashboard or alert cannot be deleted until those refere
 
 ## Query limits
 
-Remote transport has a 12-second timeout and an 8 MiB response limit. Query results are limited to 5,000 rows and report `truncated`. Filter measurements, fields, and instances; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
+InfluxDB queries default to a 30-second timeout, 32 MiB response limit, and 50,000 rows, and report `truncated` when the configured row cap is exceeded. See [query capacity settings](environment.md#query-capacity) to adjust these bounded limits. Filter measurements, fields, and instances; shorten time ranges and aggregate on the server. Alert evaluation rejects truncated results instead of deciding from partial data.
 
 Use InfluxDB credentials with minimum read privileges. The InfluxQL read-only check is an additional defense; upstream credentials remain the main privilege boundary, including for Flux. See [panel queries](../guides/panels-and-queries.md) for examples.
 
