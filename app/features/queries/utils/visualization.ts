@@ -213,13 +213,27 @@ export function reduceValues(series: TimeSeries, reducer: PanelOptions['reducer'
     last: () => values.at(-1)!,
     lastNotNull: () => values.at(-1)!,
     mean: () => values.reduce((sum, value) => sum + value / values.length, 0),
-    min: () => Math.min(...values),
-    max: () => Math.max(...values),
+    min: () => values.reduce((minimum, value) => Math.min(minimum, value), Infinity),
+    max: () => values.reduce((maximum, value) => Math.max(maximum, value), -Infinity),
     sum: () => values.reduce((sum, value) => sum + value, 0),
     count: () => values.length
   }
 
   return reducers[reducer]()
+}
+
+/** Keep small numeric ticks readable without changing metric, table or tooltip precision. */
+export function formatAxisMetric(value: number, options: PanelOptions) {
+  const magnitude = Math.abs(value * (options.unit === 'percentRatio' ? 100 : 1))
+  const decimals =
+    magnitude > 0 && magnitude < 10 ** -options.decimals
+      ? Math.min(20, Math.ceil(-Math.log10(magnitude)) + 1)
+      : options.decimals
+
+  return formatMetric(value === 0 ? 0 : value, {
+    ...options,
+    decimals
+  })
 }
 
 export function formatMetric(value: Cell | undefined, options: PanelOptions) {

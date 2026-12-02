@@ -7,11 +7,18 @@ import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleOrdinal } from '@tanstack/charts/scales/ordinal'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { stepCurve } from './chart-curves'
+import { sampleChartSeries } from './chart-sampling'
+import { chartLineWidth } from './chart-line-width'
 import { chartCurves } from '@nuxt/ui/utils/chart'
 import type { PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
 import type { TimeSeries } from './visualization'
-import { fieldMetricOptions, formatMetric, seriesColor, timeSeriesBounds } from './visualization'
+import {
+  fieldMetricOptions,
+  formatAxisMetric,
+  seriesColor,
+  timeSeriesBounds
+} from './visualization'
 
 export interface ChartDatum {
   x: number
@@ -71,8 +78,13 @@ export function buildChartDefinition(
   },
   seriesColors?: string[]
 ) {
+  const bounds = timeSeriesBounds(series, timeRange)
+  const plotted =
+    type === 'bar' || settings.stacking === 'normal'
+      ? series
+      : sampleChartSeries(series, dimensions.width, bounds)
   const totals = new Map<string, number>()
-  const rows: ChartDatum[] = series.flatMap(item =>
+  const rows: ChartDatum[] = plotted.flatMap(item =>
     item.points.map((point) => {
       const secondary = !!item.field && !!settings.rightAxisFields?.includes(item.field)
       const key = `${secondary}:${point.x}:${point.y < 0}`
@@ -94,7 +106,6 @@ export function buildChartDefinition(
   )
   const primaryRows = rows.filter(row => !row.secondary)
   const secondaryRows = rows.filter(row => row.secondary)
-  const bounds = timeSeriesBounds(series, timeRange)
   const colors = scaleOrdinal<string, string>()
     .domain(series.map(seriesKey))
     .range(series.map((item, index) => seriesColors?.[index] ?? seriesColor(item, index, settings)))
@@ -138,7 +149,7 @@ export function buildChartDefinition(
     const line = lineY(data, {
       ...channels,
       curve,
-      strokeWidth: settings.lineWidth,
+      strokeWidth: chartLineWidth(series, settings.lineWidth, dimensions.width, bounds),
       points: data.length === 1
     })
 
@@ -236,7 +247,7 @@ export function buildChartDefinition(
           label: small ? undefined : settings.axisLabel,
           ticks: {
             count: Math.max(2, Math.min(5, Math.floor(dimensions.height / 50))),
-            format: (value: number) => formatMetric(value, settings)
+            format: (value: number) => formatAxisMetric(value, settings)
           }
         }
       },
@@ -254,7 +265,7 @@ export function buildChartDefinition(
                 label: settings.rightAxisLabel,
                 ticks: {
                   count: 4,
-                  format: (value: number) => formatMetric(value, secondarySettings)
+                  format: (value: number) => formatAxisMetric(value, secondarySettings)
                 }
               }
             : false

@@ -76,9 +76,10 @@ const options = defineModel<PanelOptions>({ required: true })
       <PanelNumberField
         v-model="options.lineWidth"
         label="Line width"
-        placeholder="2"
+        placeholder="1"
         :min="0"
         :max="6"
+        :step="0.25"
       />
       <UFormField label="Line interpolation">
         <USelect

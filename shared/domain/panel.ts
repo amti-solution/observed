@@ -82,7 +82,7 @@ export const panelOptionsSchema = z
     axisLabel: z.string().max(120).optional(),
     rightAxisLabel: z.string().max(120).optional(),
     fill: z.number().min(0).max(100).default(15),
-    lineWidth: z.number().min(0).max(6).default(2),
+    lineWidth: z.number().min(0).max(6).default(1),
     reducer: z.enum(['last', 'lastNotNull', 'mean', 'min', 'max', 'sum', 'count']).default('last'),
     thresholds: z
       .array(
