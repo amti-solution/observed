@@ -67,6 +67,7 @@ export interface QueryResponse {
   rows: Record<string, Cell>[]
   duration: number
   truncated: boolean
+  rowLimit?: number
   timeRange?: {
     from: string
     to: string

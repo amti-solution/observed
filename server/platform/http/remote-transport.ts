@@ -1,13 +1,18 @@
 import { ApplicationError } from '~~/server/domain/application-error'
 
-export async function readRemote(url: URL, options: RequestInit = {}) {
+export interface RemoteLimits {
+  maxBytes?: number
+  timeoutMs?: number
+}
+
+export async function readRemote(url: URL, options: RequestInit = {}, limits: RemoteLimits = {}) {
   let response: Response
 
   try {
     response = await fetch(url, {
       ...options,
       redirect: 'error',
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(limits.timeoutMs ?? 12000)
     })
   } catch {
     throw new ApplicationError({
@@ -42,10 +47,10 @@ export async function readRemote(url: URL, options: RequestInit = {}) {
 
       size += value.byteLength
 
-      if (size > 8 * 1024 * 1024) {
+      if (size > (limits.maxBytes ?? 8 * 1024 * 1024)) {
         throw new ApplicationError({
           statusCode: 502,
-          statusMessage: 'Remote response exceeded 8 MB'
+          statusMessage: `Remote response exceeded ${(limits.maxBytes ?? 8 * 1024 * 1024) / 1024 / 1024} MB`
         })
       }
 

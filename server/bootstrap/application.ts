@@ -35,7 +35,12 @@ export function createApplication(configuration: ApplicationConfiguration) {
   const health = new HealthService(() => database.query('SELECT 1'))
   const repository = createResourceRepository(database)
   const vault = new CredentialVault(configuration.secretKey)
-  const dataSources = new DataSourceService(repository, vault, new InfluxClient(), logger)
+  const dataSources = new DataSourceService(
+    repository,
+    vault,
+    new InfluxClient(undefined, configuration.queryLimits),
+    logger
+  )
   const email = new SmtpAccountService(repository, vault, new SmtpGateway())
   const variables = new VariableResolver(
     input => dataSources.query(input),

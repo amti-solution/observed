@@ -1,3 +1,5 @@
+import { readQueryLimits } from './query-limits'
+import type { QueryLimits } from '#shared/config/query-limits'
 import { readTimeZone } from './time-zone'
 import { ApplicationError } from '~~/server/domain/application-error'
 
@@ -6,6 +8,7 @@ export type ApplicationConfiguration = {
   secretKey: string
   environment: NodeJS.ProcessEnv
   allowOAuthSignup: boolean
+  queryLimits: QueryLimits
   timeZone: string
 }
 export function readApplicationConfiguration(
@@ -41,6 +44,7 @@ export function readApplicationConfiguration(
 
   return {
     timeZone: readTimeZone(environment),
+    queryLimits: readQueryLimits(environment),
     databaseUrl,
     secretKey,
     environment: { ...environment },

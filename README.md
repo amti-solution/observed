@@ -93,6 +93,9 @@ services:
       OBSERVE_SECRET_KEY: ${OBSERVE_SECRET_KEY:-}
       OBSERVE_SECRET_KEY_FILE: ${OBSERVE_SECRET_KEY_FILE:-}
       OBSERVE_TIMEZONE: ${OBSERVE_TIMEZONE:-UTC}
+      OBSERVE_QUERY_MAX_ROWS: ${OBSERVE_QUERY_MAX_ROWS:-50000}
+      OBSERVE_QUERY_MAX_RESPONSE_MB: ${OBSERVE_QUERY_MAX_RESPONSE_MB:-32}
+      OBSERVE_QUERY_TIMEOUT_SECONDS: ${OBSERVE_QUERY_TIMEOUT_SECONDS:-30}
       OBSERVE_LOG_ENABLED: ${OBSERVE_LOG_ENABLED:-false}
       OBSERVE_LOG_DIR: ${OBSERVE_LOG_DIR:-/app/logs}
       OBSERVE_LOG_LEVEL: ${OBSERVE_LOG_LEVEL:-info}
@@ -350,6 +353,10 @@ docker rm observed
 ```
 
 Environment changes also require recreating the container. Restarting alone does not apply them. Do not replace the application key or upgrade PostgreSQL's major version as part of a routine application update. **`docker compose down --volumes` deletes the bundled database data.**
+
+## Query capacity
+
+Queries return up to 50,000 rows by default. For larger installations, set `OBSERVE_QUERY_MAX_ROWS` (1,000–250,000), `OBSERVE_QUERY_MAX_RESPONSE_MB` (1–128, default 32), and `OBSERVE_QUERY_TIMEOUT_SECONDS` (5–120, default 30) using `docker run -e` or your Compose environment. Restart or recreate the app after changing these settings. Larger limits require more memory and InfluxDB capacity; keep them bounded.
 
 ## Documentation and support
 

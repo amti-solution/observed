@@ -11,10 +11,12 @@ import {
   queryWindow
 } from '#shared/utils/query-interpolation'
 
-const rowLimit = 5000
+import { defaultQueryLimits } from '#shared/config/query-limits'
+import type { QueryLimits } from '#shared/config/query-limits'
+
 type Row = Record<string, Cell>
 
-function fluxRows(csv: string): Row[] {
+function fluxRows(csv: string, rowLimit: number): Row[] {
   const records: string[][] = parse(csv, {
     relax_column_count: true,
     skip_empty_lines: true,
@@ -97,7 +99,7 @@ function fluxRows(csv: string): Row[] {
   return rows
 }
 
-function influxqlRows(data: string): Row[] {
+function influxqlRows(data: string, rowLimit: number): Row[] {
   const response = JSON.parse(data) as {
     error?: string
     results?: {
@@ -148,7 +150,17 @@ function influxqlRows(data: string): Row[] {
 }
 
 export class InfluxClient {
-  constructor(private readonly request = readRemote) {}
+  constructor(
+    private readonly request = readRemote,
+    private readonly limits: QueryLimits = defaultQueryLimits
+  ) {}
+
+  private read(url: URL, options: RequestInit) {
+    return this.request(url, options, {
+      maxBytes: this.limits.responseMiB * 1024 * 1024,
+      timeoutMs: this.limits.timeoutSeconds * 1000
+    })
+  }
 
   private decodeResponse(parseResponse: () => Row[]) {
     try {
@@ -219,7 +231,7 @@ export class InfluxClient {
         /^((?:(?:\s|\/\/[^\n]*\n)*import\s+(?:\w+\s+)?"[^"\n]+"[ \t]*\r?\n)*)/,
         (_match, imports: string) => imports + prelude + '\n'
       )
-      const response = await this.request(url, {
+      const response = await this.read(url, {
         method: 'POST',
         headers: {
           ...headers,
@@ -232,7 +244,7 @@ export class InfluxClient {
           dialect: { annotations: ['datatype', 'group', 'default'] }
         })
       })
-      rows = this.decodeResponse(() => fluxRows(response))
+      rows = this.decodeResponse(() => fluxRows(response, this.limits.rows))
     } else {
       const query = statement
         .replace(/\$timeFilter|\$__timeFilter\(\)/g, `time >= '${start}' AND time <= '${stop}'`)
@@ -241,18 +253,19 @@ export class InfluxClient {
       url.pathname = `${url.pathname.replace(/\/$/, '')}/query`
       url.searchParams.set('db', source.database)
       url.searchParams.set('q', query)
-      const response = await this.request(url, { headers })
-      rows = this.decodeResponse(() => influxqlRows(response))
+      const response = await this.read(url, { headers })
+      rows = this.decodeResponse(() => influxqlRows(response, this.limits.rows))
     }
 
-    const truncated = rows.length > rowLimit
-    rows = rows.slice(0, rowLimit)
+    const truncated = rows.length > this.limits.rows
+    rows = rows.slice(0, this.limits.rows)
 
     return {
       rows,
       columns: [...new Set(rows.flatMap(Object.keys))],
       duration: Date.now() - started,
       truncated,
+      rowLimit: this.limits.rows,
       timeRange: {
         from: start,
         to: stop

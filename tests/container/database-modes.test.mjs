@@ -111,7 +111,10 @@ test(
       POSTGRES_ADMIN_PASSWORD: randomBytes(24).toString('hex'),
       OBSERVE_SECRET_KEY: secret,
       OBSERVE_HTTP_PORT: '0',
-      OBSERVE_TIMEZONE: 'Asia/Jakarta'
+      OBSERVE_TIMEZONE: 'Asia/Jakarta',
+      OBSERVE_QUERY_MAX_ROWS: '60000',
+      OBSERVE_QUERY_MAX_RESPONSE_MB: '40',
+      OBSERVE_QUERY_TIMEOUT_SECONDS: '45'
     }
     writeSettings(internalFile, internalSettings)
     writeSettings(externalFile, {
@@ -175,6 +178,9 @@ test(
             internal.services.database.healthcheck.test.join(' '),
             /pg_isready -h 127\.0\.0\.1/
           )
+          assert.equal(internal.services.app.environment.OBSERVE_QUERY_MAX_ROWS, '60000')
+          assert.equal(internal.services.app.environment.OBSERVE_QUERY_MAX_RESPONSE_MB, '40')
+          assert.equal(internal.services.app.environment.OBSERVE_QUERY_TIMEOUT_SECONDS, '45')
           assert.equal(internal.services.app.build, undefined)
           assert.ok(internal.configs.database_init.content.includes('NOSUPERUSER'))
           assert.equal(internal.services.database.volumes.length, 1)
