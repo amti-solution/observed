@@ -2,6 +2,7 @@
 import type { TimeSeries } from '~/features/queries/utils/visualization'
 import type { Panel, PanelOptions } from '#shared/domain/panel'
 import type { QueryResponse } from '#shared/domain/query'
+import { sampleChartSeries } from '~/features/queries/utils/chart-sampling'
 import { findValueMapping } from '#shared/utils/value-mappings'
 import { defaultPanelOptions, panelUsesQueries } from '#shared/domain/panel'
 import {
@@ -14,7 +15,8 @@ import {
   reduceDisplayValue,
   toValueSeries,
   toTimeSeries,
-  transformResults
+  transformResults,
+  timeSeriesBounds
 } from '~/features/queries/utils/visualization'
 
 const props = withDefaults(
@@ -26,9 +28,24 @@ const props = withDefaults(
   }>(),
   { compact: false }
 )
+const tableViewport = useTemplateRef<HTMLDivElement>('tableViewport')
 const configuration = computed(() => props.options ?? defaultPanelOptions())
 const transformed = computed(() => transformResults(props.results, configuration.value))
 const rows = computed(() => transformed.value.flatMap(result => result.rows))
+const tableVirtualization = computed(() =>
+  rows.value.length > 500
+    ? {
+        getScrollElement: () => tableViewport.value ?? null,
+        estimateSize:
+          configuration.value.tableCellHeight === 'lg'
+            ? 60
+            : configuration.value.tableCellHeight === 'md'
+              ? 44
+              : 36,
+        overscan: 12
+      }
+    : false
+)
 const columns = computed(() => [...new Set(transformed.value.flatMap(result => result.columns))])
 const tableColumns = computed(() =>
   columns.value
@@ -114,14 +131,14 @@ function gaugePercent(value: unknown, settings = configuration.value) {
 }
 
 function sparklinePoints(item: TimeSeries) {
-  const values = item.points.map(point => point.y)
-  const min = Math.min(...values)
-  const max = Math.max(...values)
+  const points = sampleChartSeries([item], 200, timeSeriesBounds([item]))[0]!.points
+  const min = points.reduce((value, point) => Math.min(value, point.y), Infinity)
+  const max = points.reduce((value, point) => Math.max(value, point.y), -Infinity)
 
-  return item.points
+  return points
     .map(
       (point, index) =>
-        `${(index / Math.max(1, item.points.length - 1)) * 100},${90 - ((point.y - min) / (max - min || 1)) * 70}`
+        `${(index / Math.max(1, points.length - 1)) * 100},${90 - ((point.y - min) / (max - min || 1)) * 70}`
     )
     .join(' ')
 }
@@ -156,11 +173,13 @@ function sparklinePoints(item: TimeSeries) {
     <template v-else>
       <div
         v-if="type === 'table'"
+        ref="tableViewport"
         class="visualization-table min-h-none flex-fill overflow-auto"
         :class="compact ? '' : 'max-h-modal'"
       >
         <UTable
-          :data="rows.slice(0, 500)"
+          :data="rows"
+          :virtualize="tableVirtualization"
           :columns="tableColumns"
           class="min-w-full"
           :ui="{ root: 'overflow-visible', thead: configuration.tableShowHeader === false ? 'hidden' : '', th: 'bg-default px-space-md py-space-sm text-xs whitespace-nowrap', td: 'px-space-md text-xs whitespace-nowrap ' + (configuration.tableCellHeight === 'lg' ? 'py-space-lg' : configuration.tableCellHeight === 'md' ? 'py-space-md' : 'py-space-sm') }"
@@ -313,14 +332,8 @@ function sparklinePoints(item: TimeSeries) {
       v-if="compact && results.some(result => result.truncated)"
       class="mt-space-xs shrink-none text-xs text-warning"
     >
-      Query limit reached · Narrow the time range or aggregate the query.
-    </p>
-
-    <p
-      v-else-if="compact && type === 'table' && rows.length > 500"
-      class="mt-space-xs shrink-none text-xs text-dimmed"
-    >
-      Showing first 500 of {{ rows.length.toLocaleString('en') }} rows
+      Partial query result · {{ rows.length.toLocaleString('en') }} rows returned. Narrow the time
+      range or aggregate the query.
     </p>
 
     <p
@@ -329,7 +342,6 @@ function sparklinePoints(item: TimeSeries) {
     >
       {{ rows.length.toLocaleString('en') }} rows ·
       {{ results.reduce((sum, result) => sum + result.duration, 0) }} ms
-      <span v-if="type === 'table' && rows.length > 500"> · Showing first 500 rows</span>
       <span
         v-if="results.some(result => result.truncated)"
         class="text-warning"

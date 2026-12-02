@@ -46,8 +46,19 @@ const tab = ref('stats')
           </div>
           <div class="flex justify-between border-b border-default pb-space-md">
             <dt class="text-muted">
-              Response limit reached
+              Partial result
             </dt><dd>{{ results.some(result => result.truncated) ? 'Yes' : 'No' }}</dd>
+          </div>
+          <div
+            v-if="results.some(result => result.rowLimit)"
+            class="flex justify-between border-b border-default pb-space-md"
+          >
+            <dt class="text-muted">
+              Row limit per query
+            </dt>
+            <dd>
+              {{ Math.max(...results.map(result => result.rowLimit ?? 0)).toLocaleString('en') }}
+            </dd>
           </div>
         </dl>
         <div
