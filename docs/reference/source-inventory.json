@@ -1,8 +1,9 @@
 {
-  "runtimeModules": 321,
+  "runtimeModules": 326,
   "styleSheets": 7,
   "featureModules": [
     "alerts",
+    "api-documentation",
     "auth",
     "configuration",
     "dashboards",
@@ -34,6 +35,11 @@
       "reachable": null
     },
     {
+      "path": "app/assets/styles/application.css",
+      "lines": 340,
+      "reachable": null
+    },
+    {
       "path": "app/assets/styles/auth.css",
       "lines": 302,
       "reachable": null
@@ -59,28 +65,28 @@
       "reachable": null
     },
     {
-      "path": "app/assets/styles/workspace.css",
-      "lines": 340,
-      "reachable": null
-    },
-    {
-      "path": "app/components/layout/WorkspaceBottomNavigation.vue",
+      "path": "app/components/layout/ApplicationBottomNavigation.vue",
       "lines": 25,
       "reachable": true
     },
     {
-      "path": "app/components/layout/WorkspaceBrand.vue",
+      "path": "app/components/layout/ApplicationBrand.vue",
       "lines": 30,
       "reachable": true
     },
     {
-      "path": "app/components/layout/WorkspaceHeader.vue",
+      "path": "app/components/layout/ApplicationHeader.vue",
       "lines": 87,
       "reachable": true
     },
     {
-      "path": "app/components/layout/WorkspaceSidebar.vue",
+      "path": "app/components/layout/ApplicationSidebar.vue",
       "lines": 38,
+      "reachable": true
+    },
+    {
+      "path": "app/components/ui/ApplicationPage.vue",
+      "lines": 37,
       "reachable": true
     },
     {
@@ -126,11 +132,6 @@
     {
       "path": "app/components/ui/ViewToggle.vue",
       "lines": 24,
-      "reachable": true
-    },
-    {
-      "path": "app/components/ui/WorkspacePage.vue",
-      "lines": 37,
       "reachable": true
     },
     {
@@ -185,17 +186,17 @@
     },
     {
       "path": "app/core/http/api-error.ts",
-      "lines": 31,
+      "lines": 40,
+      "reachable": true
+    },
+    {
+      "path": "app/core/http/application-api.ts",
+      "lines": 66,
       "reachable": true
     },
     {
       "path": "app/core/http/session-renewal.ts",
       "lines": 26,
-      "reachable": true
-    },
-    {
-      "path": "app/core/http/workspace-api.ts",
-      "lines": 54,
       "reachable": true
     },
     {
@@ -210,7 +211,7 @@
     },
     {
       "path": "app/core/utils/documentation-route.ts",
-      "lines": 4,
+      "lines": 6,
       "reachable": true
     },
     {
@@ -251,6 +252,11 @@
     {
       "path": "app/features/alerts/views/AlertRulesView.vue",
       "lines": 307,
+      "reachable": true
+    },
+    {
+      "path": "app/features/api-documentation/views/SwaggerDocumentationView.vue",
+      "lines": 94,
       "reachable": true
     },
     {
@@ -510,7 +516,7 @@
     },
     {
       "path": "app/features/documentation/components/DocumentationHeader.vue",
-      "lines": 88,
+      "lines": 101,
       "reachable": true
     },
     {
@@ -734,13 +740,13 @@
       "reachable": true
     },
     {
-      "path": "app/layouts/documentation.vue",
-      "lines": 26,
+      "path": "app/layouts/application.vue",
+      "lines": 34,
       "reachable": true
     },
     {
-      "path": "app/layouts/workspace.vue",
-      "lines": 34,
+      "path": "app/layouts/documentation.vue",
+      "lines": 26,
       "reachable": true
     },
     {
@@ -794,6 +800,11 @@
       "reachable": true
     },
     {
+      "path": "app/pages/swagger.vue",
+      "lines": 7,
+      "reachable": true
+    },
+    {
       "path": "app/pages/users.vue",
       "lines": 7,
       "reachable": true
@@ -804,14 +815,19 @@
       "reachable": true
     },
     {
+      "path": "app/plugins/application-api.client.ts",
+      "lines": 36,
+      "reachable": true
+    },
+    {
       "path": "app/plugins/time-zone.client.ts",
       "lines": 26,
       "reachable": true
     },
     {
-      "path": "app/plugins/workspace-api.client.ts",
-      "lines": 32,
-      "reachable": true
+      "path": "app/types/swagger-ui.d.ts",
+      "lines": 5,
+      "reachable": null
     },
     {
       "path": "server/api/health.get.ts",
@@ -1020,7 +1036,7 @@
     },
     {
       "path": "server/api/observe/dashboards/index.post.ts",
-      "lines": 11,
+      "lines": 15,
       "reachable": true
     },
     {
@@ -1110,7 +1126,7 @@
     },
     {
       "path": "server/api/observe/users/[id]/permissions.get.ts",
-      "lines": 5,
+      "lines": 7,
       "reachable": true
     },
     {
@@ -1131,6 +1147,11 @@
     {
       "path": "server/api/observe/variables/resolve.post.ts",
       "lines": 8,
+      "reachable": true
+    },
+    {
+      "path": "server/bootstrap/application.ts",
+      "lines": 115,
       "reachable": true
     },
     {
@@ -1159,8 +1180,8 @@
       "reachable": true
     },
     {
-      "path": "server/bootstrap/workspace.ts",
-      "lines": 113,
+      "path": "server/domain/application-error.ts",
+      "lines": 23,
       "reachable": true
     },
     {
@@ -1181,11 +1202,6 @@
     {
       "path": "server/domain/resources.ts",
       "lines": 25,
-      "reachable": true
-    },
-    {
-      "path": "server/domain/workspace-error.ts",
-      "lines": 23,
       "reachable": true
     },
     {
@@ -1231,11 +1247,6 @@
     {
       "path": "server/features/auth/application/mfa.service.ts",
       "lines": 275,
-      "reachable": true
-    },
-    {
-      "path": "server/features/auth/domain/access-policy.ts",
-      "lines": 82,
       "reachable": true
     },
     {
@@ -1345,12 +1356,17 @@
     },
     {
       "path": "server/features/permissions/application/permission.service.ts",
-      "lines": 149,
+      "lines": 97,
       "reachable": true
     },
     {
       "path": "server/features/permissions/domain/permission.repository.ts",
       "lines": 10,
+      "reachable": true
+    },
+    {
+      "path": "server/features/permissions/domain/resource-authorizer.ts",
+      "lines": 6,
       "reachable": true
     },
     {
@@ -1374,6 +1390,16 @@
       "reachable": true
     },
     {
+      "path": "server/http/access-policy.ts",
+      "lines": 82,
+      "reachable": true
+    },
+    {
+      "path": "server/http/application-handler.ts",
+      "lines": 27,
+      "reachable": true
+    },
+    {
       "path": "server/http/authentication.ts",
       "lines": 92,
       "reachable": true
@@ -1384,23 +1410,28 @@
       "reachable": true
     },
     {
+      "path": "server/http/permission-policy.ts",
+      "lines": 75,
+      "reachable": true
+    },
+    {
       "path": "server/http/request-validation.ts",
       "lines": 87,
       "reachable": true
     },
     {
-      "path": "server/http/workspace-handler.ts",
-      "lines": 27,
-      "reachable": true
-    },
-    {
       "path": "server/middleware/authorization.ts",
-      "lines": 55,
+      "lines": 62,
       "reachable": true
     },
     {
       "path": "server/middleware/security-headers.ts",
       "lines": 11,
+      "reachable": true
+    },
+    {
+      "path": "server/platform/database/application-schema.ts",
+      "lines": 77,
       "reachable": true
     },
     {
@@ -1474,11 +1505,6 @@
       "reachable": true
     },
     {
-      "path": "server/platform/database/workspace-schema.ts",
-      "lines": 77,
-      "reachable": true
-    },
-    {
       "path": "server/platform/http/remote-transport.ts",
       "lines": 95,
       "reachable": true
@@ -1512,6 +1538,16 @@
       "path": "server/plugins/file-logging.ts",
       "lines": 134,
       "reachable": true
+    },
+    {
+      "path": "server/routes/swagger.yml.get.ts",
+      "lines": 12,
+      "reachable": true
+    },
+    {
+      "path": "server/types/raw.d.ts",
+      "lines": 4,
+      "reachable": null
     },
     {
       "path": "shared/config/product.ts",

@@ -42,7 +42,7 @@ Aliases: `~` refers to `app`, `~~` to the repository root, and `#shared` to shar
 
 ## Dependency injection
 
-[createWorkspace](../../server/bootstrap/workspace.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getWorkspace()` retains one container per process. Several internal modules retain `Workspace*` identifiers; these are code identifiers, not a user-facing product concept.
+[createApplication](../../server/bootstrap/application.ts) composes the database, repositories, vault, InfluxClient, SMTP gateway, clock, and services. `getApplication()` retains one container per process.
 
 Application services use constructor-injected gateway ports from [ports.ts](../../server/domain/ports.ts) and focused persistence contracts from [resource-repository.ts](../../server/domain/resource-repository.ts). [Resource composition](../../server/bootstrap/resources.ts) assembles the generic record store, dashboard snapshot repository, and alert evaluation repository; each service receives only the persistence capabilities it needs. AlertService, for example, receives repositories, source access, email access, and a Clock, allowing unit tests to use fakes without external connections. Pure rules such as threshold evaluation remain functions. Classes handle service/adapter lifecycle rather than turning every value into an object hierarchy.
 
@@ -58,7 +58,7 @@ Application services use constructor-injected gateway ports from [ports.ts](../.
 4. The controller validates the body with Zod and delegates to DataSourceService.
 5. The service loads configuration, decrypts credentials through the vault, and calls InfluxClient.
 6. The client interpolates values, applies time macros, requests the upstream API, parses CSV/JSON, and limits results.
-7. The UI builds chart series/tables from QueryResponse and applies visualization options. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
+7. The UI builds chart series/tables from QueryResponse and applies visualization options. HTTP route/role mapping lives in `server/http/access-policy.ts` and the injected `HttpPermissionPolicy` adapter; PermissionService handles resource authorization without accepting HTTP paths or methods. The client QueryRunner retains each response's original query index so partial failures cannot reassign aliases or merge surviving series. Cancellation and superseded batches do not replace newer results.
 
 All authenticated users can query every source. Dashboard permission is not a source ACL.
 
@@ -80,7 +80,7 @@ Domain/shared code must not depend on Vue, HTTP controllers, or database drivers
 
 ## Production build pipeline
 
-Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. The Vite build retains the html-to-image MIT license as a comment in its generated chunk; license content contributes to the chunk hash. The root LICENSE remains the standard MIT license for Observed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
+Nuxt/Vite minifies the frontend and Nitro minifies server application bundles with client/server source maps disabled. The build script then prepares and verifies `.output` through `tooling/release`. Preparation removes map artifacts and trailing dependency debug directives; verification is read-only and fails closed. The Vite build retains html-to-image and Swagger UI dependency licenses as comments in their generated chunks; license content contributes to the chunk hash. The root LICENSE remains the standard MIT license for Observed. Docker consumes the same prepared output. These release operations do not change source files, domain behavior, credentials, or database contents.
 
 
 ## Visual dashboard snapshots
@@ -95,3 +95,8 @@ The dashboard snapshot composable presents PNG/SVG actions to permitted readers.
 ## Data availability
 
 AlertService delegates query-window selection and condition evaluation to the availability evaluator. No-data checks query a moving timeout window, reuse the existing scheduler, pending/mute rules, atomic in-app transitions, recipient delivery tracking, and permissions. Query errors remain errors and cannot clear an active episode. No-data values are ages in seconds; condition-aware presentation is shared by inbox and realtime toasts, and email templates preserve the established layout with duration labels.
+
+
+## OpenAPI documentation
+
+`tooling/openapi` generates the committed root `swagger.yml` from shared HTTP input schemas and an explicit operation/response catalog. The public YAML route imports that file as a Nitro raw asset, so it works in the compiled Docker image without the source tree or a runtime filesystem lookup. `/swagger` mounts locally bundled Swagger UI in a dedicated public page, outside the authenticated application shell. It skips session/time-zone initialization and notification streams, uses the current origin, disables online validation and persistent authorization, and sends API requests only after the reader executes an operation. No application API policy or permission boundary is changed by exposing the reference.

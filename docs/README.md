@@ -77,6 +77,7 @@ Open `/docs` on your Observed installation without signing in. Documentation use
 - [Security review and retained risks](development/security-review.md)
 - [Contribution workflow](development/contributing.md)
 - [Testing and quality checks](development/testing.md)
+- [Code quality and production audit](development/quality-audit.md)
 - [Maintaining documentation and screenshots](development/documentation.md)
 - [Extending the application](development/extension-guide.md)
 - [AI workflow and change map](ai/README.md)

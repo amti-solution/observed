@@ -6,7 +6,7 @@ The product name is **Observed**. Describe it in documentation as a custom dashb
 
 Identity is centralized in [product.ts](../../shared/config/product.ts). Global metadata lives in [nuxt.config.ts](../../nuxt.config.ts); pages use the SEO helper. Observed is a private console with `noindex, nofollow`, not a public landing page.
 
-Write documentation, UI text, notifications, examples, and code comments in English. Date and number display uses an explicit English locale. Do not translate proper names, public identifiers, or user-authored resource names/queries. Do not put “workspace” or old monitoring brands into UI copy, claim automatic ingestion, or advertise unimplemented features. Internal identifiers such as `WorkspaceApi`, `WorkspacePage`, and `createWorkspace` do not require renaming for copy changes.
+Write documentation, UI text, notifications, examples, and code comments in English. Date and number display uses an explicit English locale. Do not translate proper names, public identifiers, or user-authored resource names/queries. Do not put “workspace” or old monitoring brands into UI copy, claim automatic ingestion, or advertise unimplemented features. Internal application services, errors, API clients and shell components use the Application naming convention.
 
 ## Copy conventions
 
